@@ -1,0 +1,37 @@
+/* Рангҳои асосӣ барои барномаи Маркази Хирад */
+
+:root {
+  /* Рангҳои асосӣ */
+  --color-primary: #fff;
+  --color-primary-dark: #00574B;
+  --color-accent: #808080;
+  --color-tab-1: #000000;
+  
+  /* Рангҳои Purple */
+  --purple-200: #FFBB86FC;
+  --purple-500: #FF6200EE;
+  --purple-700: #FF3700B3;
+  
+  /* Рангҳои Teal */
+  --teal-200: #FF03DAC5;
+  --teal-700: #FF018786;
+  
+  /* Рангҳои асосӣ */
+  --black: #FF000000;
+  --white: #FFFFFFFF;
+  --yellow: #FFFD37;
+  
+  /* Рангҳои дигар */
+  --color-1: #333333;
+  --color-2: #4A4A4A;
+  --color-3: #93B2E0;
+  --red: #FF5722;
+  --khirad-color: #48877A;
+  --primary-color: #48877A;
+  --gray: #FF808080;
+  --orange: #FF9800;
+  --green: #4CAF50;
+  --blue: #2196F3;
+  --gray-light: #CCCCCC;
+  --dark-gray: #2C2C2C;
+}

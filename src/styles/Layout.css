@@ -1,0 +1,52 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  background-color: #FFFFFF;
+}
+
+.layout-main {
+  flex: 1;
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.layout-main.sidebar-collapsed {
+  margin-left: 80px;
+}
+
+.layout-main.full-width {
+  margin-left: 0;
+  width: 100%;
+}
+
+.layout-content {
+  flex: 1;
+  margin-top: 70px;
+  padding: 32px;
+  padding-bottom: 32px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  width: 100%;
+}
+
+.layout-main.full-width .layout-content {
+  margin-top: 0;
+  padding: 0;
+}
+
+@media (max-width: 1024px) {
+  .layout-main {
+    margin-left: 0;
+  }
+  
+  .layout-content {
+    padding: 20px;
+    padding-bottom: 80px; /* Барои bottom navigation дар мобил */
+  }
+}
+
