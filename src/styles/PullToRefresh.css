@@ -1,0 +1,104 @@
+/* Навсозии худи барнома */
+
+/* Навсозии стандартии браузерро хомӯш мекунем */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+.ptr {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 50%;
+  z-index: 1200;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(21, 32, 29, 0.18), 0 0 0 1px rgba(21, 32, 29, 0.05);
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.ptr-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ptr-track {
+  fill: none;
+  stroke: #e2ede9;
+  stroke-width: 3.5;
+}
+.ptr-bar {
+  fill: none;
+  stroke: #48877a;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.ptr-logo {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  transition: transform 0.2s ease;
+}
+.ptr-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Ҳадди кофӣ кашида шуд: доира тира мешавад, логотип каме мепарад */
+.ptr-armed .ptr-bar { stroke: #1e4a40; }
+
+/* Ҳангоми навсозӣ: доира мечархад, логотип мисли саҳифа варақ мезанад */
+.ptr-refreshing .ptr-ring {
+  animation: ptr-spin 0.9s linear infinite;
+}
+.ptr-refreshing .ptr-bar {
+  transition: none;
+  animation: ptr-dash 1.4s ease-in-out infinite;
+}
+.ptr-refreshing .ptr-logo {
+  animation: ptr-page-flip 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.ptr-done .ptr-logo {
+  animation: ptr-pop 0.35s ease-out;
+}
+
+@keyframes ptr-spin {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+@keyframes ptr-dash {
+  0% { stroke-dashoffset: 125; }
+  50% { stroke-dashoffset: 40; }
+  100% { stroke-dashoffset: 125; }
+}
+@keyframes ptr-page-flip {
+  /* Мисли варақ задани саҳифа: логотип танг мешавад ва боз мекушояд, бе акси оина */
+  0% { transform: scaleX(1); }
+  40% { transform: scaleX(0.08) skewY(-6deg); }
+  50% { transform: scaleX(0.08) skewY(6deg); }
+  100% { transform: scaleX(1); }
+}
+@keyframes ptr-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(0.6); }
+}
+
+@media (min-width: 1024px) {
+  .ptr { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ptr-refreshing .ptr-logo { animation: none; }
+}
