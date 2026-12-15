@@ -69,26 +69,20 @@
   fill-opacity: 0.15;
 }
 
-/* «Асосӣ»: тугмаи мудаввари сабз, ки аз панел болотар меистад */
+/* «Асосӣ»: доираи сабзи хурд дар дохили панел, каме барҷаста */
 .nav-item.nav-home {
   flex: 0 0 auto;
-  width: 64px;
-  height: 64px;
-  margin: 0 6px;
-  transform: translateY(-16px);
+  width: 48px;
+  height: 48px;
+  margin: 0 8px;
   border-radius: 50%;
   color: #ffffff;
-  background: linear-gradient(150deg, #5a9c8e 0%, #48877a 45%, #1e4a40 100%);
-  box-shadow:
-    0 0 0 5px #f5f3ee,
-    0 12px 22px -6px rgba(30, 74, 64, 0.65);
-}
-.nav-item.nav-home:active {
-  transform: translateY(-16px) scale(0.92);
+  background: #48877a;
+  box-shadow: 0 6px 14px -6px rgba(30, 74, 64, 0.55);
 }
 .nav-item.nav-home .nav-icon svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 .nav-item.nav-home.active {
   color: #ffffff;
@@ -101,5 +95,7 @@
   fill-opacity: 0.3;
 }
 .nav-item.nav-home:not(.active) {
-  background: linear-gradient(150deg, #6aa699 0%, #5a9688 100%);
+  color: #48877a;
+  background: #e2ede9;
+  box-shadow: none;
 }
