@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Header from './Header'
 import Navigation from './Navigation'
+import InstallPrompt from './InstallPrompt'
 import '../styles/Layout.css'
 
 const Layout = ({ children }) => {
@@ -20,6 +21,7 @@ const Layout = ({ children }) => {
         </div>
       </div>
       {!isBookReadPage && <Navigation />}
+      {!isBookReadPage && <InstallPrompt />}
     </div>
   )
 }

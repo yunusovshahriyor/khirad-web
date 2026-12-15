@@ -1,0 +1,70 @@
+.install-prompt {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #212121;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.install-prompt-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.install-prompt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+}
+
+.install-prompt-text strong {
+  font-size: 15px;
+}
+
+.install-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.install-prompt-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #48877a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.install-prompt-close {
+  border: none;
+  background: transparent;
+  color: #757575;
+  font-size: 18px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .install-prompt {
+    bottom: 24px;
+  }
+}
