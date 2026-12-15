@@ -116,8 +116,8 @@ const Profile = () => {
   }
 
   const menuItems = [
-    { id: 1, title: 'Китобҳои ман', icon: 'books' },
-    { id: 2, title: 'Хатчӯб', icon: 'bookmark' },
+    { id: 1, title: 'Китобҳои ман', icon: 'books', to: '/my-books' },
+    { id: 2, title: 'Хатчӯб', icon: 'bookmark', to: '/bookmarks' },
     { id: 3, title: 'Таърихчаи хондан', icon: 'history' },
     { id: 4, title: 'Танзимот', icon: 'settings' },
     { id: 5, title: 'Навиштани шарҳ', icon: 'comment' },
@@ -268,7 +268,12 @@ const Profile = () => {
         <div className="menu-group">
           <h3 className="menu-group-title">Асосӣ</h3>
           {menuItems.slice(0, 3).map((item) => (
-            <div key={item.id} className="menu-item">
+            <div
+              key={item.id}
+              className="menu-item"
+              onClick={item.to ? () => navigate(item.to) : undefined}
+              style={item.to ? { cursor: 'pointer' } : undefined}
+            >
               <div className="menu-item-content">
                 <div className="menu-icon-wrapper">
                   <MenuIcon type={item.icon} />

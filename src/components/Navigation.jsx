@@ -3,10 +3,10 @@ import '../styles/Navigation.css'
 
 const TABS = [
   {
-    to: '/',
-    label: 'Асосӣ',
-    match: (p) => p === '/',
-    icon: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+    to: '/my-books',
+    label: 'Китобҳои ман',
+    match: (p) => p.startsWith('/my-books') || p.startsWith('/bookmarks'),
+    icon: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>
   },
   {
     to: '/search',
@@ -15,9 +15,15 @@ const TABS = [
     icon: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>
   },
   {
+    to: '/',
+    label: 'Асосӣ',
+    match: (p) => p === '/',
+    icon: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+  },
+  {
     to: '/favorites',
-    label: 'Писандида',
-    match: (p) => p.startsWith('/favorites') || p.startsWith('/bookmarks'),
+    label: 'Писанддидаҳо',
+    match: (p) => p.startsWith('/favorites'),
     icon: <path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" />
   },
   {

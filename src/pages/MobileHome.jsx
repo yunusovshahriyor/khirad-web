@@ -74,7 +74,7 @@ const PriceTag = ({ price }) => {
   return <span className="mh-price">{value} смн</span>
 }
 
-const BookCard = ({ book }) => (
+export const BookCard = ({ book }) => (
   <Link to={`/book/${book.id}`} className="mh-book">
     <Cover book={book} />
     <div className="mh-book-title">{book.title || 'Бе ном'}</div>

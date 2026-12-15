@@ -1,0 +1,52 @@
+/* «Китобҳои ман» */
+
+.my-books .mb-segment {
+  display: flex;
+  gap: 4px;
+  margin: 6px var(--mh-pad) 18px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #e9e5dc;
+}
+.mobile-home.my-books .mb-segment button {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mh-muted);
+  white-space: nowrap;
+}
+.mobile-home.my-books .mb-segment button.on {
+  background: var(--mh-surface);
+  color: var(--mh-ink);
+  box-shadow: 0 1px 4px rgba(21, 32, 29, 0.12);
+}
+.my-books .mb-segment span {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mh-brand-soft);
+  color: var(--mh-brand-deep);
+  font-size: 11.5px;
+  line-height: 20px;
+}
+
+.my-books .mb-grid { padding-bottom: 8px; }
+.my-books .mb-grid .mh-sk-line { margin-top: 10px; }
+
+/* Дар компютер саҳифа дар марказ меистад */
+@media (min-width: 1024px) {
+  .mobile-home.my-books {
+    max-width: 900px;
+    margin: 0 auto;
+    border-radius: 24px;
+  }
+  .my-books .mh-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

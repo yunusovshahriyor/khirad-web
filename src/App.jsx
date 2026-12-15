@@ -7,6 +7,7 @@ import Categories from './pages/Categories'
 import Authors from './pages/Authors'
 import Favorites from './pages/Favorites'
 import Bookmarks from './pages/Bookmarks'
+import MyBooks from './pages/MyBooks'
 import Contact from './pages/Contact'
 import Profile from './pages/Profile'
 import Login from './pages/Login'
@@ -27,6 +28,7 @@ function App() {
           <Route path="/authors" element={<Authors />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path="/my-books" element={<MyBooks />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
