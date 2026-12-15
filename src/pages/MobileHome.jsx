@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { onAuthStateChanged } from 'firebase/auth'
-import { auth } from '../firebase/config'
 import { getAllBooks, getBookById } from '../firebase/services/booksService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 import { getAllBanners } from '../firebase/services/bannersService'
 import { getAllStories } from '../firebase/services/storiesService'
-import { getUserById } from '../firebase/services/usersService'
 import StoriesViewer from '../components/StoriesViewer'
 import '../styles/MobileHome.css'
 
@@ -23,14 +20,6 @@ const isAudioBook = (book) =>
 
 const hasCover = (book) => book?.cover && book.cover !== '/api/placeholder/120/180'
 
-const greetingByTime = () => {
-  const h = new Date().getHours()
-  if (h < 5) return 'Шаби хуш'
-  if (h < 12) return 'Субҳ ба хайр'
-  if (h < 18) return 'Рӯз ба хайр'
-  return 'Шом ба хайр'
-}
-
 const Icon = {
   search: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -40,11 +29,6 @@ const Icon = {
   bell: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" />
-    </svg>
-  ),
-  user: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />
     </svg>
   ),
   headphones: (
@@ -66,19 +50,23 @@ const Icon = {
   )
 }
 
-const Cover = ({ book, className = '' }) => (
-  <div className={`mh-cover ${className}`}>
-    {hasCover(book) ? (
-      <img src={book.cover} alt={book.title || ''} loading="lazy" decoding="async" />
-    ) : (
-      <div className="mh-cover-empty">
-        {Icon.book}
-        <span>{book?.title || 'Китоб'}</span>
-      </div>
-    )}
-    {isAudioBook(book) && <span className="mh-cover-badge" aria-label="Аудиокитоб">{Icon.headphones}</span>}
-  </div>
-)
+const Cover = ({ book, className = '' }) => {
+  const [broken, setBroken] = useState(false)
+  const showImage = hasCover(book) && !broken
+  return (
+    <div className={`mh-cover ${className}`}>
+      {showImage ? (
+        <img src={book.cover} alt={book.title || ''} loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      ) : (
+        <div className="mh-cover-empty">
+          {Icon.book}
+          <span>{book?.title || 'Китоб'}</span>
+        </div>
+      )}
+      {isAudioBook(book) && <span className="mh-cover-badge" aria-label="Аудиокитоб">{Icon.headphones}</span>}
+    </div>
+  )
+}
 
 const PriceTag = ({ price }) => {
   const value = Number(price)
@@ -160,7 +148,7 @@ const FeaturedCarousel = ({ books }) => {
           <Link key={book.id} to={`/book/${book.id}`} className="mh-feature-card">
             <div className="mh-feature-frame">
               {hasCover(book) && (
-                <img className="mh-feature-bg" src={book.cover} alt="" aria-hidden="true" />
+                <img className="mh-feature-bg" src={book.cover} alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />
               )}
               <div className="mh-feature-shade" />
               <div className="mh-feature-body">
@@ -219,8 +207,6 @@ const MobileHome = () => {
     try { return new Set(JSON.parse(localStorage.getItem('khirad-viewed-stories') || '[]')) } catch { return new Set() }
   })
   const [activeCategory, setActiveCategory] = useState('all')
-  const [userName, setUserName] = useState('')
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -254,20 +240,6 @@ const MobileHome = () => {
     return () => { cancelled = true }
   }, [])
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setIsLoggedIn(Boolean(currentUser))
-      if (!currentUser) { setUserName(''); return }
-      try {
-        const data = await getUserById(currentUser.uid)
-        const name = data?.nameUser || currentUser.displayName || ''
-        setUserName(String(name).trim().split(/\s+/)[0] || '')
-      } catch {
-        setUserName(currentUser.displayName || '')
-      }
-    })
-    return () => unsubscribe()
-  }, [])
 
   // Китобҳо аз рӯи категория
   const shelves = useMemo(() => {
@@ -303,16 +275,8 @@ const MobileHome = () => {
   return (
     <div className="mobile-home">
       <header className="mh-appbar">
-        <div className="mh-hello">
-          <span>{greetingByTime()}{userName ? ',' : ''}</span>
-          <strong>{userName || 'Маркази Хирад'}</strong>
-        </div>
-        <div className="mh-appbar-actions">
-          <Link to="/notifications" className="mh-icon-btn" aria-label="Огоҳиҳо">{Icon.bell}</Link>
-          <Link to={isLoggedIn ? '/profile' : '/login'} className="mh-icon-btn mh-avatar" aria-label="Профил">
-            {userName ? userName.charAt(0).toUpperCase() : Icon.user}
-          </Link>
-        </div>
+        <h1 className="mh-brand">Хирад</h1>
+        <Link to="/notifications" className="mh-icon-btn" aria-label="Огоҳиҳо">{Icon.bell}</Link>
       </header>
 
       <button type="button" className="mh-search" onClick={() => navigate('/search')}>

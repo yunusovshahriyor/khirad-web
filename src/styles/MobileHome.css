@@ -42,18 +42,13 @@
   -webkit-backdrop-filter: saturate(180%) blur(16px);
 }
 
-.mh-hello { display: flex; flex-direction: column; min-width: 0; }
-.mh-hello span { font-size: 13px; color: var(--mh-muted); }
-.mh-hello strong {
-  font-size: 22px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.mh-brand {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--mh-brand-deep);
 }
-
-.mh-appbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
 .mh-icon-btn {
   width: 42px;
@@ -68,13 +63,6 @@
 .mh-icon-btn svg { width: 20px; height: 20px; }
 .mh-icon-btn:active { transform: scale(0.92); }
 
-.mh-avatar {
-  background: var(--mh-brand);
-  color: #fff;
-  font-weight: 700;
-  font-size: 16px;
-  box-shadow: none;
-}
 
 /* ── Ҷустуҷӯ ── */
 .mobile-home .mh-search {
