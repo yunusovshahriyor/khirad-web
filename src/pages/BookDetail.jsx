@@ -1,12 +1,14 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
 import '../styles/BookDetail.css'
+import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { addPurchasedBook, addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase } from '../firebase/services/usersService'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import replay10Icon from '../assats/replay_10.png'
 import forward10Icon from '../assats/forward_10.png'
 import repeatOneIcon from '../assats/repeat_one.png'
+import useIsMobile from '../hooks/useIsMobile'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -38,6 +40,7 @@ const BookDetail = () => {
   const [currentUserData, setCurrentUserData] = useState(null)
   const [currentPaymentMethod, setCurrentPaymentMethod] = useState('')
   const audioRef = useRef(null)
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     // Гирифтани userId аз localStorage
@@ -286,6 +289,23 @@ const BookDetail = () => {
       locked: true,
     },
   ]
+
+  if (loading && isMobile) {
+    return (
+      <div className="book-detail-page bdm">
+        <div className="bdm-topbar">
+          <button type="button" className="bdm-round" onClick={() => navigate(-1)} aria-label="Бозгашт">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+        </div>
+        <div className="bdm-hero bdm-hero-loading">
+          <div className="bdm-sk bdm-sk-cover" />
+          <div className="bdm-sk bdm-sk-line" />
+          <div className="bdm-sk bdm-sk-line short" />
+        </div>
+      </div>
+    )
+  }
 
   if (loading) {
     return (
@@ -667,8 +687,128 @@ const BookDetail = () => {
     descriptionLines.length > 5 ||
     descriptionText.length > 5 * approximateCharsPerLine
 
+  const bookPrice = Number(book.price) || 0
+  const isFreeBook = bookPrice <= 0
+  const isPurchased = purchasedTracks.includes(book?.id)
+  const canOpen = isFreeBook || isPurchased
+  const hasCoverImage = book.cover && !String(book.cover).startsWith('/api/placeholder')
+
+  const handleMobileRead = () => {
+    if (canOpen) navigate(`/book/${book.id}/read`)
+    else handleBuyClick()
+  }
+
+  const handleMobileListen = () => {
+    setActiveTab('audio')
+    if (audioTracks.length > 0) handlePlayTrack(audioTracks[0])
+  }
+
+  const handleNativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: book.title, text: book.author || '', url: window.location.href })
+        return
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+      }
+    }
+    handleShare()
+  }
+
+  const mobileHero = (
+    <>
+      <div className="bdm-topbar">
+        <button type="button" className="bdm-round" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} aria-label="Бозгашт">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <div className="bdm-topbar-actions">
+          <button type="button" className={`bdm-round ${isBookmarked ? 'on' : ''}`} onClick={handleBookmark} aria-label="Нигоҳ доштан">
+            <svg viewBox="0 0 24 24" fill={isBookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+          </button>
+          <button type="button" className="bdm-round" onClick={handleNativeShare} aria-label="Фиристодан">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div className="bdm-hero">
+        {hasCoverImage && <img className="bdm-hero-bg" src={book.cover} alt="" aria-hidden="true" />}
+        <div className="bdm-cover">
+          {hasCoverImage ? (
+            <img src={book.cover} alt={book.title} />
+          ) : (
+            <div className="bdm-cover-empty">{book.title}</div>
+          )}
+        </div>
+        <h1 className="bdm-title">{book.title}</h1>
+        {book.author ? (
+          <Link to={`/books?author=${encodeURIComponent(book.author)}`} className="bdm-author">{book.author}</Link>
+        ) : (
+          <span className="bdm-author">Муаллиф номаълум</span>
+        )}
+        {(book.narrator || book.voiceRecorder) && (
+          <p className="bdm-narrator">Сапти овоз: {book.narrator || book.voiceRecorder}</p>
+        )}
+      </div>
+
+      <div className="bdm-stats">
+        <div className="bdm-stat">
+          <strong>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /></svg>
+            {Number(book.rating) > 0 ? Number(book.rating).toFixed(1) : '—'}
+          </strong>
+          <span>Баҳо</span>
+        </div>
+        {(book.pages || book.pageCount) ? (
+          <div className="bdm-stat"><strong>{book.pages || book.pageCount}</strong><span>Саҳифа</span></div>
+        ) : book.duration ? (
+          <div className="bdm-stat"><strong>{book.duration}</strong><span>Давомот</span></div>
+        ) : null}
+        <div className="bdm-stat"><strong>{Number(book.reads) || 0}</strong><span>Мутолиа</span></div>
+        <div className="bdm-stat"><strong>{isAudioBook ? 'Аудио' : 'PDF'}</strong><span>Намуд</span></div>
+      </div>
+
+      <div className="bdm-actions">
+        {isAudioBook ? (
+          <button type="button" className="bdm-btn bdm-btn-primary" onClick={canOpen ? handleMobileListen : handleBuyClick}>
+            {canOpen ? 'Гӯш кардан' : `Харидан · ${bookPrice} смн`}
+          </button>
+        ) : (
+          <button type="button" className="bdm-btn bdm-btn-primary" onClick={handleMobileRead}>
+            {canOpen ? 'Хондан' : `Харидан · ${bookPrice} смн`}
+          </button>
+        )}
+        <button
+          type="button"
+          className={`bdm-btn bdm-btn-icon ${isFavorite ? 'on' : ''}`}
+          onClick={handleFavorite}
+          aria-label={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо илова кардан'}
+        >
+          <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" /></svg>
+        </button>
+      </div>
+      {!canOpen && (
+        <p className="bdm-hint">Пас аз харид китоб дар ҳамаи дастгоҳҳои шумо дастрас мешавад.</p>
+      )}
+
+      {book.description && (
+        <section className="bdm-card">
+          <h2>Дар бораи китоб</h2>
+          <p className={`bdm-desc ${isDescriptionExpanded ? 'open' : ''}`}>{book.description}</p>
+          {shouldShowDescriptionToggle && (
+            <button type="button" className="bdm-link" onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}>
+              {isDescriptionExpanded ? 'Камтар' : 'Бештар хондан'}
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  )
+
   return (
-    <div className="book-detail-page">
+    <div className={`book-detail-page ${isMobile ? 'bdm' : ''}`}>
+      {isMobile && mobileHero}
+      {!isMobile && (
       <div className="book-detail-main-section">
         <div className="book-detail-left">
           <h1 className="book-detail-title">{book.title}</h1>
@@ -771,10 +911,11 @@ const BookDetail = () => {
           </div>
         </div>
       </div>
+      )}
 
       <div className="book-detail-content">
 
-        <div className="book-tabs">
+        <div className={`book-tabs ${!isAudioBook ? 'single' : ''}`}>
           {isAudioBook && (
             <button
               className={`tab ${activeTab === 'audio' ? 'active' : ''}`}
@@ -939,6 +1080,7 @@ const BookDetail = () => {
                     </div>
                   )}
                 </div>
+                {isMobile && <span className="bdm-mini-title">{similarBook.title}</span>}
               </Link>
             ))}
           </div>
@@ -1026,6 +1168,7 @@ const BookDetail = () => {
                           </div>
                         )}
                       </div>
+                      {isMobile && <span className="bdm-mini-title">{authorBook.title}</span>}
                     </Link>
                   ))}
                 </div>

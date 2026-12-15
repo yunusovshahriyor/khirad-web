@@ -12,8 +12,8 @@ const Layout = ({ children }) => {
   const isBookDetailPage = location.pathname.startsWith('/book/')
   const isBookReadPage = location.pathname.includes('/read')
   const isMobile = useIsMobile()
-  // Саҳифаи асосии мобилӣ сарлавҳаи худашро дорад
-  const isAppHome = isMobile && location.pathname === '/'
+  // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
+  const isAppHome = isMobile && (location.pathname === '/' || (isBookDetailPage && !isBookReadPage))
 
   return (
     <div className="layout">

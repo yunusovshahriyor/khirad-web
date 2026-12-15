@@ -1,0 +1,579 @@
+/* Саҳифаи китоб дар телефон: услуби барнома */
+
+.book-detail-page.bdm {
+  --bd-bg: #f5f3ee;
+  --bd-surface: #ffffff;
+  --bd-ink: #15201d;
+  --bd-muted: #707a75;
+  --bd-line: #e6e2d9;
+  --bd-brand: #48877a;
+  --bd-brand-deep: #1e4a40;
+  --bd-brand-soft: #e2ede9;
+  --bd-gold: #e0a03a;
+  --bd-pad: 18px;
+
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 calc(110px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bd-bg);
+  color: var(--bd-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bdm button { font: inherit; cursor: pointer; }
+.bdm svg { display: block; }
+
+/* ── Панели боло ── */
+.bdm-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  pointer-events: none;
+}
+.bdm-topbar > *, .bdm-topbar-actions > * { pointer-events: auto; }
+.bdm-topbar-actions { display: flex; gap: 8px; }
+
+.bdm-round {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: var(--bd-ink);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 2px 10px rgba(21, 32, 29, 0.12);
+  transition: transform 0.15s ease;
+}
+.bdm-round svg { width: 21px; height: 21px; }
+.bdm-round:active { transform: scale(0.9); }
+.bdm-round.on { color: var(--bd-brand); }
+
+/* ── Муқова ── */
+.bdm-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: calc(66px + env(safe-area-inset-top, 0px)) var(--bd-pad) 22px;
+  isolation: isolate;
+}
+.bdm-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(245, 243, 238, 0.25) 0%, rgba(245, 243, 238, 0.75) 55%, var(--bd-bg) 100%);
+}
+.bdm-hero-bg {
+  position: absolute;
+  inset: -40px;
+  z-index: -2;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(40px) saturate(1.4);
+  opacity: 0.7;
+}
+
+.bdm-cover {
+  width: 172px;
+  aspect-ratio: 2 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bd-brand-soft);
+  box-shadow: 0 22px 40px -12px rgba(21, 32, 29, 0.45), 0 0 0 1px rgba(21, 32, 29, 0.06);
+}
+.bdm-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bdm-cover-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(160deg, var(--bd-brand), var(--bd-brand-deep));
+}
+
+.bdm-title {
+  margin: 20px 0 6px;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  color: var(--bd-ink);
+}
+.bdm-author {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--bd-brand) !important;
+  text-decoration: none;
+}
+.bdm-narrator { margin: 4px 0 0; font-size: 13px; color: var(--bd-muted); }
+
+/* ── Нишондиҳандаҳо ── */
+.bdm-stats {
+  display: flex;
+  margin: 0 var(--bd-pad);
+  padding: 14px 4px;
+  border-radius: 18px;
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+}
+.bdm-stat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+}
+.bdm-stat + .bdm-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 1px;
+  background: var(--bd-line);
+}
+.bdm-stat strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 15.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bdm-stat strong svg { width: 15px; height: 15px; color: var(--bd-gold); }
+.bdm-stat span { font-size: 12px; color: var(--bd-muted); }
+
+/* ── Тугмаҳо ── */
+.bdm-actions {
+  display: flex;
+  gap: 10px;
+  margin: 16px var(--bd-pad) 0;
+}
+.bdm-btn {
+  height: 54px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.bdm-btn:active { transform: scale(0.97); }
+.bdm-btn-primary {
+  flex: 1;
+  color: #fff;
+  background: var(--bd-brand);
+  box-shadow: 0 10px 22px -10px rgba(72, 135, 122, 0.9);
+}
+.bdm-btn-icon {
+  width: 54px;
+  display: grid;
+  place-items: center;
+  color: var(--bd-ink);
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+}
+.bdm-btn-icon svg { width: 23px; height: 23px; }
+.bdm-btn-icon.on { color: #e0533d; }
+.bdm-hint { margin: 10px var(--bd-pad) 0; font-size: 12.5px; color: var(--bd-muted); text-align: center; }
+
+/* ── Кортҳо ── */
+.bdm-card {
+  margin: 22px var(--bd-pad) 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+}
+.bdm-card h2 { margin: 0 0 10px; font-size: 17px; font-weight: 750; }
+.bdm-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #3a4541;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bdm-desc.open { -webkit-line-clamp: unset; display: block; }
+.bdm-link {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bd-brand);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ── Табҳо ва мундариҷа ── */
+.bdm .book-detail-content {
+  margin: 22px 0 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+}
+.bdm .book-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 var(--bd-pad) 14px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: #e9e5dc;
+}
+.bdm .book-tabs .tab {
+  flex: 1;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--bd-muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.bdm .book-tabs .tab::after { display: none; }
+.bdm .book-tabs .tab.active {
+  background: var(--bd-surface);
+  color: var(--bd-ink);
+  box-shadow: 0 1px 4px rgba(21, 32, 29, 0.12);
+  border: 0;
+}
+
+/* Аудио */
+.bdm .audio-tracks {
+  margin: 0 var(--bd-pad);
+  padding: 4px 0;
+  border-radius: 18px;
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+  overflow: hidden;
+}
+.bdm .audio-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.bdm .audio-track + .audio-track { border-top: 1px solid var(--bd-line); }
+.bdm .audio-track.active { background: var(--bd-brand-soft); }
+.bdm .audio-track.locked { opacity: 0.6; }
+.bdm .play-button {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bd-brand-soft);
+}
+.bdm .audio-track.active .play-button { background: var(--bd-brand); }
+.bdm .audio-track.active .play-button svg { stroke: #fff; }
+.bdm .play-button svg { width: 18px; height: 18px; }
+.bdm .track-info { flex: 1; min-width: 0; }
+.bdm .track-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--bd-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bdm .track-subtitle, .bdm .track-duration { margin: 2px 0 0; font-size: 12.5px; color: var(--bd-muted); }
+.bdm .track-subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bdm .track-actions { flex-shrink: 0; }
+.bdm .track-actions svg { width: 20px; height: 20px; }
+.bdm .track-size { display: none; }
+.bdm .download-button { border: 0; background: none; padding: 6px; }
+
+/* Маълумот */
+.bdm .book-info-tab {
+  margin: 0 var(--bd-pad);
+  padding: 4px 16px;
+  border-radius: 18px;
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+}
+.bdm .book-info-section { display: none; }
+.bdm .book-meta { display: block; margin: 0; padding: 0; background: none; }
+.bdm .book-meta-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  margin: 0;
+  border: 0;
+  font-size: 14.5px;
+}
+.bdm .book-meta-item + .book-meta-item { border-top: 1px solid var(--bd-line); }
+.bdm .book-meta-label { color: var(--bd-muted); font-weight: 500; flex-shrink: 0; }
+.bdm .book-meta-value { color: var(--bd-ink); font-weight: 650; text-align: right; }
+.bdm .book-meta-value a { color: var(--bd-brand); }
+
+/* Китобҳои монанд ва нависанда */
+.bdm .similar-books-section,
+.bdm .author-section {
+  margin: 28px 0 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+}
+.bdm .similar-books-title,
+.bdm .author-section-header {
+  margin: 0 var(--bd-pad) 12px;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  color: var(--bd-ink);
+}
+.bdm .similar-books-grid,
+.bdm .author-books-grid {
+  display: flex;
+  gap: 14px;
+  padding: 0 var(--bd-pad) 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--bd-pad);
+  scrollbar-width: none;
+  grid-template-columns: none;
+}
+.bdm .similar-books-grid::-webkit-scrollbar,
+.bdm .author-books-grid::-webkit-scrollbar { display: none; }
+.bdm .similar-book-card,
+.bdm .author-book-card {
+  flex: 0 0 108px;
+  width: 108px;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: inherit;
+  transform: none;
+}
+.bdm .similar-book-cover,
+.bdm .author-book-cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bd-brand-soft);
+  box-shadow: 0 6px 16px rgba(21, 32, 29, 0.12);
+}
+.bdm .similar-book-cover img,
+.bdm .author-book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.bdm .similar-book-placeholder,
+.bdm .author-book-placeholder { height: 100%; display: grid; place-items: center; }
+.bdm-mini-title {
+  display: -webkit-box;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--bd-ink);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bdm .author-section-wrapper {
+  margin: 0 var(--bd-pad);
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--bd-surface);
+  box-shadow: 0 0 0 1px var(--bd-line);
+}
+.bdm .author-books-section { margin: 16px calc(-1 * var(--bd-pad) - 16px) 0; }
+.bdm .author-section-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.bdm .author-section-image-wrapper {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0;
+}
+.bdm .author-section-image { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.bdm .author-section-name { margin: 0; font-size: 17px; font-weight: 750; }
+.bdm .author-section-books-count { margin: 2px 0 0; font-size: 13px; color: var(--bd-muted); }
+.bdm .author-section-info { font-size: 14px; line-height: 1.55; color: #3a4541; }
+
+/* ── Плеер ҳамчун панели поён ── */
+.bdm .media-player {
+  left: 10px;
+  right: 10px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 40px rgba(21, 32, 29, 0.28);
+  z-index: 1001;
+}
+.bdm .media-player-content { padding: 16px 16px 12px; }
+.bdm .media-player-header { margin-bottom: 12px; padding: 0 34px; }
+.bdm .media-player-track-title { font-size: 15.5px; color: var(--bd-ink); }
+.bdm .media-player-progress-fill,
+.bdm .media-player-progress-scrubber { background: var(--bd-brand); }
+.bdm .media-player-play-btn { background: var(--bd-brand); color: #fff; }
+
+/* ── Попапҳо ҳамчун варақаи поён ── */
+.bdm .share-popup-overlay,
+.bdm .purchase-popup-overlay,
+.bdm .payment-check-popup-overlay {
+  align-items: flex-end;
+  padding: 0;
+  z-index: 10000;
+}
+.bdm .share-popup,
+.bdm .purchase-popup,
+.bdm .payment-check-popup {
+  max-width: none;
+  width: 100%;
+  max-height: 88vh;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  animation: bdm-sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bdm .share-popup::before,
+.bdm .purchase-popup::before,
+.bdm .payment-check-popup::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 8px auto 4px;
+  border-radius: 999px;
+  background: #d8d3c8;
+}
+.bdm .purchase-btn-buy { background: var(--bd-brand); border-radius: 14px; }
+.bdm .purchase-btn-cancel { border-radius: 14px; }
+
+@keyframes bdm-sheet {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* ── Скелет ── */
+.bdm-hero-loading { gap: 14px; }
+.bdm-sk {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e9e5dc 0%, #f4f1ea 50%, #e9e5dc 100%);
+  background-size: 200% 100%;
+  animation: bdm-shimmer 1.3s ease-in-out infinite;
+}
+.bdm-sk-cover { width: 172px; aspect-ratio: 2 / 3; border-radius: 14px; }
+.bdm-sk-line { width: 70%; height: 22px; }
+.bdm-sk-line.short { width: 40%; height: 14px; }
+@keyframes bdm-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Ислоҳҳои иловагӣ барои мобил ── */
+.bdm .book-tabs.single { display: none; }
+.bdm .audio-tracks,
+.bdm .book-info-tab { margin-top: 0; gap: 0; display: block; }
+.bdm .audio-track { min-height: 0; padding: 12px 14px; }
+.bdm .audio-track:hover { transform: none; box-shadow: none; }
+.bdm .play-button { padding: 0; min-width: 40px; height: 40px; opacity: 1; }
+.bdm .book-info-tab { padding: 4px 16px; border: 0; }
+.bdm .book-meta { border: 0; box-shadow: none; border-radius: 0; padding: 0; gap: 0; }
+.bdm .book-meta-item { padding: 13px 0; }
+.bdm .similar-books-section,
+.bdm .author-section { border: 0; }
+.bdm .similar-books-title,
+.bdm .author-section-header { text-transform: none; }
+.bdm .author-section-wrapper { border: 0; padding: 14px; }
+.bdm .author-section-content { margin: 0; gap: 14px; }
+.bdm .author-section-image-wrapper { height: 64px; background: var(--bd-brand-soft); }
+.bdm .author-section-details { flex: 1; min-width: 0; }
+.bdm .author-section-name { margin: 0; }
+.bdm .author-section-books-count { margin: 2px 0 0; }
+.bdm .author-section-info-wrapper { margin-top: 10px; }
+.bdm .author-books-section { margin-top: 14px; }
+.bdm .author-books-section:empty { display: none; }
+
+/* Ҳангоми варақаи кушода менюи поён пинҳон мешавад */
+body:has(.bdm .purchase-popup-overlay) .bottom-navigation,
+body:has(.bdm .share-popup-overlay) .bottom-navigation,
+body:has(.bdm .payment-check-popup-overlay) .bottom-navigation {
+  display: none;
+}
+
+/* Варақаи харид бо рангҳои Хирад */
+.bdm .purchase-popup-header {
+  background: none;
+  color: var(--bd-ink);
+  padding-top: 6px;
+}
+.bdm .purchase-popup-title { color: var(--bd-ink); font-size: 20px; }
+.bdm .purchase-popup-close { color: var(--bd-muted); background: #f0ede6; border-radius: 50%; }
+.bdm .purchase-discount-badge { background: var(--bd-brand-soft); color: var(--bd-brand-deep); }
+.bdm .purchase-final-price { color: var(--bd-brand-deep); }
+.bdm .purchase-payment-option { border-radius: 16px; }
+.bdm .purchase-payment-option.selected {
+  border-color: var(--bd-brand);
+  background: var(--bd-brand-soft);
+}
+.bdm .purchase-payment-option.selected .payment-option-icon { background: var(--bd-brand); color: #fff; }
+.bdm .payment-option-indicator { background: var(--bd-brand); box-shadow: 0 0 0 2px var(--bd-brand); }
+.bdm .payment-option-indicator::after { background: var(--bd-brand); }
+.bdm .play-button svg { stroke: var(--bd-brand); opacity: 1; }
+
+.bdm .share-popup-overlay,
+.bdm .purchase-popup-overlay,
+.bdm .payment-check-popup-overlay {
+  padding: 0 !important;
+  align-items: flex-end !important;
+}
+.bdm .share-popup,
+.bdm .purchase-popup,
+.bdm .payment-check-popup {
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0 !important;
+}
