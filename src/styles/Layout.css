@@ -46,7 +46,13 @@
   
   .layout-content {
     padding: 20px;
-    padding-bottom: 80px; /* Барои bottom navigation дар мобил */
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); /* Барои bottom navigation дар мобил */
   }
 }
 
+
+/* Саҳифаи асосии мобилӣ: бе сарлавҳаи умумӣ ва бе ҳошия */
+.layout-main.app-home .layout-content {
+  margin-top: 0;
+  padding: 0;
+}

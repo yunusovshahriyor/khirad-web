@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import '../styles/Home.css'
+import MobileHome from './MobileHome'
+import useIsMobile from '../hooks/useIsMobile'
 import { getAllBooks, getBookById } from '../firebase/services/booksService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 import { getAllBanners } from '../firebase/services/bannersService'
 
-const Home = () => {
+const DesktopHome = () => {
   const [categories, setCategories] = useState([])
   const [allBooks, setAllBooks] = useState([])
   const [categoryBooksMap, setCategoryBooksMap] = useState({})
@@ -408,5 +410,8 @@ const Home = () => {
     </div>
   )
 }
+
+// Дар телефон саҳифаи асосии мобилӣ, дар компютер ҳамон саҳифаи пештара
+const Home = () => (useIsMobile() ? <MobileHome /> : <DesktopHome />)
 
 export default Home

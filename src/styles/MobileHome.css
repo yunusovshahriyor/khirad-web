@@ -1,0 +1,495 @@
+/* Саҳифаи асосии мобилӣ: услуби барнома */
+
+.mobile-home {
+  --mh-bg: #f5f3ee;
+  --mh-surface: #ffffff;
+  --mh-ink: #15201d;
+  --mh-muted: #707a75;
+  --mh-line: #e6e2d9;
+  --mh-brand: #48877a;
+  --mh-brand-deep: #1e4a40;
+  --mh-brand-soft: #e2ede9;
+  --mh-gold: #e0a03a;
+  --mh-radius: 18px;
+  --mh-pad: 18px;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--mh-bg);
+  color: var(--mh-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+.mobile-home a { color: inherit; text-decoration: none; }
+.mobile-home button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.mobile-home svg { display: block; }
+
+/* ── Сарлавҳаи барнома ── */
+.mh-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) var(--mh-pad) 10px;
+  background: rgba(245, 243, 238, 0.88);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+.mh-hello { display: flex; flex-direction: column; min-width: 0; }
+.mh-hello span { font-size: 13px; color: var(--mh-muted); }
+.mh-hello strong {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mh-appbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.mh-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mh-surface);
+  box-shadow: 0 1px 2px rgba(21, 32, 29, 0.06), 0 0 0 1px var(--mh-line);
+  transition: transform 0.15s ease;
+}
+.mh-icon-btn svg { width: 20px; height: 20px; }
+.mh-icon-btn:active { transform: scale(0.92); }
+
+.mh-avatar {
+  background: var(--mh-brand);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: none;
+}
+
+/* ── Ҷустуҷӯ ── */
+.mobile-home .mh-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 2 * var(--mh-pad));
+  margin: 4px var(--mh-pad) 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  color: var(--mh-muted);
+  text-align: left;
+  font-size: 15px;
+}
+.mh-search svg { width: 20px; height: 20px; color: var(--mh-brand); }
+
+/* ── Сторисҳо ── */
+.mh-stories {
+  display: flex;
+  gap: 14px;
+  padding: 18px var(--mh-pad) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mh-stories::-webkit-scrollbar { display: none; }
+
+.mobile-home .mh-story {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 68px;
+  flex-shrink: 0;
+}
+.mh-story-ring {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: conic-gradient(from 210deg, var(--mh-brand), #8cc7b6, var(--mh-gold), var(--mh-brand));
+}
+.mh-story.seen .mh-story-ring { background: #cfcac0; }
+.mh-story-img {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid var(--mh-bg);
+  background: var(--mh-brand-soft);
+  color: var(--mh-brand);
+}
+.mh-story-img img { width: 100%; height: 100%; object-fit: cover; }
+.mh-story-img svg { width: 24px; height: 24px; }
+.mh-story-title {
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--mh-ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Карусели тавсияҳо ── */
+.mh-featured { margin-top: 18px; }
+
+.mh-featured-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.mh-featured-track::-webkit-scrollbar { display: none; }
+
+.mh-feature-card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  padding: 0 var(--mh-pad);
+  display: block;
+}
+
+.mh-feature-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--mh-brand-deep), var(--mh-brand));
+  isolation: isolate;
+}
+
+.mh-feature-bg {
+  position: absolute;
+  inset: -30px;
+  width: calc(100% + 60px);
+  height: calc(100% + 60px);
+  object-fit: cover;
+  filter: blur(24px) saturate(1.3);
+  opacity: 0.55;
+}
+
+.mh-feature-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(14, 38, 32, 0.92) 0%, rgba(14, 38, 32, 0.55) 60%, rgba(14, 38, 32, 0.2) 100%);
+}
+
+.mh-feature-body {
+  position: relative;
+  z-index: 1;
+  min-height: 196px;
+  padding: 20px 130px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff;
+}
+.mh-feature-kicker {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #d6efe7;
+}
+.mh-feature-body h3 {
+  margin: 10px 0 4px;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mh-feature-body p {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mh-feature-cta {
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mh-brand-deep);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mh-cover.mh-feature-cover {
+  position: absolute;
+  z-index: 1;
+  right: 20px;
+  top: 50%;
+  width: 100px;
+  transform: translateY(-50%) rotate(3deg);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.mh-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.mh-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #cfcac0;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.mh-dots span.on { width: 20px; background: var(--mh-brand); }
+
+/* ── Категорияҳо ── */
+.mh-chips {
+  display: flex;
+  gap: 8px;
+  padding: 20px var(--mh-pad) 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mh-chips::-webkit-scrollbar { display: none; }
+.mobile-home .mh-chips button {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mh-ink);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.mobile-home .mh-chips button.on {
+  background: var(--mh-ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ── Рафҳо ── */
+.mh-section { margin-top: 26px; }
+
+.mh-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--mh-pad);
+  margin-bottom: 12px;
+}
+.mh-section-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  color: var(--mh-ink);
+}
+.mh-section-head p { margin: 2px 0 0; font-size: 13px; color: var(--mh-muted); }
+
+.mh-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--mh-brand) !important;
+  white-space: nowrap;
+}
+.mh-more svg { width: 16px; height: 16px; }
+
+.mh-shelf {
+  display: flex;
+  gap: 14px;
+  padding: 0 var(--mh-pad) 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--mh-pad);
+  scrollbar-width: none;
+}
+.mh-shelf::-webkit-scrollbar { display: none; }
+
+.mh-book {
+  flex: 0 0 118px;
+  width: 118px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease;
+}
+.mh-book:active { transform: scale(0.97); }
+
+.mh-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--mh-brand-soft);
+  box-shadow: 0 6px 16px rgba(21, 32, 29, 0.12), 0 0 0 1px rgba(21, 32, 29, 0.04);
+}
+.mh-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.mh-cover-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  background: linear-gradient(160deg, var(--mh-brand), var(--mh-brand-deep));
+  color: rgba(255, 255, 255, 0.9);
+}
+.mh-cover-empty svg { width: 26px; height: 26px; opacity: 0.8; }
+.mh-cover-empty span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mh-cover-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(21, 32, 29, 0.72);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.mh-cover-badge svg { width: 14px; height: 14px; }
+
+.mh-book-title {
+  margin-top: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--mh-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mh-book-author {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--mh-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mh-book-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+.mh-price {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--mh-brand-deep);
+}
+.mh-price-free {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mh-brand-soft);
+  color: var(--mh-brand);
+}
+.mh-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mh-ink);
+}
+.mh-rating svg { width: 12px; height: 12px; color: var(--mh-gold); }
+
+/* Шабакаи категорияи интихобшуда */
+.mh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+  padding: 0 var(--mh-pad);
+}
+.mh-grid .mh-book { width: auto; flex: none; }
+@media (min-width: 600px) {
+  .mh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ── Ҳолати холӣ ── */
+.mh-empty {
+  margin: 40px var(--mh-pad) 0;
+  padding: 32px 20px;
+  border-radius: var(--mh-radius);
+  background: var(--mh-surface);
+  text-align: center;
+  color: var(--mh-muted);
+}
+.mh-empty svg { width: 40px; height: 40px; margin: 0 auto 10px; color: var(--mh-brand); }
+.mh-empty h3 { margin: 0 0 6px; color: var(--mh-ink); font-size: 17px; }
+.mh-empty p { margin: 0; font-size: 14px; }
+.mobile-home .mh-empty button {
+  margin-top: 16px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--mh-brand);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* ── Скелет ҳангоми боргирӣ ── */
+.mh-sk {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e9e5dc 0%, #f4f1ea 50%, #e9e5dc 100%);
+  background-size: 200% 100%;
+  animation: mh-shimmer 1.3s ease-in-out infinite;
+}
+.mh-sk-feature { height: 196px; margin: 18px var(--mh-pad) 0; border-radius: 22px; }
+.mh-sk-row { display: flex; gap: 14px; padding: 20px var(--mh-pad) 0; overflow: hidden; }
+.mh-section .mh-sk-row { padding-top: 0; }
+.mh-sk-chip { width: 80px; height: 36px; border-radius: 999px; flex-shrink: 0; }
+.mh-sk-title { width: 140px; height: 20px; margin: 0 var(--mh-pad) 14px; border-radius: 6px; }
+.mh-sk-book { width: 118px; flex-shrink: 0; }
+.mh-sk-cover { aspect-ratio: 2 / 3; }
+.mh-sk-line { height: 12px; margin-top: 10px; border-radius: 6px; }
+.mh-sk-line.short { width: 60%; margin-top: 6px; }
+
+@keyframes mh-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-sk { animation: none; }
+  .mh-dots span { transition: none; }
+}
