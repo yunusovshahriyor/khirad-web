@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import '../styles/Navigation.css'
+import { tapHaptic } from '../haptics'
 
 const TABS = [
   {
@@ -45,15 +46,17 @@ const Navigation = () => {
           <Link
             key={tab.to}
             to={tab.to}
-            className={`nav-item ${active ? 'active' : ''}`}
+            className={`nav-item ${tab.to === '/' ? 'nav-home' : ''} ${active ? 'active' : ''}`}
             aria-current={active ? 'page' : undefined}
+            aria-label={tab.label}
+            title={tab.label}
+            onClick={() => { if (!active) tapHaptic() }}
           >
             <span className="nav-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {tab.icon}
               </svg>
             </span>
-            <span className="nav-label">{tab.label}</span>
           </Link>
         )
       })}
