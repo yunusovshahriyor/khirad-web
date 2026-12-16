@@ -97,7 +97,7 @@
 }
 .ms-filters::-webkit-scrollbar { display: none; }
 
-.mobile-search .ms-filter {
+:is(.mobile-search, .mobile-favorites) .ms-filter {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -113,12 +113,12 @@
   white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.mobile-search .ms-filter.active {
+:is(.mobile-search, .mobile-favorites) .ms-filter.active {
   background: var(--mh-brand-deep);
   color: #fff;
   box-shadow: none;
 }
-.mobile-search .ms-filter-cat {
+:is(.mobile-search, .mobile-favorites) .ms-filter-cat {
   background: var(--mh-brand-soft);
   color: var(--mh-brand-deep);
   box-shadow: none;

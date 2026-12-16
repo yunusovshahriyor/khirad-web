@@ -5,8 +5,10 @@ import { auth } from '../firebase/config'
 import { getUserById } from '../firebase/services/usersService'
 import { getBookById } from '../firebase/services/booksService'
 import '../styles/Favorites.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileFavorites from './MobileFavorites'
 
-const Favorites = () => {
+const DesktopFavorites = () => {
   const [user, setUser] = useState(null)
   const [favoriteBooks, setFavoriteBooks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -141,6 +143,8 @@ const Favorites = () => {
     </div>
   )
 }
+
+const Favorites = () => (useIsMobile() ? <MobileFavorites /> : <DesktopFavorites />)
 
 export default Favorites
 

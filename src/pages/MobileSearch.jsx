@@ -20,7 +20,7 @@ const normalize = (value) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-const hasPdf = (book) =>
+export const hasPdf = (book) =>
   Boolean(book?.fullPdfUrl || book?.urlFile || book?.fullUrl || book?.pdfUrl || book?.pdf || book?.demoUrl || book?.demoPdfUrl)
 
 const isFree = (book) => !(Number(book?.price) > 0)

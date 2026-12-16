@@ -1,0 +1,169 @@
+/* Экрани «Писанддидаҳо»-и мобилӣ */
+
+.mobile-favorites { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+.fv-appbar { align-items: flex-end; }
+.fv-subtitle { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; color: var(--mh-muted); }
+
+.ms-filters.fv-filters { margin: 2px 0 4px; }
+
+.fv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px var(--mh-pad) 0;
+}
+
+.fv-card {
+  position: relative;
+  display: flex;
+  background: var(--mh-surface);
+  border-radius: var(--mh-radius);
+  box-shadow: 0 1px 0 var(--mh-line), 0 0 0 1px rgba(21, 32, 29, 0.03), 0 8px 20px rgba(21, 32, 29, 0.04);
+  animation: fv-in 0.25s ease both;
+}
+.fv-card.ms-skel { padding: 12px; gap: 14px; margin: 0; }
+.fv-skel-cover { width: 78px; }
+
+.fv-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 14px;
+  padding: 12px 14px 12px 12px;
+  border-radius: inherit;
+  transition: background 0.12s ease;
+}
+.fv-link:active { background: #f6f4ef; }
+
+.mh-cover.fv-cover {
+  width: 78px;
+  flex: none;
+  align-self: flex-start;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(21, 32, 29, 0.14), 0 0 0 1px rgba(21, 32, 29, 0.04);
+}
+.fv-cover .mh-cover-badge { top: 4px; right: 4px; width: 22px; height: 22px; }
+.fv-cover .mh-cover-badge svg { width: 12px; height: 12px; }
+.fv-cover .mh-cover-empty span { display: none; }
+.fv-cover .mh-cover-empty svg { width: 22px; height: 22px; }
+
+.fv-title, .fv-author { padding-right: 34px; }
+.fv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.fv-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--mh-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fv-author {
+  font-size: 13.5px;
+  color: var(--mh-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+.fv-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fv-foot .mh-price { font-size: 13px; }
+.fv-open {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mh-brand-deep);
+  background: var(--mh-brand-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.mobile-favorites .fv-heart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #e0525e;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.mobile-favorites .fv-heart svg { width: 22px; height: 22px; }
+.mobile-favorites .fv-heart:active { transform: scale(0.85); background: #fdecee; }
+
+.fv-none { text-align: center; color: var(--mh-muted); font-size: 14px; margin: 24px 0; }
+
+/* ── Ҳолати холӣ ── */
+.fv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 64px 28px 24px;
+  animation: fv-in 0.25s ease both;
+}
+.fv-empty-art {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fbe9eb;
+  color: #e0525e;
+  margin-bottom: 18px;
+}
+.fv-empty-art svg { width: 46px; height: 46px; }
+.fv-empty h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--mh-ink); }
+.fv-empty p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--mh-muted); max-width: 300px; }
+.mobile-favorites .fv-btn {
+  margin-top: 18px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--mh-brand-deep);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* ── Огоҳии «Бекор кардан» ── */
+.fv-snack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(420px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: #15201d;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  animation: fv-snack 0.22s ease both;
+}
+.mobile-favorites .fv-snack button {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #8fd3c3;
+  font-weight: 700;
+}
+
+@keyframes fv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fv-snack { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
