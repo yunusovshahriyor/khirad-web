@@ -271,24 +271,32 @@ export const logoutUser = async () => {
 // Корбари Google рамз надорад: дар Firestore танҳо профил сохта мешавад (бе passwordUser)
 const GOOGLE_RETURN_KEY = 'khirad-google-return'
 
+// Профилҳои воқеии барнома (Android ва панели админ) дар коллексияи «Users» (бо ҳарфи калон) ҳастанд
+const PROFILES_COLLECTION = 'Users'
+
 const ensureGoogleUserDoc = async (user) => {
-  const userRef = doc(db, USERS_COLLECTION, user.uid)
-  const snap = await getDoc(userRef)
-  if (snap.exists()) return snap.data()
-  const data = {
-    emailUser: user.email || '',
-    idUser: user.uid,
-    imageUser: user.photoURL || '',
-    infoUser: '',
-    nameUser: user.displayName || (user.email ? user.email.split('@')[0] : 'Корбар'),
-    phoneUser: user.phoneNumber || '',
-    status: 'User',
-    createdAt: new Date(),
-    updatedAt: null,
-    registrationMethod: 'google'
+  try {
+    const userRef = doc(db, PROFILES_COLLECTION, user.uid)
+    const snap = await getDoc(userRef)
+    if (snap.exists()) return snap.data()
+    const data = {
+      emailUser: user.email || '',
+      idUser: user.uid,
+      imageUser: user.photoURL || '',
+      infoUser: '',
+      nameUser: user.displayName || (user.email ? user.email.split('@')[0] : 'Корбар'),
+      phoneUser: user.phoneNumber || '',
+      status: 'User',
+      createdAt: new Date(),
+      registrationMethod: 'google'
+    }
+    await setDoc(userRef, data, { merge: true })
+    return data
+  } catch (err) {
+    // Воридшавӣ аллакай шуд — хатои сабти профил набояд онро бекор кунад
+    console.error('Профили Google сохта нашуд:', err)
+    return null
   }
-  await setDoc(userRef, data, { merge: true })
-  return data
 }
 
 const googleProvider = () => {
@@ -336,5 +344,5 @@ export const googleErrorText = (err) => {
   if (code === 'auth/network-request-failed') return 'Пайвастшавӣ нест. Интернетро тафтиш кунед.'
   if (code === 'auth/unauthorized-domain') return 'Воридшавӣ бо Google аз ин суроға иҷозат дода нашудааст.'
   if (code === 'auth/account-exists-with-different-credential') return 'Бо ин почта аллакай бо тарзи дигар ворид шудаед. Бо почта ва рамз ворид шавед.'
-  return 'Воридшавӣ бо Google нашуд. Боз кӯшиш кунед.'
+  return `Воридшавӣ бо Google нашуд. Боз кӯшиш кунед.${code ? ` (${code})` : ''}`
 }
