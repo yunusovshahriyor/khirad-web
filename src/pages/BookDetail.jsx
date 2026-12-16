@@ -9,6 +9,9 @@ import replay10Icon from '../assats/replay_10.png'
 import forward10Icon from '../assats/forward_10.png'
 import repeatOneIcon from '../assats/repeat_one.png'
 import useIsMobile from '../hooks/useIsMobile'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase/config'
+import SignInSheet, { Toast } from '../components/SignInSheet'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -53,13 +56,36 @@ const BookDetail = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [isMobile])
 
+  const [signInPrompt, setSignInPrompt] = useState(null)
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef(null)
+  const showToast = (message, type = 'info') => {
+    clearTimeout(toastTimer.current)
+    setToast({ message, type, id: Date.now() })
+    toastTimer.current = setTimeout(() => setToast(null), 3200)
+  }
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
   useEffect(() => {
-    // Гирифтани userId аз localStorage
+    // Корбари воридшуда аз Firebase Auth муайян карда мешавад;
+    // localStorage танҳо ҳамчун захира то ҷавоби Auth истифода мешавад.
     const storedUserId = localStorage.getItem('userId')
     if (storedUserId) {
       setUserId(storedUserId)
     }
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        localStorage.setItem('userId', user.uid)
+        setUserId(user.uid)
+      } else {
+        setUserId(null)
+      }
+    })
+    return () => unsubscribe()
   }, [])
+
+  // ID-и корбари ҷорӣ: аввал Firebase Auth, баъд state
+  const getCurrentUserId = () => auth.currentUser?.uid || userId
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -73,7 +99,7 @@ const BookDetail = () => {
         setError(null)
         
         // Санҷидани favorite, bookmark ва books_waiting_purchase
-        const currentUserId = userId || localStorage.getItem('userId')
+        const currentUserId = getCurrentUserId()
         if (currentUserId && id) {
           try {
             const userData = await getUserById(currentUserId)
@@ -87,7 +113,7 @@ const BookDetail = () => {
               
               // Санҷидани оё китоб харида шудааст
               if (purchasedBooks.includes(id)) {
-                setPurchasedTracks([...purchasedTracks, id])
+                setPurchasedTracks(prev => prev.includes(id) ? prev : [...prev, id])
               }
               
               // Тафтиш кардани оё китоб дар books_waiting_purchase мавҷуд аст
@@ -378,14 +404,14 @@ const BookDetail = () => {
     // Агар дар state мавҷуд набошад, аз базаи додаҳо тафтиш мекунем
     if (!isBookPurchased && book?.id) {
       try {
-        const currentUserId = userId || localStorage.getItem('userId')
+        const currentUserId = getCurrentUserId()
         if (currentUserId) {
           const userData = await getUserById(currentUserId)
           if (userData) {
             const purchasedBooks = userData.purchasedBooks || []
             isBookPurchased = purchasedBooks.includes(book.id)
             if (isBookPurchased) {
-              setPurchasedTracks([...purchasedTracks, book.id])
+              setPurchasedTracks(prev => prev.includes(book.id) ? prev : [...prev, book.id])
             }
           }
         }
@@ -492,17 +518,20 @@ const BookDetail = () => {
   // Харид кардани китоб
   const handleBuy = async () => {
     try {
-      const currentUserId = userId || localStorage.getItem('userId') || 'demo-user'
+      const currentUserId = getCurrentUserId()
       
-      if (!currentUserId || currentUserId === 'demo-user') {
-        alert('Барои харидани китоб, лутфан ворид шавед.')
+      if (!currentUserId) {
         setShowPurchasePopup(false)
-        navigate('/login')
+        setSignInPrompt({
+          icon: 'cart',
+          title: 'Барои харид ворид шавед',
+          text: 'Китобҳои харидашуда ба ҳисоби шумо пайваст мешаванд, то дар ҳама дастгоҳҳо дастрас бошанд.'
+        })
         return
       }
 
       if (!book || !book.id) {
-        alert('Маълумоти китоб нодуруст аст.')
+        showToast('Маълумоти китоб нодуруст аст.', 'error')
         return
       }
 
@@ -526,7 +555,7 @@ const BookDetail = () => {
         setShowPurchasePopup(false)
         
         // Огоҳӣ додан ба корбар
-        alert(`Системаи пардохт кушода шуд. Пас аз пардохт, китоб ба шумо дастрас карда мешавад.`)
+        showToast('Системаи пардохт кушода шуд. Пас аз пардохт китоб ба шумо дастрас мешавад.', 'success')
       } else {
         // Барои усули дигари пардохт (карта)
         await addToWaitingPurchase(currentUserId, book.id, paymentMethodName)
@@ -535,12 +564,12 @@ const BookDetail = () => {
         setShowPurchasePopup(false)
         
         // Огоҳӣ додан ба корбар
-        alert(`Китоб ба рӯйхати интизории харид илова шуд. Маълумоти пардохт: ${paymentMethodName}`)
+        showToast(`Китоб ба рӯйхати интизории харид илова шуд (${paymentMethodName}).`, 'success')
       }
       
     } catch (error) {
       console.error('Хатогии илова кардани ба рӯйхати интизории харид:', error)
-      alert('Хатогии илова кардани китоб ба рӯйхати интизории харид. Лутфан баъдтар такрор кунед.')
+      showToast('Китоб ба рӯйхати интизорӣ илова нашуд. Лутфан баъдтар такрор кунед.', 'error')
     }
   }
 
@@ -561,9 +590,13 @@ const BookDetail = () => {
 
   // Идораи Favorite - Optimistic Update
   const handleFavorite = async () => {
-    const currentUserId = userId || localStorage.getItem('userId')
+    const currentUserId = getCurrentUserId()
     if (!currentUserId) {
-      alert('Барои истифодаи ин функсия, лутфан ворид шавед.')
+      setSignInPrompt({
+        icon: 'heart',
+        title: 'Китобро писанд кардан мехоҳед?',
+        text: 'Ворид шавед, то китобҳои писандидаатон дар рӯйхати «Писанддидаҳо» нигоҳ дошта шаванд.'
+      })
       return
     }
 
@@ -587,15 +620,19 @@ const BookDetail = () => {
       console.error('Хатогии идораи favorite:', error)
       // Rollback - баргардонидани state-и қаблӣ
       setIsFavorite(previousFavoriteState)
-      alert('Хатогии идораи favorite. Лутфан баъдтар такрор кунед.')
+      showToast('Писанд кардан нашуд. Лутфан баъдтар такрор кунед.', 'error')
     }
   }
 
   // Идораи Bookmark - Optimistic Update
   const handleBookmark = async () => {
-    const currentUserId = userId || localStorage.getItem('userId')
+    const currentUserId = getCurrentUserId()
     if (!currentUserId) {
-      alert('Барои истифодаи ин функсия, лутфан ворид шавед.')
+      setSignInPrompt({
+        icon: 'bookmark',
+        title: 'Китобро нигоҳ доштан мехоҳед?',
+        text: 'Ворид шавед, то китобҳои нигоҳдошта дар «Китобҳои ман» ҳамеша дастрас бошанд.'
+      })
       return
     }
 
@@ -619,7 +656,7 @@ const BookDetail = () => {
       console.error('Хатогии идораи bookmark:', error)
       // Rollback - баргардонидани state-и қаблӣ
       setIsBookmarked(previousBookmarkState)
-      alert('Хатогии идораи bookmark. Лутфан баъдтар такрор кунед.')
+      showToast('Нигоҳ доштан нашуд. Лутфан баъдтар такрор кунед.', 'error')
     }
   }
 
@@ -638,10 +675,10 @@ const BookDetail = () => {
   const handleCopyUrl = () => {
     const url = shareUrl || window.location.href
     navigator.clipboard.writeText(url).then(() => {
-      alert('URL бо муваффақият нусхабардорӣ шуд!')
+      showToast('Пайванд нусхабардорӣ шуд', 'success')
     }).catch(err => {
       console.error('Хатогии копи кардани URL:', err)
-      alert('Хатогии копи кардани URL')
+      showToast('Пайванд нусхабардорӣ нашуд', 'error')
     })
   }
 
@@ -875,6 +912,14 @@ const BookDetail = () => {
 
   return (
     <div className={`book-detail-page ${isMobile ? 'bdm' : ''}`}>
+      <SignInSheet
+        open={!!signInPrompt}
+        onClose={() => setSignInPrompt(null)}
+        icon={signInPrompt?.icon}
+        title={signInPrompt?.title}
+        text={signInPrompt?.text}
+      />
+      <Toast toast={toast} />
       {isMobile && mobileHero}
       {!isMobile && (
       <div className="book-detail-main-section">
@@ -1584,17 +1629,17 @@ const BookDetail = () => {
                 className="payment-check-btn-no" 
                 onClick={async () => {
                   try {
-                    const currentUserId = userId || localStorage.getItem('userId')
+                    const currentUserId = getCurrentUserId()
                     if (currentUserId && book?.id) {
                       await removeFromWaitingPurchase(currentUserId, book.id)
                       setShowPaymentCheckPopup(false)
-                      alert('Китоб аз рӯйхати интизории харид нест карда шуд.')
+                      showToast('Китоб аз рӯйхати интизории харид нест карда шуд.', 'success')
                     } else {
                       setShowPaymentCheckPopup(false)
                     }
                   } catch (error) {
                     console.error('Хатогии нест кардани китоб:', error)
-                    alert('Хатогии нест кардани китоб. Лутфан баъдтар такрор кунед.')
+                    showToast('Нест кардан нашуд. Лутфан баъдтар такрор кунед.', 'error')
                     setShowPaymentCheckPopup(false)
                   }
                 }}
@@ -1610,7 +1655,7 @@ const BookDetail = () => {
                     if (currentUserData) {
                       userName = currentUserData.name || currentUserData.nameUser || currentUserData.email || 'Корбар'
                     } else {
-                      const currentUserId = userId || localStorage.getItem('userId')
+                      const currentUserId = getCurrentUserId()
                       if (currentUserId) {
                         try {
                           const userData = await getUserById(currentUserId)
@@ -1640,7 +1685,7 @@ const BookDetail = () => {
                     setShowPaymentCheckPopup(false)
                   } catch (error) {
                     console.error('Хатогии кушодани телеграм:', error)
-                    alert('Хатогии кушодани телеграм. Лутфан баъдтар такрор кунед.')
+                    showToast('Телеграм кушода нашуд. Лутфан баъдтар такрор кунед.', 'error')
                   }
                 }}
               >

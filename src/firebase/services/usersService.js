@@ -8,11 +8,36 @@ import {
   updateDoc,
   deleteDoc,
   query,
-  where
+  where,
+  setDoc,
+  arrayUnion,
+  arrayRemove
 } from 'firebase/firestore'
 import { db } from '../config'
 
-const USERS_COLLECTION = 'users'
+// Профилҳои корбарон дар Firestore дар коллексияи `Users/{uid}` ҷойгиранд
+// (ҳамон ҷое ки барномаи мобилӣ ва панели админ истифода мебаранд).
+const USERS_COLLECTION = 'Users'
+
+// Китобҳои харидашуда дар зерколлексияи Users/{uid}/purchasedBooks
+const getPurchasedBookIds = async (userId) => {
+  try {
+    const snap = await getDocs(collection(db, USERS_COLLECTION, userId, 'purchasedBooks'))
+    return snap.docs.map(d => d.data()?.bookId || d.id)
+  } catch (error) {
+    console.warn('purchasedBooks хонда нашуд:', error?.code || error)
+    return []
+  }
+}
+
+// Илова/нест кардани ID ба массиви профил (ҳуҷҷат набошад — сохта мешавад)
+const updateIdList = async (userId, field, bookId, add) => {
+  const userRef = doc(db, USERS_COLLECTION, userId)
+  await setDoc(userRef, {
+    [field]: add ? arrayUnion(bookId) : arrayRemove(bookId),
+    updatedAt: new Date()
+  }, { merge: true })
+}
 
 // Гирифтани корбар бо ID
 export const getUserById = async (userId) => {
@@ -21,9 +46,13 @@ export const getUserById = async (userId) => {
     const userSnap = await getDoc(userRef)
     
     if (userSnap.exists()) {
+      const data = userSnap.data()
+      const subPurchased = await getPurchasedBookIds(userId)
+      const purchasedBooks = Array.from(new Set([...(Array.isArray(data.purchasedBooks) ? data.purchasedBooks : []), ...subPurchased]))
       return {
         id: userSnap.id,
-        ...userSnap.data()
+        ...data,
+        purchasedBooks
       }
     } else {
       throw new Error('Корбар ёфт нашуд')
@@ -91,21 +120,7 @@ export const addPurchasedBook = async (userId, bookId) => {
 // Илова кардани китоб ба favoriteBooks
 export const addToFavorites = async (userId, bookId) => {
   try {
-    const userRef = doc(db, USERS_COLLECTION, userId)
-    const userSnap = await getDoc(userRef)
-    
-    if (userSnap.exists()) {
-      const userData = userSnap.data()
-      const favoriteBooks = userData.favoriteBooks || []
-      
-      if (!favoriteBooks.includes(bookId)) {
-        favoriteBooks.push(bookId)
-        await updateDoc(userRef, {
-          favoriteBooks,
-          updatedAt: new Date()
-        })
-      }
-    }
+    await updateIdList(userId, 'favoriteBooks', bookId, true)
   } catch (error) {
     console.error('Хатогии илова кардани ба favoriteBooks:', error)
     throw error
@@ -115,18 +130,7 @@ export const addToFavorites = async (userId, bookId) => {
 // Нест кардани китоб аз favoriteBooks
 export const removeFromFavorites = async (userId, bookId) => {
   try {
-    const userRef = doc(db, USERS_COLLECTION, userId)
-    const userSnap = await getDoc(userRef)
-    
-    if (userSnap.exists()) {
-      const userData = userSnap.data()
-      const favoriteBooks = (userData.favoriteBooks || []).filter(id => id !== bookId)
-      
-      await updateDoc(userRef, {
-        favoriteBooks,
-        updatedAt: new Date()
-      })
-    }
+    await updateIdList(userId, 'favoriteBooks', bookId, false)
   } catch (error) {
     console.error('Хатогии нест кардани аз favoriteBooks:', error)
     throw error
@@ -136,21 +140,7 @@ export const removeFromFavorites = async (userId, bookId) => {
 // Илова кардани китоб ба bookmarks
 export const addToBookmarks = async (userId, bookId) => {
   try {
-    const userRef = doc(db, USERS_COLLECTION, userId)
-    const userSnap = await getDoc(userRef)
-    
-    if (userSnap.exists()) {
-      const userData = userSnap.data()
-      const bookmarks = userData.bookmarks || []
-      
-      if (!bookmarks.includes(bookId)) {
-        bookmarks.push(bookId)
-        await updateDoc(userRef, {
-          bookmarks,
-          updatedAt: new Date()
-        })
-      }
-    }
+    await updateIdList(userId, 'bookmarks', bookId, true)
   } catch (error) {
     console.error('Хатогии илова кардани ба bookmarks:', error)
     throw error
@@ -160,18 +150,7 @@ export const addToBookmarks = async (userId, bookId) => {
 // Нест кардани китоб аз bookmarks
 export const removeFromBookmarks = async (userId, bookId) => {
   try {
-    const userRef = doc(db, USERS_COLLECTION, userId)
-    const userSnap = await getDoc(userRef)
-    
-    if (userSnap.exists()) {
-      const userData = userSnap.data()
-      const bookmarks = (userData.bookmarks || []).filter(id => id !== bookId)
-      
-      await updateDoc(userRef, {
-        bookmarks,
-        updatedAt: new Date()
-      })
-    }
+    await updateIdList(userId, 'bookmarks', bookId, false)
   } catch (error) {
     console.error('Хатогии нест кардани аз bookmarks:', error)
     throw error
