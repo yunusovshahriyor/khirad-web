@@ -21,3 +21,19 @@ body {
 }
 
 
+
+/* ── Манъи интихоб ва нусхабардории матн дар тамоми сайт ── */
+html, body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img, svg, a { -webkit-user-drag: none; user-drag: none; }
+/* Майдонҳои вуруд бояд кор кунанд (ном, почта, ҷустуҷӯ, паём) */
+input, textarea, select, [contenteditable='true'] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
