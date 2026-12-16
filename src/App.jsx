@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
+import { AudioPlayerProvider } from './audio/AudioPlayerProvider'
 import Home from './pages/Home'
 import Search from './pages/Search'
 import Books from './pages/Books'
@@ -19,6 +20,7 @@ import Notifications from './pages/Notifications'
 function App() {
   return (
     <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <AudioPlayerProvider>
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -38,6 +40,7 @@ function App() {
           <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </Layout>
+      </AudioPlayerProvider>
     </Router>
   )
 }

@@ -5,14 +5,12 @@ import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { addPurchasedBook, addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase } from '../firebase/services/usersService'
 import { getAuthorByName } from '../firebase/services/authorsService'
-import replay10Icon from '../assats/replay_10.png'
-import forward10Icon from '../assats/forward_10.png'
-import repeatOneIcon from '../assats/repeat_one.png'
 import useIsMobile from '../hooks/useIsMobile'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
-import MobileAudioPlayer, { readSavedPosition, readSavedRate } from '../components/MobileAudioPlayer'
+import { readSavedPosition } from '../components/MobileAudioPlayer'
+import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -26,12 +24,11 @@ const BookDetail = () => {
   const [authorBooks, setAuthorBooks] = useState([])
   const [isAuthorInfoExpanded, setIsAuthorInfoExpanded] = useState(false)
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
-  const [isPlayerOpen, setIsPlayerOpen] = useState(false)
-  const [currentTrack, setCurrentTrack] = useState(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [isRepeatOne, setIsRepeatOne] = useState(false)
+  // Плеери умумии сайт: аудио ҳангоми гузаштан ба саҳифаҳои дигар қатъ намешавад
+  const player = useAudioPlayer()
+  const isThisBookPlaying = player.book && String(player.book.id) === String(id)
+  const currentTrack = isThisBookPlaying ? player.track : null
+  const isPlaying = !!(isThisBookPlaying && player.isPlaying)
   const [purchasedTracks, setPurchasedTracks] = useState([])
   const [isFavorite, setIsFavorite] = useState(false)
   const [isBookmarked, setIsBookmarked] = useState(false)
@@ -43,7 +40,6 @@ const BookDetail = () => {
   const [showPaymentCheckPopup, setShowPaymentCheckPopup] = useState(false)
   const [currentUserData, setCurrentUserData] = useState(null)
   const [currentPaymentMethod, setCurrentPaymentMethod] = useState('')
-  const audioRef = useRef(null)
   const isMobile = useIsMobile()
   const [searchParams, setSearchParams] = useSearchParams()
   const [isScrolled, setIsScrolled] = useState(false)
@@ -231,67 +227,6 @@ const BookDetail = () => {
     }
   }, [loading, book, searchParams, setSearchParams])
 
-  // Автоматик play кардани аудио ҳангоми кушода шудани MediaPlayer
-  useEffect(() => {
-    if (isPlayerOpen && currentTrack && audioRef.current) {
-      // Барои намуна, URL-и аудио метавонад дар track мавҷуд бошад
-      // Агар URL мавҷуд набошад, ман намунавӣ истифода мекунам
-      const audioUrl = currentTrack.audioUrl || `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${currentTrack.id}.mp3`
-      
-      const audio = audioRef.current
-      audio.src = audioUrl
-      audio.defaultPlaybackRate = readSavedRate()
-      audio.playbackRate = audio.defaultPlaybackRate
-      // Аз ҳамон ҷое ки қаблан монда буд, давом медиҳад
-      const saved = book?.id ? readSavedPosition(book.id) : null
-      if (saved && String(saved.trackId) === String(currentTrack.id) && saved.time > 5) {
-        audio.addEventListener('loadedmetadata', () => {
-          if (!audio.duration || saved.time < audio.duration - 5) audio.currentTime = saved.time
-        }, { once: true })
-      }
-      audio.play().catch(err => {
-        console.error('Хатогии play кардани аудио:', err)
-        setIsPlaying(false)
-      })
-    }
-  }, [isPlayerOpen, currentTrack])
-
-  // Идораи вақт ва duration
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    const updateTime = () => setCurrentTime(audio.currentTime)
-    const updateDuration = () => setDuration(audio.duration)
-    const handleEnded = () => {
-      if (isRepeatOne) {
-        // Агар repeat one фаъол бошад, треки ҷорӣ аз нав плей мешавад
-        audio.currentTime = 0
-        audio.play().catch(err => {
-          console.error('Хатогии play кардани аудио:', err)
-          setIsPlaying(false)
-        })
-      } else if (audio.dataset.stopAtEnd === '1') {
-        // Таймери хоб: «охири боб»
-        setIsPlaying(false)
-      } else {
-        // Ба боби навбатӣ худкор мегузарад
-        autoAdvanceRef.current?.()
-      }
-    }
-
-    audio.addEventListener('timeupdate', updateTime)
-    audio.addEventListener('loadedmetadata', updateDuration)
-    audio.addEventListener('ended', handleEnded)
-
-    return () => {
-      audio.removeEventListener('timeupdate', updateTime)
-      audio.removeEventListener('loadedmetadata', updateDuration)
-      audio.removeEventListener('ended', handleEnded)
-    }
-  }, [currentTrack, isRepeatOne])
-
-  const autoAdvanceRef = useRef(null)
 
   // Аудио трекҳо - метавонанд дар Firestore нигоҳ дошта шаванд
   const audioTracks = book?.audioTracks || [
@@ -353,81 +288,9 @@ const BookDetail = () => {
     },
   ]
 
-  // ── Media Session: плеери система (экрани қулф, панели огоҳиномаҳо, гӯшмонак) ──
-  // Ба ҷои «Маркази Хирад / khirad.ru» номи боб, муаллиф ва муқоваи китоб нишон дода мешавад,
-  // ва тугмаҳои система (бобҳои қаблӣ/навбатӣ, ±10 сония, ҷустуҷӯ) плеери сайтро идора мекунанд.
-  const mediaHandlersRef = useRef({})
-  const hasMediaSession = typeof navigator !== 'undefined' && 'mediaSession' in navigator
-
   useEffect(() => {
-    if (!hasMediaSession || !currentTrack || !book) return
-    const cover = book.cover && !String(book.cover).startsWith('/api/placeholder') ? book.cover : null
-    const artwork = cover
-      ? ['96x96', '192x192', '256x256', '384x384', '512x512'].map(sizes => ({ src: cover, sizes }))
-      : [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }
-        ]
-    try {
-      navigator.mediaSession.metadata = new window.MediaMetadata({
-        title: currentTrack.title || book.title || 'Хирад',
-        artist: [book.author, book.narrator && `Сапти овоз: ${book.narrator}`].filter(Boolean).join(' · ') || 'Хирад',
-        album: book.title ? `${book.title} · Хирад` : 'Хирад',
-        artwork
-      })
-    } catch (e) {
-      console.warn('MediaMetadata:', e)
-    }
-  }, [hasMediaSession, currentTrack, book])
-
-  useEffect(() => {
-    if (!hasMediaSession) return
-    const ms = navigator.mediaSession
-    const call = (name) => (details) => mediaHandlersRef.current[name]?.(details)
-    const actions = {
-      play: call('play'),
-      pause: call('pause'),
-      stop: call('stop'),
-      previoustrack: call('previoustrack'),
-      nexttrack: call('nexttrack'),
-      seekbackward: call('seekbackward'),
-      seekforward: call('seekforward'),
-      seekto: call('seekto')
-    }
-    Object.entries(actions).forEach(([action, handler]) => {
-      try { ms.setActionHandler(action, handler) } catch { /* амал дастгирӣ намешавад */ }
-    })
-    return () => {
-      Object.keys(actions).forEach(action => {
-        try { ms.setActionHandler(action, null) } catch { /* ignore */ }
-      })
-      ms.metadata = null
-      ms.playbackState = 'none'
-    }
-  }, [hasMediaSession])
-
-  useEffect(() => {
-    if (!hasMediaSession) return
-    navigator.mediaSession.playbackState = currentTrack ? (isPlaying ? 'playing' : 'paused') : 'none'
-  }, [hasMediaSession, isPlaying, currentTrack])
-
-  // Мавқеи пахш барои навори пешрафти система (ҳар ~1 сония кифоя аст)
-  const lastPositionSync = useRef(0)
-  useEffect(() => {
-    if (!hasMediaSession || !navigator.mediaSession.setPositionState) return
-    const audio = audioRef.current
-    if (!audio || !isFinite(duration) || duration <= 0) return
-    const now = Date.now()
-    if (now - lastPositionSync.current < 900 && isPlaying) return
-    lastPositionSync.current = now
-    try {
-      navigator.mediaSession.setPositionState({
-        duration,
-        playbackRate: audio.playbackRate || 1,
-        position: Math.min(Math.max(0, currentTime), duration)
-      })
-    } catch { /* ignore */ }
-  }, [hasMediaSession, currentTime, duration, isPlaying])
+    if (book?.id && purchasedTracks.includes(book.id)) player.updateSession(book.id, { purchased: true })
+  }, [purchasedTracks, book?.id, player.updateSession])
 
   if (loading && isMobile) {
     return (
@@ -520,118 +383,12 @@ const BookDetail = () => {
       return false
     }
 
-    // Агар треки ҷорӣ бошад ва плей карда истода бошад, онро pause кунед
-    if (currentTrack && currentTrack.id === track.id && isPlaying) {
-      if (audioRef.current) {
-        audioRef.current.pause()
-      }
-      setIsPlaying(false)
-    } else {
-      // Агар треки нав бошад ё pause карда истода бошад, онро плей кунед
-      setCurrentTrack(track)
-      setIsPlayerOpen(true)
-      setIsPlaying(true)
-    }
+    player.playTrack(book, audioTracks, track, { purchased: isBookPurchased })
   }
 
-  const handleClosePlayer = () => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
-    }
-    setIsPlayerOpen(false)
-    setIsPlaying(false)
-    setCurrentTrack(null)
-    setCurrentTime(0)
-  }
-
-  const handleTogglePlay = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause()
-      } else {
-        audioRef.current.play()
-      }
-      setIsPlaying(!isPlaying)
-    }
-  }
-
-  // 10 сония ба қафо
-  const handleRewind10 = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 10)
-    }
-  }
-
-  // 10 сония ба пеш
-  const handleForward10 = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = Math.min(audioRef.current.duration, audioRef.current.currentTime + 10)
-    }
-  }
 
   const isTrackUnlocked = (track) =>
     !track?.locked || purchasedTracks.includes(book?.id) || (Number(book?.price) || 0) <= 0
-
-  // Боби қаблӣ: агар зиёда аз 3 сония гузашта бошад, боби ҷорӣ аз аввал
-  const handlePreviousTrack = () => {
-    if (!currentTrack || !audioTracks?.length) return
-    if (audioRef.current && audioRef.current.currentTime > 3) {
-      audioRef.current.currentTime = 0
-      return
-    }
-    const i = audioTracks.findIndex(t => t.id === currentTrack.id)
-    if (i > 0) handlePlayTrack(audioTracks[i - 1])
-    else if (audioRef.current) audioRef.current.currentTime = 0
-  }
-
-  // Боби навбатӣ
-  const handleNextTrack = (auto = false) => {
-    if (!currentTrack || !audioTracks?.length) return
-    const i = audioTracks.findIndex(t => t.id === currentTrack.id)
-    const next = audioTracks[i + 1]
-    if (!next) {
-      setIsPlaying(false)
-      if (auto === true) showToast('Китоб ба охир расид', 'success')
-      return
-    }
-    if (auto === true && !isTrackUnlocked(next)) {
-      setIsPlaying(false)
-      showToast('Бобҳои навбатӣ пас аз харидани китоб дастрас мешаванд')
-      return
-    }
-    handlePlayTrack(next)
-  }
-  autoAdvanceRef.current = () => handleNextTrack(true)
-
-  // Тугмаҳои плеери система ба ҳамин функсияҳо пайваст мешаванд
-  mediaHandlersRef.current = {
-    play: () => { audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {}) },
-    pause: () => { audioRef.current?.pause(); setIsPlaying(false) },
-    stop: () => handleClosePlayer(),
-    previoustrack: () => handlePreviousTrack(),
-    nexttrack: () => handleNextTrack(),
-    seekbackward: (d) => {
-      const a = audioRef.current
-      if (a) a.currentTime = Math.max(0, a.currentTime - (d?.seekOffset || 10))
-    },
-    seekforward: (d) => {
-      const a = audioRef.current
-      if (a) a.currentTime = Math.min(a.duration || Infinity, a.currentTime + (d?.seekOffset || 10))
-    },
-    seekto: (d) => {
-      const a = audioRef.current
-      if (!a || d?.seekTime == null) return
-      if (d.fastSeek && 'fastSeek' in a) a.fastSeek(d.seekTime)
-      else a.currentTime = d.seekTime
-      setCurrentTime(d.seekTime)
-    }
-  }
-
-  // Repeat one
-  const handleRepeatOne = () => {
-    setIsRepeatOne(!isRepeatOne)
-  }
 
   // Кушодани попапи харид
   const handleBuyClick = () => {
@@ -846,22 +603,6 @@ const BookDetail = () => {
   }
 
   // Тағйир додани вақт дар progress bar
-  const formatTime = (seconds) => {
-    if (!seconds || isNaN(seconds)) return '00:00'
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-  }
-
-  const formatDuration = (timeString) => {
-    // Агар timeString дар формати "MM:SS" бошад
-    if (timeString && typeof timeString === 'string') {
-      return timeString
-    }
-    return formatTime(duration)
-  }
-
-  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0
 
   // Тафтиш: оё description бештар аз 5 сатр дорад ё не (ё ба таври визуалӣ аз 5 сатри матн зиёд бошад)
   const descriptionText = book?.description || ''
@@ -1430,137 +1171,6 @@ const BookDetail = () => {
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {isPlayerOpen && currentTrack && (
-        <audio
-          ref={audioRef}
-          preload="auto"
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          onError={() => { if (audioRef.current?.src) showToast('Аудио бор нашуд. Пайвасти интернетро санҷед.', 'error') }}
-        />
-      )}
-
-      {isPlayerOpen && currentTrack && isMobile && (
-        <MobileAudioPlayer
-          audioRef={audioRef}
-          book={book}
-          track={currentTrack}
-          tracks={audioTracks}
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          isRepeatOne={isRepeatOne}
-          isTrackUnlocked={isTrackUnlocked}
-          onToggle={handleTogglePlay}
-          onPrev={handlePreviousTrack}
-          onNext={() => handleNextTrack()}
-          onSkip={(d) => (d < 0 ? handleRewind10() : handleForward10())}
-          onSeek={(t) => { if (audioRef.current) { audioRef.current.currentTime = t; setCurrentTime(t) } }}
-          onRepeat={handleRepeatOne}
-          onClose={handleClosePlayer}
-          onSelectTrack={(t) => {
-            if (String(t.id) === String(currentTrack.id)) { if (!isPlaying) handleTogglePlay() } else handlePlayTrack(t)
-          }}
-        />
-      )}
-
-      {isPlayerOpen && currentTrack && !isMobile && (
-        <div className="media-player">
-          <div className="media-player-content">
-            <div className="media-player-header">
-              <h4 className="media-player-track-title">{currentTrack.title || book.title}</h4>
-              <p className="media-player-track-subtitle">{currentTrack.subtitle || book.author || book.narrator}</p>
-            </div>
-            <div className="media-player-progress-section">
-              <div className="media-player-progress-bar">
-                <div 
-                  className="media-player-progress-fill"
-                  style={{ width: `${progressPercentage}%` }}
-                ></div>
-                <div 
-                  className="media-player-progress-scrubber"
-                  style={{ left: `${progressPercentage}%` }}
-                ></div>
-              </div>
-              <div className="media-player-time">
-                <span>{formatTime(currentTime)}</span>
-                <span>{formatDuration(currentTrack.duration)}</span>
-              </div>
-            </div>
-            <div className="media-player-controls">
-              <button 
-                className="media-player-control-btn skip-backward"
-                onClick={handlePreviousTrack}
-                title="Треки қаблӣ"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="11 19 2 12 11 5 11 19"></polygon>
-                  <polygon points="22 19 13 12 22 5 22 19"></polygon>
-                </svg>
-              </button>
-              <button 
-                className="media-player-control-btn rewind-10"
-                onClick={handleRewind10}
-                title="10 сония ба қафо"
-              >
-                <img src={replay10Icon} alt="10 сония ба қафо" />
-              </button>
-              <button 
-                className="media-player-play-btn"
-                onClick={handleTogglePlay}
-                title={isPlaying ? "Ист" : "Плей"}
-              >
-                {isPlaying ? (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="6" y="4" width="4" height="16"></rect>
-                    <rect x="14" y="4" width="4" height="16"></rect>
-                  </svg>
-                ) : (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                  </svg>
-                )}
-              </button>
-              <button 
-                className="media-player-control-btn forward-10"
-                onClick={handleForward10}
-                title="10 сония ба пеш"
-              >
-                <img src={forward10Icon} alt="10 сония ба пеш" />
-              </button>
-              <button 
-                className="media-player-control-btn skip-forward"
-                onClick={handleNextTrack}
-                title="Треки навбатӣ"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="13 19 22 12 13 5 13 19"></polygon>
-                  <polygon points="2 19 11 12 2 5 2 19"></polygon>
-                </svg>
-              </button>
-            </div>
-            <div className="media-player-extra-controls">
-              <button 
-                className={`media-player-control-btn repeat-one ${isRepeatOne ? 'active' : ''}`}
-                onClick={handleRepeatOne}
-                title={isRepeatOne ? "Repeat one фаъол" : "Repeat one"}
-              >
-                <img src={repeatOneIcon} alt="Repeat one" />
-              </button>
-            </div>
-            <button 
-              className="media-player-close-btn"
-              onClick={handleClosePlayer}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
           </div>
         </div>
       )}

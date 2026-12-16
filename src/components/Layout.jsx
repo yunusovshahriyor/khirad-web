@@ -6,6 +6,7 @@ import Navigation from './Navigation'
 import InstallPrompt from './InstallPrompt'
 import PullToRefresh from './PullToRefresh'
 import useIsMobile from '../hooks/useIsMobile'
+import GlobalAudioPlayer from './GlobalAudioPlayer'
 import '../styles/Layout.css'
 
 const Layout = ({ children }) => {
@@ -44,6 +45,7 @@ const Layout = ({ children }) => {
       </div>
             {!isBookReadPage && !hideNavOnMobile && <Navigation />}
       {!isBookReadPage && <InstallPrompt />}
+      <GlobalAudioPlayer navVisible={isMobile && !isBookReadPage && !hideNavOnMobile} />
     </div>
   )
 }

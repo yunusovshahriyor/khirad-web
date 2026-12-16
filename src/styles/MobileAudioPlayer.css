@@ -461,8 +461,6 @@
   .map-play.big { width: 68px; height: 68px; }
 }
 
-/* Ҷой барои мини-плеер дар поёни саҳифа */
-body:has(.map-mini) .book-detail-page.bdm { padding-bottom: 92px; }
 
 @keyframes map-rise { from { transform: translateY(120%); } to { transform: translateY(0); } }
 @keyframes map-sheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -474,3 +472,12 @@ body:has(.map-mini) .book-detail-page.bdm { padding-bottom: 92px; }
   .map-mini, .map-full, .map-panel, .map-panel-backdrop { animation: none; }
   .map-art { transition: none; }
 }
+
+/* Сарлавҳаи плеери пурра — тугма ба саҳифаи китоб */
+button.map-full-top-text { border: 0; background: none; padding: 0; color: inherit; }
+
+/* Дар саҳифаҳое ки менюи поён доранд, мини-плеер болои меню меистад */
+.map-root.with-nav .map-mini { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+/* Ҷой барои мини-плеер дар поёни ҳар саҳифа */
+body:has(.map-mini) .layout-content { padding-bottom: 78px; }

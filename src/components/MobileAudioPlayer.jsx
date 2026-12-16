@@ -93,7 +93,9 @@ const MobileAudioPlayer = ({
   onRepeat,
   onClose,
   onSelectTrack,
-  onBuffering
+  onBuffering,
+  onOpenBook,
+  navVisible = false
 }) => {
   const [expanded, setExpanded] = useState(false)
   const [panel, setPanel] = useState(null) // 'chapters' | 'speed' | 'sleep'
@@ -269,10 +271,15 @@ const MobileAudioPlayer = ({
         <button type="button" className="map-icon-btn glass" onClick={tap(() => setExpanded(false))} aria-label="Хурд кардан">
           <Svg name="down" size={24} />
         </button>
-        <div className="map-full-top-text">
+        <button
+          type="button"
+          className="map-full-top-text"
+          onClick={tap(() => { setExpanded(false); onOpenBook?.() })}
+          aria-label="Ба саҳифаи китоб"
+        >
           <span>Аудиокитоб</span>
           <strong>{book.title}</strong>
-        </div>
+        </button>
         <button type="button" className="map-icon-btn glass" onClick={tap(() => setPanel('chapters'))} aria-label="Бобҳо">
           <Svg name="list" size={22} />
         </button>
@@ -429,7 +436,7 @@ const MobileAudioPlayer = ({
   )
 
   return createPortal(
-    <div className={`map-root ${expanded ? 'is-expanded' : ''}`}>
+    <div className={`map-root ${expanded ? 'is-expanded' : ''} ${navVisible ? 'with-nav' : ''}`}>
       {expanded ? full : mini}
     </div>,
     document.body
