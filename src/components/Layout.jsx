@@ -20,10 +20,10 @@ const Layout = ({ children }) => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
-  const APP_SCREENS = ['/', '/my-books', '/search', '/favorites', '/profile', '/contact', '/notifications']
+  const APP_SCREENS = ['/', '/my-books', '/search', '/favorites', '/profile', '/contact', '/notifications', '/login']
   const isAppHome = isMobile && (APP_SCREENS.includes(location.pathname) || (isBookDetailPage && !isBookReadPage))
   // Саҳифаҳои дохилӣ (китоб, тамос, огоҳиномаҳо) дар телефон менюи поёнро пинҳон мекунанд
-  const hideNavOnMobile = isMobile && (isBookDetailPage || location.pathname === '/contact' || location.pathname === '/notifications')
+  const hideNavOnMobile = isMobile && (isBookDetailPage || location.pathname === '/contact' || location.pathname === '/notifications' || location.pathname === '/login')
 
   // Навсозӣ: мундариҷаи саҳифа аз нав сохта мешавад ва маълумотро аз нав мегирад
   const [refreshKey, setRefreshKey] = useState(0)

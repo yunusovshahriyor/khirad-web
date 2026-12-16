@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/Auth.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileLogin from './MobileLogin'
 import { loginUserFlexible } from '../firebase/services/authService'
 
-const Login = () => {
+const DesktopLogin = () => {
   const navigate = useNavigate()
   const [identifier, setIdentifier] = useState('') // Email, Telegram Username ё NameUser
   const [passwordUser, setPasswordUser] = useState('')
@@ -195,6 +197,8 @@ const Login = () => {
     </div>
   )
 }
+
+const Login = () => (useIsMobile() ? <MobileLogin /> : <DesktopLogin />)
 
 export default Login
 
