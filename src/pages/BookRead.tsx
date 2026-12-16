@@ -283,6 +283,12 @@ const BookRead = () => {
     ) {
       return
     }
+    // Дар телефон: зарба ба канори чап/рост — саҳифаи қаблӣ/навбатӣ, ба мобайн — менюҳо
+    if (!isDesktop) {
+      const x = e.clientX / window.innerWidth
+      if (x < 0.28) { handlePrevPage(); return }
+      if (x > 0.72) { handleNextPage(); return }
+    }
     setIsUIHidden((prev) => !prev)
   }
 
@@ -324,7 +330,62 @@ const BookRead = () => {
       ref={containerRef}
       className={`book-read-page ${isDarkMode ? 'dark-mode' : ''}`}
     >
+      {/* Панелҳои телефон: тунук ва болои саҳифа шинокунанда */}
+      {!isDesktop && (
+        <>
+          <div className={`mr-top ${isUIHidden ? 'mr-hidden' : ''}`}>
+            <button type="button" className="mr-icon" onClick={() => navigate(-1)} aria-label="Бозгашт">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <div className="mr-title">{book.title || 'Китоб'}</div>
+            <div className="mr-zoom">
+              <button type="button" onClick={handleZoomOut} disabled={scale <= 0.5} aria-label="Хурд кардан">−</button>
+              <span>{Math.round(scale * 100)}%</span>
+              <button type="button" onClick={handleZoomIn} disabled={scale >= 3} aria-label="Калон кардан">+</button>
+            </div>
+            <button type="button" className="mr-icon" onClick={toggleDarkMode} aria-label={isDarkMode ? 'Режими равшан' : 'Режими шаб'}>
+              {isDarkMode ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+              )}
+            </button>
+          </div>
+
+          <div className={`mr-bottom ${isUIHidden ? 'mr-hidden' : ''}`}>
+            <div className="mr-slider-row">
+              <button type="button" className="mr-icon" onClick={handlePrevPage} disabled={currentPage <= 1} aria-label="Саҳифаи қаблӣ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+              </button>
+              <div className="mr-track">
+                {isPreview && numPages > 0 && (
+                  <div className="mr-track-limit" style={{ left: `${(allowedPages / numPages) * 100}%` }} />
+                )}
+                <input
+                  type="range"
+                  min={1}
+                  max={Math.max(1, numPages)}
+                  value={currentPage}
+                  onChange={handlePageInput}
+                  aria-label="Саҳифа"
+                  style={{ ['--mr-fill' as any]: `${numPages > 1 ? ((currentPage - 1) / (numPages - 1)) * 100 : 0}%` }}
+                />
+              </div>
+              <button type="button" className="mr-icon" onClick={handleNextPage} disabled={currentPage >= numPages} aria-label="Саҳифаи навбатӣ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+            </div>
+            <div className="mr-meta">
+              <span>{currentPage} / {numPages || 0}</span>
+              {isPreview && <span className="mr-badge">Порчаи ройгон · {allowedPages} саҳ.</span>}
+              <span>{numPages ? Math.round((currentPage / numPages) * 100) : 0}%</span>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Modern Toolbar */}
+      {isDesktop && (
       <div className={`book-read-toolbar modern-toolbar ${isUIHidden ? 'hidden' : ''}`}>
         <div className="toolbar-left">
           <button className="toolbar-btn modern-btn" onClick={() => navigate(-1)} title="Бозгашт">
@@ -422,9 +483,11 @@ const BookRead = () => {
         </div>
       </div>
 
+      )}
+
       {/* PDF Content */}
       <div
-        className="book-read-content modern-content"
+        className={`book-read-content modern-content ${!isDesktop ? 'mr-content' : ''}`}
         onClick={handleContentClick}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -511,6 +574,7 @@ const BookRead = () => {
       </div>
 
       {/* Footer */}
+      {isDesktop && (
       <div className={`book-read-footer modern-footer ${isUIHidden ? 'hidden' : ''}`}>
         <div className="footer-left">
           <span className="page-info">
@@ -532,6 +596,7 @@ const BookRead = () => {
           </span>
         </div>
       </div>
+      )}
     </div>
   )
 }
