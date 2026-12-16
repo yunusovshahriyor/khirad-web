@@ -5,8 +5,10 @@ import { auth } from '../firebase/config'
 import { getUserById } from '../firebase/services/usersService'
 import { logoutUser } from '../firebase/services/authService'
 import '../styles/Profile.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileProfile from './MobileProfile'
 
-const Profile = () => {
+const DesktopProfile = () => {
   const [user, setUser] = useState(null)
   const [userData, setUserData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -347,6 +349,8 @@ const Profile = () => {
     </div>
   )
 }
+
+const Profile = () => (useIsMobile() ? <MobileProfile /> : <DesktopProfile />)
 
 export default Profile
 

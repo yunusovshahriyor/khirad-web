@@ -14,7 +14,7 @@ const Layout = ({ children }) => {
   const isBookReadPage = location.pathname.includes('/read')
   const isMobile = useIsMobile()
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
-  const isAppHome = isMobile && (location.pathname === '/' || location.pathname === '/my-books' || location.pathname === '/search' || location.pathname === '/favorites' || (isBookDetailPage && !isBookReadPage))
+  const isAppHome = isMobile && (location.pathname === '/' || location.pathname === '/my-books' || location.pathname === '/search' || location.pathname === '/favorites' || location.pathname === '/profile' || (isBookDetailPage && !isBookReadPage))
 
   // Навсозӣ: мундариҷаи саҳифа аз нав сохта мешавад ва маълумотро аз нав мегирад
   const [refreshKey, setRefreshKey] = useState(0)

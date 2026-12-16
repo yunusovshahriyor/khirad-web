@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { getUserById } from '../firebase/services/usersService'
@@ -24,7 +24,11 @@ const loadBooks = async (ids) => {
 
 const MyBooks = () => {
   const navigate = useNavigate()
-  const [tab, setTab] = useState('purchased')
+  const [searchParams] = useSearchParams()
+  const [tab, setTab] = useState(() => {
+    const requested = searchParams.get('tab')
+    return TABS.some((t) => t.id === requested) ? requested : 'purchased'
+  })
   const [loading, setLoading] = useState(true)
   const [signedIn, setSignedIn] = useState(false)
   const [lists, setLists] = useState({ purchased: [], saved: [], history: [] })
