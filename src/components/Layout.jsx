@@ -33,7 +33,8 @@ const Layout = ({ children }) => {
           {children}
         </div>
       </div>
-      {!isBookReadPage && <Navigation />}
+      {/* Дар телефон саҳифаи китоб менюи поёнро нишон намедиҳад */}
+      {!isBookReadPage && !(isMobile && isBookDetailPage) && <Navigation />}
       {!isBookReadPage && <InstallPrompt />}
     </div>
   )

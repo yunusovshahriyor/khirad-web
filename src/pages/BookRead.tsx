@@ -2,6 +2,9 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import '../styles/BookRead.css'
 import { getBookById } from '../firebase/services/booksService'
+import { getUserById } from '../firebase/services/usersService'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase/config'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
@@ -49,6 +52,10 @@ const BookRead = () => {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isDesktop, setIsDesktop] = useState<boolean>(window.innerWidth >= 1024)
   const [isUIHidden, setIsUIHidden] = useState<boolean>(false)
+  // Касоне, ки китобро нахаридаанд ё ворид нашудаанд, танҳо 10%-и онро мехонанд
+  const [ownsBook, setOwnsBook] = useState<boolean | null>(null)
+  const [isSignedIn, setIsSignedIn] = useState<boolean>(false)
+  const [showPaywall, setShowPaywall] = useState<boolean>(false)
 
   const buildPdfUrl = (raw: string | undefined) => {
     if (!raw) return ''
@@ -97,6 +104,33 @@ const BookRead = () => {
 
     fetchBook()
   }, [id])
+
+  // Муайян кардани дастрасии пурра: китоби ройгон ё харидашуда
+  useEffect(() => {
+    if (!book || !id) return
+    if (!(Number(book.price) > 0)) {
+      setOwnsBook(true)
+      return
+    }
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsSignedIn(Boolean(user))
+      if (!user) {
+        setOwnsBook(false)
+        return
+      }
+      try {
+        const data: any = await getUserById(user.uid)
+        setOwnsBook(Boolean(data?.purchasedBooks?.includes(id)))
+      } catch {
+        setOwnsBook(false)
+      }
+    })
+    return () => unsubscribe()
+  }, [book, id])
+
+  // Шумораи саҳифаҳое, ки хондан мумкин аст
+  const allowedPages = ownsBook ? numPages : Math.max(1, Math.ceil(numPages * 0.1))
+  const isPreview = ownsBook === false && numPages > 0
 
   // Отслеживание размера экрана
   useEffect(() => {
@@ -172,7 +206,11 @@ const BookRead = () => {
   }
 
   const handleNextPage = () => {
-    setCurrentPage((prev) => Math.min(numPages, prev + 1))
+    if (currentPage >= allowedPages) {
+      if (isPreview) setShowPaywall(true)
+      return
+    }
+    setCurrentPage((prev) => Math.min(allowedPages, prev + 1))
   }
 
   // Touch events барои мобилӣ
@@ -196,7 +234,7 @@ const BookRead = () => {
     const isLeftSwipe = distance > minSwipeDistance
     const isRightSwipe = distance < -minSwipeDistance
 
-    if (isLeftSwipe && currentPage < numPages) {
+    if (isLeftSwipe && currentPage <= numPages) {
       handleNextPage()
     }
     if (isRightSwipe && currentPage > 1) {
@@ -207,6 +245,11 @@ const BookRead = () => {
   const handlePageInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const page = parseInt(e.target.value)
     if (page >= 1 && page <= numPages) {
+      if (page > allowedPages) {
+        setCurrentPage(allowedPages)
+        if (isPreview) setShowPaywall(true)
+        return
+      }
       setCurrentPage(page)
     }
   }
@@ -318,7 +361,7 @@ const BookRead = () => {
           <button
             className="toolbar-btn modern-btn"
             onClick={handleNextPage}
-            disabled={currentPage >= numPages}
+            disabled={currentPage >= numPages || (!isPreview && currentPage >= allowedPages)}
             title="Саҳифаи навбатӣ"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -420,7 +463,7 @@ const BookRead = () => {
                       className={isDarkMode ? 'pdf-page-night' : ''}
                     />
                   </div>
-                  {isDesktop && currentPage < numPages && (
+                  {isDesktop && currentPage < allowedPages && (
                     <div className="pdf-page-wrapper">
                       <Page
                         pageNumber={currentPage + 1}
@@ -437,6 +480,33 @@ const BookRead = () => {
               )}
             </Document>
           )}
+          {showPaywall && isPreview && (
+            <div className="read-paywall" role="dialog" aria-label="Порчаи ройгон тамом шуд">
+              <div className="read-paywall-card">
+                <div className="read-paywall-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+                  </svg>
+                </div>
+                <h3>Порчаи ройгон тамом шуд</h3>
+                <p>
+                  Шумо {allowedPages} саҳифаи аввалро аз {numPages} хондед.
+                  Барои хондани тамоми китоб онро харед.
+                </p>
+                <button type="button" className="read-paywall-buy" onClick={() => navigate(`/book/${id}?buy=1`)}>
+                  Харидан{Number(book.price) > 0 ? ` · ${Number(book.price)} смн` : ''}
+                </button>
+                {!isSignedIn && (
+                  <button type="button" className="read-paywall-secondary" onClick={() => navigate('/login')}>
+                    Аллакай харидаед? Ворид шавед
+                  </button>
+                )}
+                <button type="button" className="read-paywall-close" onClick={() => setShowPaywall(false)}>
+                  Баргаштан ба хондан
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -446,6 +516,7 @@ const BookRead = () => {
           <span className="page-info">
             Саҳифа {currentPage} аз {numPages || 0}
           </span>
+          {isPreview && <span className="preview-badge">Порчаи ройгон · {allowedPages} саҳ.</span>}
         </div>
         <div className="footer-center">
           <div className="progress-bar-container">

@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
 import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
@@ -41,6 +41,7 @@ const BookDetail = () => {
   const [currentPaymentMethod, setCurrentPaymentMethod] = useState('')
   const audioRef = useRef(null)
   const isMobile = useIsMobile()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => {
     // Гирифтани userId аз localStorage
@@ -182,6 +183,16 @@ const BookDetail = () => {
       fetchBook()
     }
   }, [id, userId])
+
+  // Аз саҳифаи хондан бо ?buy=1 омадан: варақаи харид худ ба худ кушода мешавад
+  useEffect(() => {
+    if (!loading && book && searchParams.get('buy') === '1') {
+      setShowPurchasePopup(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('buy')
+      setSearchParams(next, { replace: true })
+    }
+  }, [loading, book, searchParams, setSearchParams])
 
   // Автоматик play кардани аудио ҳангоми кушода шудани MediaPlayer
   useEffect(() => {
@@ -692,11 +703,10 @@ const BookDetail = () => {
   const isPurchased = purchasedTracks.includes(book?.id)
   const canOpen = isFreeBook || isPurchased
   const hasCoverImage = book.cover && !String(book.cover).startsWith('/api/placeholder')
+  const hasPdf = Boolean(book.fullPdfUrl || book.urlFile || book.fullUrl || book.demoUrl || book.demoPdfUrl || book.pdfUrl || book.pdf)
 
-  const handleMobileRead = () => {
-    if (canOpen) navigate(`/book/${book.id}/read`)
-    else handleBuyClick()
-  }
+  // Хондан барои ҳама: харидорон 100%, дигарон 10%-и китобро мехонанд
+  const handleMobileRead = () => navigate(`/book/${book.id}/read`)
 
   const handleMobileListen = () => {
     setActiveTab('audio')
@@ -733,12 +743,11 @@ const BookDetail = () => {
 
       <div className="bdm-hero">
         {hasCoverImage && <img className="bdm-hero-bg" src={book.cover} alt="" aria-hidden="true" />}
-        <div className="bdm-cover">
-          {hasCoverImage ? (
-            <img src={book.cover} alt={book.title} />
-          ) : (
-            <div className="bdm-cover-empty">{book.title}</div>
+        <div className={`bdm-cover ${hasCoverImage ? '' : 'broken'}`}>
+          {hasCoverImage && (
+            <img src={book.cover} alt={book.title} onError={(e) => e.currentTarget.parentElement.classList.add('broken')} />
           )}
+          <div className="bdm-cover-empty">{book.title}</div>
         </div>
         <h1 className="bdm-title">{book.title}</h1>
         {book.author ? (
@@ -768,28 +777,37 @@ const BookDetail = () => {
         <div className="bdm-stat"><strong>{isAudioBook ? 'Аудио' : 'PDF'}</strong><span>Намуд</span></div>
       </div>
 
-      <div className="bdm-actions">
-        {isAudioBook ? (
-          <button type="button" className="bdm-btn bdm-btn-primary" onClick={canOpen ? handleMobileListen : handleBuyClick}>
-            {canOpen ? 'Гӯш кардан' : `Харидан · ${bookPrice} смн`}
-          </button>
-        ) : (
-          <button type="button" className="bdm-btn bdm-btn-primary" onClick={handleMobileRead}>
-            {canOpen ? 'Хондан' : `Харидан · ${bookPrice} смн`}
-          </button>
-        )}
-        <button
-          type="button"
-          className={`bdm-btn bdm-btn-icon ${isFavorite ? 'on' : ''}`}
-          onClick={handleFavorite}
-          aria-label={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо илова кардан'}
-        >
-          <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" /></svg>
-        </button>
-      </div>
-      {!canOpen && (
-        <p className="bdm-hint">Пас аз харид китоб дар ҳамаи дастгоҳҳои шумо дастрас мешавад.</p>
-      )}
+      {(() => {
+        const listenBtn = isAudioBook && canOpen ? { key: 'listen', label: 'Гӯш кардан', onClick: handleMobileListen } : null
+        const readBtn = hasPdf ? { key: 'read', label: canOpen ? 'Хондан' : 'Хондани порча', onClick: handleMobileRead } : null
+        const buyBtn = !canOpen ? { key: 'buy', label: `Харидан · ${bookPrice} смн`, onClick: handleBuyClick } : null
+        const ordered = [listenBtn, readBtn, buyBtn].filter(Boolean)
+        const [primary, ...rest] = ordered
+        return (
+          <div className="bdm-actions-wrap">
+            <div className="bdm-actions">
+              {primary && (
+                <button type="button" className="bdm-btn bdm-btn-primary" onClick={primary.onClick}>{primary.label}</button>
+              )}
+              <button
+                type="button"
+                className={`bdm-btn bdm-btn-icon ${isFavorite ? 'on' : ''}`}
+                onClick={handleFavorite}
+                aria-label={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо илова кардан'}
+              >
+                <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" /></svg>
+              </button>
+            </div>
+            {rest.length > 0 && (
+              <div className="bdm-actions bdm-actions-secondary">
+                {rest.map((btn) => (
+                  <button key={btn.key} type="button" className="bdm-btn bdm-btn-outline" onClick={btn.onClick}>{btn.label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      })()}
 
       {book.description && (
         <section className="bdm-card">
