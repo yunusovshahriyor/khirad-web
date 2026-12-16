@@ -42,6 +42,16 @@ const BookDetail = () => {
   const audioRef = useRef(null)
   const isMobile = useIsMobile()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  // Панели боло ҳангоми ворақзанӣ замина ва номи китобро мегирад
+  useEffect(() => {
+    if (!isMobile) return
+    const onScroll = () => setIsScrolled(window.scrollY > 260)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [isMobile])
 
   useEffect(() => {
     // Гирифтани userId аз localStorage
@@ -727,10 +737,11 @@ const BookDetail = () => {
 
   const mobileHero = (
     <>
-      <div className="bdm-topbar">
+      <div className={`bdm-topbar ${isScrolled ? 'scrolled' : ''}`}>
         <button type="button" className="bdm-round" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} aria-label="Бозгашт">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </button>
+        <span className="bdm-topbar-title">{book.title}</span>
         <div className="bdm-topbar-actions">
           <button type="button" className={`bdm-round ${isBookmarked ? 'on' : ''}`} onClick={handleBookmark} aria-label="Нигоҳ доштан">
             <svg viewBox="0 0 24 24" fill={isBookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
@@ -778,38 +789,44 @@ const BookDetail = () => {
       </div>
 
       {(() => {
-        const listenBtn = isAudioBook && canOpen ? { key: 'listen', label: 'Гӯш кардан', onClick: handleMobileListen } : null
-        const readBtn = hasPdf ? { key: 'read', label: canOpen ? 'Хондан' : 'Хондани порча', onClick: handleMobileRead } : null
-        const buyBtn = !canOpen ? { key: 'buy', label: `Харидан · ${bookPrice} смн`, onClick: handleBuyClick } : null
-        const ordered = [listenBtn, readBtn, buyBtn].filter(Boolean)
-        const [primary, ...rest] = ordered
+        // Як сатр: писандида · хондан/гӯш кардан · харидан
+        const favBtn = (
+          <button
+            type="button"
+            className={`bdm-btn bdm-btn-icon ${isFavorite ? 'on' : ''}`}
+            onClick={handleFavorite}
+            aria-label={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо илова кардан'}
+          >
+            <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" /></svg>
+          </button>
+        )
+        const readIcon = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>
+        const listenIcon = <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" /></svg>
+        const buttons = []
+        if (isAudioBook && canOpen) buttons.push({ key: 'listen', label: 'Гӯш кардан', icon: listenIcon, onClick: handleMobileListen })
+        if (hasPdf) buttons.push({ key: 'read', label: 'Хондан', icon: readIcon, onClick: handleMobileRead })
+        if (!canOpen) buttons.push({ key: 'buy', label: `Харидан · ${bookPrice} смн`, onClick: handleBuyClick, buy: true })
+        // Тугмаи «Харидан» ҳамеша асосӣ (сабз) аст; агар набошад, тугмаи аввал
+        const primaryKey = buttons.find((b) => b.buy)?.key || buttons[0]?.key
         return (
-          <div className="bdm-actions-wrap">
-            <div className="bdm-actions">
-              {primary && (
-                <button type="button" className="bdm-btn bdm-btn-primary" onClick={primary.onClick}>{primary.label}</button>
-              )}
+          <div className="bdm-actions">
+            {favBtn}
+            {buttons.map((btn) => (
               <button
+                key={btn.key}
                 type="button"
-                className={`bdm-btn bdm-btn-icon ${isFavorite ? 'on' : ''}`}
-                onClick={handleFavorite}
-                aria-label={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо илова кардан'}
+                className={`bdm-btn ${btn.key === primaryKey ? 'bdm-btn-primary' : 'bdm-btn-soft'}`}
+                onClick={btn.onClick}
               >
-                <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19.5 12.6 12 20l-7.5-7.4a4.8 4.8 0 0 1 6.8-6.8l.7.7.7-.7a4.8 4.8 0 0 1 6.8 6.8z" /></svg>
+                {btn.icon && <span className="bdm-btn-ico" aria-hidden="true">{btn.icon}</span>}
+                {btn.label}
               </button>
-            </div>
-            {rest.length > 0 && (
-              <div className="bdm-actions bdm-actions-secondary">
-                {rest.map((btn) => (
-                  <button key={btn.key} type="button" className="bdm-btn bdm-btn-outline" onClick={btn.onClick}>{btn.label}</button>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
         )
       })()}
 
-      {book.description && (
+      {book.description && !isAudioBook && (
         <section className="bdm-card">
           <h2>Дар бораи китоб</h2>
           <p className={`bdm-desc ${isDescriptionExpanded ? 'open' : ''}`}>{book.description}</p>
@@ -1014,6 +1031,17 @@ const BookDetail = () => {
 
         {activeTab === 'info' && (
           <div className="book-info-tab">
+            {isMobile && isAudioBook && book.description && (
+              <div className="bdm-info-desc">
+                <h2>Дар бораи китоб</h2>
+                <p className={`bdm-desc ${isDescriptionExpanded ? 'open' : ''}`}>{book.description}</p>
+                {shouldShowDescriptionToggle && (
+                  <button type="button" className="bdm-link" onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}>
+                    {isDescriptionExpanded ? 'Камтар' : 'Бештар хондан'}
+                  </button>
+                )}
+              </div>
+            )}
             <div className="book-info-section">
               <h3 className="book-info-section-title">Маълумоти китоб:</h3>
             <p className="book-description">{book.description}</p>

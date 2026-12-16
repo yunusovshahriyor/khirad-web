@@ -639,3 +639,92 @@ body:has(.bdm .payment-check-popup-overlay) .bottom-navigation {
 .bdm-cover .bdm-cover-empty { display: none; }
 .bdm-cover.broken img { display: none; }
 .bdm-cover.broken .bdm-cover-empty { display: grid; }
+
+/* ── Сатри тугмаҳо: ♡ · Хондан · Харидан ── */
+.bdm-actions {
+  align-items: stretch;
+  gap: 10px;
+  margin: 22px var(--bd-pad) 0;
+}
+.bdm .bdm-actions .bdm-btn {
+  height: 52px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 0 14px;
+}
+.bdm .bdm-actions .bdm-btn-icon {
+  flex: 0 0 52px;
+  width: 52px;
+  padding: 0;
+  background: var(--bd-surface);
+  box-shadow: inset 0 0 0 1.5px var(--bd-line);
+}
+.bdm .bdm-actions .bdm-btn-primary {
+  flex: 1.35 1 0;
+  min-width: 0;
+}
+.bdm .bdm-actions .bdm-btn-soft {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  color: var(--bd-brand-deep);
+  background: var(--bd-brand-soft);
+}
+.bdm-btn-ico { display: inline-flex; }
+.bdm-btn-ico svg { width: 19px; height: 19px; }
+
+/* Рақамҳо: давомоти дароз ба ду сатр мегузарад */
+.bdm-stat strong {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 14.5px;
+}
+
+/* Тавсиф дар қисми «Маълумот» барои аудиокитобҳо */
+.bdm-info-desc {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--bd-line);
+}
+.bdm-info-desc h2 { margin: 0 0 8px; font-size: 16px; font-weight: 750; }
+.bdm .book-info-tab { padding-top: 6px; }
+
+/* Панели боло ҳангоми ворақзанӣ */
+.bdm-topbar { transition: background 0.2s ease, box-shadow 0.2s ease; }
+.bdm-topbar.scrolled {
+  background: rgba(245, 243, 238, 0.92);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: 0 1px 0 var(--bd-line);
+  pointer-events: auto;
+}
+.bdm-topbar.scrolled .bdm-round { box-shadow: none; background: transparent; }
+.bdm-topbar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.bdm-topbar.scrolled .bdm-topbar-title { opacity: 1; transform: none; }
+
+/* Экранҳои танг (масалан iPhone SE) */
+@media (max-width: 380px) {
+  .bdm-actions { gap: 8px; }
+  .bdm .bdm-actions .bdm-btn { font-size: 13.5px; padding: 0 8px; height: 50px; }
+  .bdm .bdm-actions .bdm-btn-icon { flex-basis: 50px; width: 50px; }
+  .bdm .bdm-actions .bdm-btn-soft .bdm-btn-ico { display: none; }
+}
