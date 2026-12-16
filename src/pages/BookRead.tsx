@@ -140,7 +140,13 @@ const BookRead = () => {
       setIsDesktop(desktop)
 
       let newWidth
-      if (screenWidth <= 768) {
+      if (!desktop) {
+        // Телефон ва планшет (ҳам амудӣ, ҳам уфуқӣ): саҳифа тамоми паҳнои экранро мегирад
+        newWidth = Math.max(240, screenWidth - 12)
+        if (scale > 1.5) {
+          setScale(1.0)
+        }
+      } else if (screenWidth <= 768) {
         newWidth = Math.max(240, screenWidth - 16)
         // Танзим кардани scale барои мобилӣ
         if (scale > 1.5) {
@@ -170,6 +176,13 @@ const BookRead = () => {
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
   }, [])
 
+  // Ҳангоми иваз шудани саҳифа ба аввали он бармегардем (дар ҳолати уфуқӣ саҳифа дароз аст)
+  useEffect(() => {
+    document.querySelector('.book-read-content')?.scrollTo({ top: 0 })
+  }, [currentPage])
+
+  const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages)
     setCurrentPage(1)
@@ -187,7 +200,10 @@ const BookRead = () => {
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      containerRef.current?.requestFullscreen?.()
+      // Дар экрани пурра гардиши экран (уфуқӣ) ҳамеша иҷозат дода мешавад
+      Promise.resolve(containerRef.current?.requestFullscreen?.())
+        .then(() => (screen.orientation as any)?.unlock?.())
+        .catch(() => {})
     } else {
       document.exitFullscreen?.()
     }
@@ -350,6 +366,15 @@ const BookRead = () => {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
               )}
             </button>
+            {canFullscreen && (
+              <button type="button" className="mr-icon" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Хуруҷ аз экрани пурра' : 'Экрани пурра'}>
+                {isFullscreen ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
+                )}
+              </button>
+            )}
           </div>
 
           <div className={`mr-bottom ${isUIHidden ? 'mr-hidden' : ''}`}>
