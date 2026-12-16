@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import '../styles/Contact.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileContact from './MobileContact'
 import { addContactMessage } from '../firebase/services/contactService'
 
-const Contact = () => {
+const DesktopContact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -190,6 +192,8 @@ const Contact = () => {
     </div>
   )
 }
+
+const Contact = () => (useIsMobile() ? <MobileContact /> : <DesktopContact />)
 
 export default Contact
 

@@ -21,6 +21,7 @@
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
+  overflow-x: clip; /* clip ба sticky халал намерасонад */
 }
 
 .mobile-home a { color: inherit; text-decoration: none; }

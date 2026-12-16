@@ -63,9 +63,9 @@
   }
 }
 
-@media (max-width: 1024px) {
-  .layout-main.app-home,
-  .layout-main.app-home.sidebar-collapsed {
-    margin-left: 0;
-  }
+/* Экранҳои мобилӣ сарлавҳаҳои часпанда (sticky) доранд: overflow:hidden онҳоро вайрон мекунад */
+.layout-main.app-home,
+.layout-main.app-home .layout-content {
+  overflow: visible;
+  overflow-x: clip;
 }
