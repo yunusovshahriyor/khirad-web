@@ -1,6 +1,8 @@
 import '../styles/Notifications.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileNotifications from './MobileNotifications'
 
-const Notifications = () => {
+const DesktopNotifications = () => {
   const notifications = [
     {
       id: 1,
@@ -65,6 +67,8 @@ const Notifications = () => {
     </div>
   )
 }
+
+const Notifications = () => (useIsMobile() ? <MobileNotifications /> : <DesktopNotifications />)
 
 export default Notifications
 

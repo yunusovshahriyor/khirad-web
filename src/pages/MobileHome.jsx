@@ -6,6 +6,8 @@ import { getAllBanners } from '../firebase/services/bannersService'
 import { getAllStories } from '../firebase/services/storiesService'
 import StoriesViewer from '../components/StoriesViewer'
 import '../styles/MobileHome.css'
+import '../styles/MobileNotifications.css'
+import useUnreadNotifications from '../hooks/useUnreadNotifications'
 
 // Саҳифаи асосии мобилӣ: ҳамчун экрани асосии барнома сохта шудааст
 
@@ -196,6 +198,7 @@ const SkeletonHome = () => (
 
 const MobileHome = () => {
   const navigate = useNavigate()
+  const unread = useUnreadNotifications()
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [books, setBooks] = useState([])
@@ -276,7 +279,14 @@ const MobileHome = () => {
     <div className="mobile-home">
       <header className="mh-appbar">
         <h1 className="mh-brand">Хирад</h1>
-        <Link to="/notifications" className="mh-icon-btn" aria-label="Огоҳиҳо">{Icon.bell}</Link>
+        <Link
+          to="/notifications"
+          className={`mh-icon-btn ${unread > 0 ? 'has-badge' : ''}`}
+          aria-label={unread > 0 ? `Огоҳиҳо: ${unread} нав` : 'Огоҳиҳо'}
+        >
+          {Icon.bell}
+          {unread > 0 && <span className="mh-bell-badge">{unread > 9 ? '9+' : unread}</span>}
+        </Link>
       </header>
 
       <button type="button" className="mh-search" onClick={() => navigate('/search')}>
