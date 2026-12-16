@@ -12,6 +12,7 @@ import useIsMobile from '../hooks/useIsMobile'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
+import MobileAudioPlayer, { readSavedPosition, readSavedRate } from '../components/MobileAudioPlayer'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -237,8 +238,18 @@ const BookDetail = () => {
       // Агар URL мавҷуд набошад, ман намунавӣ истифода мекунам
       const audioUrl = currentTrack.audioUrl || `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${currentTrack.id}.mp3`
       
-      audioRef.current.src = audioUrl
-      audioRef.current.play().catch(err => {
+      const audio = audioRef.current
+      audio.src = audioUrl
+      audio.defaultPlaybackRate = readSavedRate()
+      audio.playbackRate = audio.defaultPlaybackRate
+      // Аз ҳамон ҷое ки қаблан монда буд, давом медиҳад
+      const saved = book?.id ? readSavedPosition(book.id) : null
+      if (saved && String(saved.trackId) === String(currentTrack.id) && saved.time > 5) {
+        audio.addEventListener('loadedmetadata', () => {
+          if (!audio.duration || saved.time < audio.duration - 5) audio.currentTime = saved.time
+        }, { once: true })
+      }
+      audio.play().catch(err => {
         console.error('Хатогии play кардани аудио:', err)
         setIsPlaying(false)
       })
@@ -260,9 +271,12 @@ const BookDetail = () => {
           console.error('Хатогии play кардани аудио:', err)
           setIsPlaying(false)
         })
-      } else {
+      } else if (audio.dataset.stopAtEnd === '1') {
+        // Таймери хоб: «охири боб»
         setIsPlaying(false)
-        setCurrentTime(0)
+      } else {
+        // Ба боби навбатӣ худкор мегузарад
+        autoAdvanceRef.current?.()
       }
     }
 
@@ -276,6 +290,8 @@ const BookDetail = () => {
       audio.removeEventListener('ended', handleEnded)
     }
   }, [currentTrack, isRepeatOne])
+
+  const autoAdvanceRef = useRef(null)
 
   // Аудио трекҳо - метавонанд дар Firestore нигоҳ дошта шаванд
   const audioTracks = book?.audioTracks || [
@@ -496,6 +512,14 @@ const BookDetail = () => {
       }
     }
     
+    // Бобҳои пулакӣ танҳо пас аз харид пахш мешаванд
+    const isFree = (Number(book?.price) || 0) <= 0
+    if (track.locked && !isBookPurchased && !isFree) {
+      showToast('Ин боб пас аз харидани китоб дастрас мешавад')
+      handleBuyClick()
+      return false
+    }
+
     // Агар треки ҷорӣ бошад ва плей карда истода бошад, онро pause кунед
     if (currentTrack && currentTrack.id === track.id && isPlaying) {
       if (audioRef.current) {
@@ -546,35 +570,39 @@ const BookDetail = () => {
     }
   }
 
-  // Треки қаблӣ
+  const isTrackUnlocked = (track) =>
+    !track?.locked || purchasedTracks.includes(book?.id) || (Number(book?.price) || 0) <= 0
+
+  // Боби қаблӣ: агар зиёда аз 3 сония гузашта бошад, боби ҷорӣ аз аввал
   const handlePreviousTrack = () => {
-    if (!currentTrack || !audioTracks || audioTracks.length === 0) return
-    
-    const currentIndex = audioTracks.findIndex(track => track.id === currentTrack.id)
-    if (currentIndex > 0) {
-      const previousTrack = audioTracks[currentIndex - 1]
-      handlePlayTrack(previousTrack)
-    } else {
-      // Агар треки аввал бошад, ба треки охирӣ гузаред
-      const lastTrack = audioTracks[audioTracks.length - 1]
-      handlePlayTrack(lastTrack)
+    if (!currentTrack || !audioTracks?.length) return
+    if (audioRef.current && audioRef.current.currentTime > 3) {
+      audioRef.current.currentTime = 0
+      return
     }
+    const i = audioTracks.findIndex(t => t.id === currentTrack.id)
+    if (i > 0) handlePlayTrack(audioTracks[i - 1])
+    else if (audioRef.current) audioRef.current.currentTime = 0
   }
 
-  // Треки навбатӣ
-  const handleNextTrack = () => {
-    if (!currentTrack || !audioTracks || audioTracks.length === 0) return
-    
-    const currentIndex = audioTracks.findIndex(track => track.id === currentTrack.id)
-    if (currentIndex < audioTracks.length - 1) {
-      const nextTrack = audioTracks[currentIndex + 1]
-      handlePlayTrack(nextTrack)
-    } else {
-      // Агар треки охирӣ бошад, ба треки аввал гузаред
-      const firstTrack = audioTracks[0]
-      handlePlayTrack(firstTrack)
+  // Боби навбатӣ
+  const handleNextTrack = (auto = false) => {
+    if (!currentTrack || !audioTracks?.length) return
+    const i = audioTracks.findIndex(t => t.id === currentTrack.id)
+    const next = audioTracks[i + 1]
+    if (!next) {
+      setIsPlaying(false)
+      if (auto === true) showToast('Китоб ба охир расид', 'success')
+      return
     }
+    if (auto === true && !isTrackUnlocked(next)) {
+      setIsPlaying(false)
+      showToast('Бобҳои навбатӣ пас аз харидани китоб дастрас мешаванд')
+      return
+    }
+    handlePlayTrack(next)
   }
+  autoAdvanceRef.current = () => handleNextTrack(true)
 
   // Тугмаҳои плеери система ба ҳамин функсияҳо пайваст мешаванд
   mediaHandlersRef.current = {
@@ -857,7 +885,11 @@ const BookDetail = () => {
 
   const handleMobileListen = () => {
     setActiveTab('audio')
-    if (audioTracks.length > 0) handlePlayTrack(audioTracks[0])
+    if (!audioTracks.length) return
+    // Аз боби охирин гӯшкардашуда давом медиҳад
+    const saved = readSavedPosition(book.id)
+    const resume = saved && audioTracks.find(t => String(t.id) === String(saved.trackId))
+    handlePlayTrack(resume && isTrackUnlocked(resume) ? resume : audioTracks[0])
   }
 
   const handleNativeShare = async () => {
@@ -1403,6 +1435,40 @@ const BookDetail = () => {
       )}
 
       {isPlayerOpen && currentTrack && (
+        <audio
+          ref={audioRef}
+          preload="auto"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onError={() => { if (audioRef.current?.src) showToast('Аудио бор нашуд. Пайвасти интернетро санҷед.', 'error') }}
+        />
+      )}
+
+      {isPlayerOpen && currentTrack && isMobile && (
+        <MobileAudioPlayer
+          audioRef={audioRef}
+          book={book}
+          track={currentTrack}
+          tracks={audioTracks}
+          isPlaying={isPlaying}
+          currentTime={currentTime}
+          duration={duration}
+          isRepeatOne={isRepeatOne}
+          isTrackUnlocked={isTrackUnlocked}
+          onToggle={handleTogglePlay}
+          onPrev={handlePreviousTrack}
+          onNext={() => handleNextTrack()}
+          onSkip={(d) => (d < 0 ? handleRewind10() : handleForward10())}
+          onSeek={(t) => { if (audioRef.current) { audioRef.current.currentTime = t; setCurrentTime(t) } }}
+          onRepeat={handleRepeatOne}
+          onClose={handleClosePlayer}
+          onSelectTrack={(t) => {
+            if (String(t.id) === String(currentTrack.id)) { if (!isPlaying) handleTogglePlay() } else handlePlayTrack(t)
+          }}
+        />
+      )}
+
+      {isPlayerOpen && currentTrack && !isMobile && (
         <div className="media-player">
           <div className="media-player-content">
             <div className="media-player-header">
@@ -1425,11 +1491,6 @@ const BookDetail = () => {
                 <span>{formatDuration(currentTrack.duration)}</span>
               </div>
             </div>
-            <audio
-              ref={audioRef}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-            />
             <div className="media-player-controls">
               <button 
                 className="media-player-control-btn skip-backward"
