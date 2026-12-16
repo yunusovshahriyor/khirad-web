@@ -152,3 +152,30 @@
   60% { transform: translateX(-4px); }
   80% { transform: translateX(3px); }
 }
+
+/* ── Бақайдгирӣ ── */
+.au-hero-compact { padding-bottom: 18px; }
+.au-hero-compact .au-logo { width: 68px; height: 68px; border-radius: 20px; margin-bottom: 14px; }
+.au-hero-compact h1 { font-size: 26px; }
+
+.au-strength { display: flex; align-items: center; gap: 10px; margin: -4px 6px 0; }
+.au-strength-bars { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.au-strength-bars span { height: 4px; border-radius: 3px; background: #e2ded5; transition: background 0.2s ease; }
+.au-strength-label { flex: none; font-size: 12.5px; font-weight: 700; min-width: 48px; text-align: right; }
+
+.au-match {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--mh-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  animation: au-rise 0.2s ease both;
+}
+
+.mobile-auth .au-error-link { color: #8f2633; text-decoration: underline; font-weight: 750; }

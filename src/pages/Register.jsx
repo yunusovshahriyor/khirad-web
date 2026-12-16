@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/Auth.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileRegister from './MobileRegister'
 import { registerUser } from '../firebase/services/authService'
 
-const Register = () => {
+const DesktopRegister = () => {
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -334,6 +336,8 @@ const Register = () => {
     </div>
   )
 }
+
+const Register = () => (useIsMobile() ? <MobileRegister /> : <DesktopRegister />)
 
 export default Register
 
