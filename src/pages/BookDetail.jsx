@@ -337,6 +337,82 @@ const BookDetail = () => {
     },
   ]
 
+  // ── Media Session: плеери система (экрани қулф, панели огоҳиномаҳо, гӯшмонак) ──
+  // Ба ҷои «Маркази Хирад / khirad.ru» номи боб, муаллиф ва муқоваи китоб нишон дода мешавад,
+  // ва тугмаҳои система (бобҳои қаблӣ/навбатӣ, ±10 сония, ҷустуҷӯ) плеери сайтро идора мекунанд.
+  const mediaHandlersRef = useRef({})
+  const hasMediaSession = typeof navigator !== 'undefined' && 'mediaSession' in navigator
+
+  useEffect(() => {
+    if (!hasMediaSession || !currentTrack || !book) return
+    const cover = book.cover && !String(book.cover).startsWith('/api/placeholder') ? book.cover : null
+    const artwork = cover
+      ? ['96x96', '192x192', '256x256', '384x384', '512x512'].map(sizes => ({ src: cover, sizes }))
+      : [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+        ]
+    try {
+      navigator.mediaSession.metadata = new window.MediaMetadata({
+        title: currentTrack.title || book.title || 'Хирад',
+        artist: [book.author, book.narrator && `Сапти овоз: ${book.narrator}`].filter(Boolean).join(' · ') || 'Хирад',
+        album: book.title ? `${book.title} · Хирад` : 'Хирад',
+        artwork
+      })
+    } catch (e) {
+      console.warn('MediaMetadata:', e)
+    }
+  }, [hasMediaSession, currentTrack, book])
+
+  useEffect(() => {
+    if (!hasMediaSession) return
+    const ms = navigator.mediaSession
+    const call = (name) => (details) => mediaHandlersRef.current[name]?.(details)
+    const actions = {
+      play: call('play'),
+      pause: call('pause'),
+      stop: call('stop'),
+      previoustrack: call('previoustrack'),
+      nexttrack: call('nexttrack'),
+      seekbackward: call('seekbackward'),
+      seekforward: call('seekforward'),
+      seekto: call('seekto')
+    }
+    Object.entries(actions).forEach(([action, handler]) => {
+      try { ms.setActionHandler(action, handler) } catch { /* амал дастгирӣ намешавад */ }
+    })
+    return () => {
+      Object.keys(actions).forEach(action => {
+        try { ms.setActionHandler(action, null) } catch { /* ignore */ }
+      })
+      ms.metadata = null
+      ms.playbackState = 'none'
+    }
+  }, [hasMediaSession])
+
+  useEffect(() => {
+    if (!hasMediaSession) return
+    navigator.mediaSession.playbackState = currentTrack ? (isPlaying ? 'playing' : 'paused') : 'none'
+  }, [hasMediaSession, isPlaying, currentTrack])
+
+  // Мавқеи пахш барои навори пешрафти система (ҳар ~1 сония кифоя аст)
+  const lastPositionSync = useRef(0)
+  useEffect(() => {
+    if (!hasMediaSession || !navigator.mediaSession.setPositionState) return
+    const audio = audioRef.current
+    if (!audio || !isFinite(duration) || duration <= 0) return
+    const now = Date.now()
+    if (now - lastPositionSync.current < 900 && isPlaying) return
+    lastPositionSync.current = now
+    try {
+      navigator.mediaSession.setPositionState({
+        duration,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.min(Math.max(0, currentTime), duration)
+      })
+    } catch { /* ignore */ }
+  }, [hasMediaSession, currentTime, duration, isPlaying])
+
   if (loading && isMobile) {
     return (
       <div className="book-detail-page bdm">
@@ -497,6 +573,30 @@ const BookDetail = () => {
       // Агар треки охирӣ бошад, ба треки аввал гузаред
       const firstTrack = audioTracks[0]
       handlePlayTrack(firstTrack)
+    }
+  }
+
+  // Тугмаҳои плеери система ба ҳамин функсияҳо пайваст мешаванд
+  mediaHandlersRef.current = {
+    play: () => { audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {}) },
+    pause: () => { audioRef.current?.pause(); setIsPlaying(false) },
+    stop: () => handleClosePlayer(),
+    previoustrack: () => handlePreviousTrack(),
+    nexttrack: () => handleNextTrack(),
+    seekbackward: (d) => {
+      const a = audioRef.current
+      if (a) a.currentTime = Math.max(0, a.currentTime - (d?.seekOffset || 10))
+    },
+    seekforward: (d) => {
+      const a = audioRef.current
+      if (a) a.currentTime = Math.min(a.duration || Infinity, a.currentTime + (d?.seekOffset || 10))
+    },
+    seekto: (d) => {
+      const a = audioRef.current
+      if (!a || d?.seekTime == null) return
+      if (d.fastSeek && 'fastSeek' in a) a.fastSeek(d.seekTime)
+      else a.currentTime = d.seekTime
+      setCurrentTime(d.seekTime)
     }
   }
 
