@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { loginUserFlexible } from '../firebase/services/authService'
 import { tapHaptic } from '../haptics'
+import GoogleSignInButton, { AuthDivider, useGoogleRedirectResult } from '../components/GoogleSignIn'
 import '../styles/MobileHome.css'
 import '../styles/MobileAuth.css'
 
@@ -41,6 +42,7 @@ const MobileLogin = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const goBackAfterAuth = useReturnAfterAuth()
+  const googleReturn = typeof location.state?.from === 'string' ? location.state.from : ''
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -54,6 +56,19 @@ const MobileLogin = () => {
     setShake((n) => n + 1)
     if (navigator.vibrate) navigator.vibrate([12, 40, 12])
   }
+
+  const onGoogleSuccess = () => {
+    tapHaptic()
+    goBackAfterAuth()
+  }
+  // Пас аз бозгашт аз саҳифаи Google таърихи браузер иваз шудааст, бинобар ин ба суроғаи нигоҳдошта меравем
+  useGoogleRedirectResult(
+    (result) => {
+      tapHaptic()
+      navigate(result.returnTo || '/', { replace: true })
+    },
+    (text) => fail(text)
+  )
 
   const close = () => {
     if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
@@ -92,6 +107,16 @@ const MobileLogin = () => {
           <img className="au-logo" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Хирад" />
           <h1>Хуш омадед</h1>
           <p>Ба ҳисоби худ ворид шавед, то китобҳо, писанддидаҳо ва давоми хондан бо шумо бошанд.</p>
+        </div>
+
+        <div className="au-social">
+          <GoogleSignInButton
+            label="Бо Google ворид шавед"
+            returnTo={googleReturn}
+            onSuccess={onGoogleSuccess}
+            onError={fail}
+          />
+          <AuthDivider text="ё бо почта" />
         </div>
 
         <form className="au-form" onSubmit={handleSubmit} noValidate data-no-ptr>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import '../styles/Auth.css'
 import useIsMobile from '../hooks/useIsMobile'
 import MobileRegister from './MobileRegister'
+import GoogleSignInButton, { AuthDivider, useGoogleRedirectResult } from '../components/GoogleSignIn'
 import { registerUser } from '../firebase/services/authService'
 
 const DesktopRegister = () => {
@@ -15,6 +16,10 @@ const DesktopRegister = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  useGoogleRedirectResult(
+    (result) => navigate(result.returnTo || '/', { replace: true }),
+    (text) => setError(text)
+  )
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -63,6 +68,11 @@ const DesktopRegister = () => {
         <p className="auth-subtitle">Саҳифаи шахсии худро эҷод кунед</p>
 
         {error && <div className="auth-error">{error}</div>}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' }}>
+          <GoogleSignInButton label="Бо Google сабти ном шавед" onSuccess={() => navigate('/')} onError={setError} />
+          <AuthDivider text="ё бо почта" />
+        </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="auth-field">

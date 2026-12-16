@@ -1,5 +1,13 @@
 // Сервиси Authentication бо Firebase
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult
+} from 'firebase/auth'
 import { doc, setDoc, getDoc, collection, query, where, getDocs } from 'firebase/firestore'
 import { auth, db } from '../config'
 
@@ -258,3 +266,75 @@ export const logoutUser = async () => {
 }
 
 
+
+// ── Воридшавӣ бо Google ──
+// Корбари Google рамз надорад: дар Firestore танҳо профил сохта мешавад (бе passwordUser)
+const GOOGLE_RETURN_KEY = 'khirad-google-return'
+
+const ensureGoogleUserDoc = async (user) => {
+  const userRef = doc(db, USERS_COLLECTION, user.uid)
+  const snap = await getDoc(userRef)
+  if (snap.exists()) return snap.data()
+  const data = {
+    emailUser: user.email || '',
+    idUser: user.uid,
+    imageUser: user.photoURL || '',
+    infoUser: '',
+    nameUser: user.displayName || (user.email ? user.email.split('@')[0] : 'Корбар'),
+    phoneUser: user.phoneNumber || '',
+    status: 'User',
+    createdAt: new Date(),
+    updatedAt: null,
+    registrationMethod: 'google'
+  }
+  await setDoc(userRef, data, { merge: true })
+  return data
+}
+
+const googleProvider = () => {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  return provider
+}
+
+// Аввал равзанаи хурд (popup); агар браузер онро манъ кунад — гузариш ба саҳифаи Google (redirect)
+export const signInWithGoogle = async (returnTo = '') => {
+  try {
+    const credential = await signInWithPopup(auth, googleProvider())
+    await ensureGoogleUserDoc(credential.user)
+    localStorage.setItem('userId', credential.user.uid)
+    return credential.user.uid
+  } catch (err) {
+    const fallback = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported']
+    if (fallback.includes(err?.code)) {
+      try { sessionStorage.setItem(GOOGLE_RETURN_KEY, returnTo || '') } catch { /* ignore */ }
+      await signInWithRedirect(auth, googleProvider())
+      return null
+    }
+    throw err
+  }
+}
+
+// Пас аз бозгашт аз саҳифаи Google (redirect) натиҷаро анҷом медиҳем
+export const completeGoogleRedirect = async () => {
+  const result = await getRedirectResult(auth)
+  if (!result?.user) return null
+  await ensureGoogleUserDoc(result.user)
+  localStorage.setItem('userId', result.user.uid)
+  let returnTo = ''
+  try {
+    returnTo = sessionStorage.getItem(GOOGLE_RETURN_KEY) || ''
+    sessionStorage.removeItem(GOOGLE_RETURN_KEY)
+  } catch { /* ignore */ }
+  return { uid: result.user.uid, returnTo }
+}
+
+// Матни хатоҳои Google-воридшавӣ; null — корбар худаш равзанаро пӯшид
+export const googleErrorText = (err) => {
+  const code = err?.code || ''
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return null
+  if (code === 'auth/network-request-failed') return 'Пайвастшавӣ нест. Интернетро тафтиш кунед.'
+  if (code === 'auth/unauthorized-domain') return 'Воридшавӣ бо Google аз ин суроға иҷозат дода нашудааст.'
+  if (code === 'auth/account-exists-with-different-credential') return 'Бо ин почта аллакай бо тарзи дигар ворид шудаед. Бо почта ва рамз ворид шавед.'
+  return 'Воридшавӣ бо Google нашуд. Боз кӯшиш кунед.'
+}
