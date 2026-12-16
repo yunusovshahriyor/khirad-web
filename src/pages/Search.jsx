@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/Search.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileSearch from './MobileSearch'
 import { searchBooks, getAllBooks } from '../firebase/services/booksService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 
-const Search = () => {
+const DesktopSearch = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [categories, setCategories] = useState([])
   const [books, setBooks] = useState([])
@@ -136,6 +138,8 @@ const Search = () => {
     </div>
   )
 }
+
+const Search = () => (useIsMobile() ? <MobileSearch /> : <DesktopSearch />)
 
 export default Search
 

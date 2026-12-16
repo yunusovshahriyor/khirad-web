@@ -9,13 +9,13 @@ import '../styles/MobileHome.css'
 
 // Саҳифаи асосии мобилӣ: ҳамчун экрани асосии барнома сохта шудааст
 
-const bookCategories = (book) => {
+export const bookCategories = (book) => {
   const raw = book.category ?? book.categoryName ?? ''
   const list = Array.isArray(raw) ? raw : [raw]
   return list.filter(Boolean).map((c) => String(c).trim())
 }
 
-const isAudioBook = (book) =>
+export const isAudioBook = (book) =>
   Boolean(book?.narrator || book?.audioTracks?.length > 0 || book?.type === 'audio')
 
 const hasCover = (book) => book?.cover && book.cover !== '/api/placeholder/120/180'
@@ -50,7 +50,7 @@ const Icon = {
   )
 }
 
-const Cover = ({ book, className = '' }) => {
+export const Cover = ({ book, className = '' }) => {
   const [broken, setBroken] = useState(false)
   const showImage = hasCover(book) && !broken
   return (
@@ -68,7 +68,7 @@ const Cover = ({ book, className = '' }) => {
   )
 }
 
-const PriceTag = ({ price }) => {
+export const PriceTag = ({ price }) => {
   const value = Number(price)
   if (!price || Number.isNaN(value) || value <= 0) return <span className="mh-price mh-price-free">Ройгон</span>
   return <span className="mh-price">{value} смн</span>
