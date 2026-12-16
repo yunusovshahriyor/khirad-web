@@ -728,3 +728,44 @@ body:has(.bdm .payment-check-popup-overlay) .bottom-navigation {
   .bdm .bdm-actions .bdm-btn-icon { flex-basis: 50px; width: 50px; }
   .bdm .bdm-actions .bdm-btn-soft .bdm-btn-ico { display: none; }
 }
+
+/* ── Сатри рақамҳо ── */
+.bdm-stats { align-items: flex-start; }
+.bdm-stat strong {
+  white-space: nowrap;
+  font-size: 16px;
+  min-height: 22px;
+  align-items: baseline;
+}
+.bdm-stat strong small {
+  margin-left: 1px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--bd-muted);
+}
+.bdm-stat strong.bdm-formats {
+  gap: 4px;
+  align-items: center;
+}
+.bdm-formats em {
+  font-style: normal;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bd-brand-soft);
+  color: var(--bd-brand-deep);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.bdm-stat span { margin-top: 2px; }
+
+/* Ҳар нишондиҳанда ба андозаи худ ҷой мегирад */
+.bdm-stat { flex: 1 1 auto; padding: 0 4px; }
+@media (max-width: 380px) {
+  .bdm-stats { margin: 0 12px; }
+  .bdm-stat { padding: 0 2px; }
+  .bdm-stat strong { font-size: 14px; }
+  .bdm-stat strong small { font-size: 10.5px; }
+  .bdm-formats em { font-size: 11px; padding: 2px 5px; }
+  .bdm-stat strong.bdm-formats { gap: 3px; }
+}

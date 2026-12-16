@@ -735,6 +735,24 @@ const BookDetail = () => {
     handleShare()
   }
 
+  // «15 соат 48 дақиқа» → 15 с 48 дақ (рақамҳо калон, воҳидҳо хурд)
+  const renderDuration = (raw) => {
+    const text = String(raw || '')
+    const h = text.match(/(\d+)\s*(соат|ч|h)/i)
+    const m = text.match(/(\d+)\s*(дақ|мин|m)/i)
+    const clock = text.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
+    const hours = h ? Number(h[1]) : clock ? Number(clock[1]) : null
+    const mins = m ? Number(m[1]) : clock ? Number(clock[2]) : null
+    if (hours == null && mins == null) return text
+    return (
+      <>
+        {hours ? <>{hours}<small>с</small></> : null}
+        {hours && mins ? ' ' : null}
+        {mins || !hours ? <>{mins || 0}<small>дақ</small></> : null}
+      </>
+    )
+  }
+
   const mobileHero = (
     <>
       <div className={`bdm-topbar ${isScrolled ? 'scrolled' : ''}`}>
@@ -779,13 +797,28 @@ const BookDetail = () => {
           </strong>
           <span>Баҳо</span>
         </div>
-        {(book.pages || book.pageCount) ? (
+        {isAudioBook && book.duration ? (
+          <div className="bdm-stat">
+            <strong className="bdm-duration">{renderDuration(book.duration)}</strong>
+            <span>Давомнокӣ</span>
+          </div>
+        ) : (book.pages || book.pageCount) ? (
           <div className="bdm-stat"><strong>{book.pages || book.pageCount}</strong><span>Саҳифа</span></div>
         ) : book.duration ? (
-          <div className="bdm-stat"><strong>{book.duration}</strong><span>Давомот</span></div>
+          <div className="bdm-stat">
+            <strong className="bdm-duration">{renderDuration(book.duration)}</strong>
+            <span>Давомнокӣ</span>
+          </div>
         ) : null}
         <div className="bdm-stat"><strong>{Number(book.reads) || 0}</strong><span>Мутолиа</span></div>
-        <div className="bdm-stat"><strong>{isAudioBook ? 'Аудио' : 'PDF'}</strong><span>Намуд</span></div>
+        <div className="bdm-stat">
+          <strong className="bdm-formats">
+            {hasPdf && <em>PDF</em>}
+            {isAudioBook && <em>Аудио</em>}
+            {!hasPdf && !isAudioBook && <em>PDF</em>}
+          </strong>
+          <span>{hasPdf && isAudioBook ? 'Форматҳо' : 'Формат'}</span>
+        </div>
       </div>
 
       {(() => {
