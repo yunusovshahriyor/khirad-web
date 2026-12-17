@@ -1060,7 +1060,9 @@ const BookDetail = () => {
         )}
       </div>
 
-      {similarBooks.length > 0 && (
+      {/* Дар телефон, барои китобҳои аудиоӣ, пас аз бобҳо ягон қисми дигар нест —
+          китобҳои монанд ва муаллиф дар ҷадвали «Маълумот» нишон дода мешаванд */}
+      {similarBooks.length > 0 && (!isMobile || !isAudioBook || activeTab === 'info') && (
         <div className="similar-books-section">
           <h2 className="similar-books-title">Дигар китобҳои ин категория:</h2>
           <div className="similar-books-grid">
@@ -1086,7 +1088,7 @@ const BookDetail = () => {
       )}
 
       {/* Блоки нависанда — телефон */}
-      {author && isMobile && (() => {
+      {author && isMobile && (!isAudioBook || activeTab === 'info') && (() => {
         const authorName = author.name || book?.author || ''
         const authorImage = author.image || author.imageUrl || ''
         const authorInfo = String(author.info || author.bio || '').trim()
