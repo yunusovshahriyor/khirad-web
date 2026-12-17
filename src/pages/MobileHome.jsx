@@ -4,6 +4,7 @@ import { getAllBooks, getBookById } from '../firebase/services/booksService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 import { getAllBanners } from '../firebase/services/bannersService'
 import { getAllStories } from '../firebase/services/storiesService'
+import { getAllAuthors } from '../firebase/services/authorsService'
 import StoriesViewer from '../components/StoriesViewer'
 import '../styles/MobileHome.css'
 import '../styles/MobileNotifications.css'
@@ -19,6 +20,9 @@ export const bookCategories = (book) => {
 
 export const isAudioBook = (book) =>
   Boolean(book?.narrator || book?.audioTracks?.length > 0 || book?.type === 'audio')
+
+const isFreeBook = (book) => !(Number(book?.price) > 0)
+const byReads = (a, b) => ((Number(b.reads) || 0) - (Number(a.reads) || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0))
 
 const hasCover = (book) => book?.cover && book.cover !== '/api/placeholder/120/180'
 
@@ -120,6 +124,51 @@ const QuickLinks = () => (
       </Link>
     ))}
   </nav>
+)
+
+const authorInitials = (name) =>
+  String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+
+const AuthorAvatar = ({ author }) => {
+  const [broken, setBroken] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <span className="mh-author-img">
+      {!loaded && <span className="mh-author-initials">{authorInitials(author.name)}</span>}
+      {author.image && !broken && (
+        <img
+          src={author.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={loaded ? 'is-loaded' : ''}
+          onLoad={() => setLoaded(true)}
+          onError={() => setBroken(true)}
+        />
+      )}
+    </span>
+  )
+}
+
+const AuthorsShelf = ({ authors }) => (
+  <section className="mh-section">
+    <div className="mh-section-head">
+      <div>
+        <h2>Муаллифон</h2>
+        <p>Китобҳои муаллифони дӯстдоштаатон</p>
+      </div>
+      <Link to="/authors" className="mh-more">Ҳама {Icon.chevron}</Link>
+    </div>
+    <div className="mh-authors">
+      {authors.map((a) => (
+        <Link key={a.name} to={`/books?author=${encodeURIComponent(a.name)}`} className="mh-author">
+          <AuthorAvatar author={a} />
+          <span className="mh-author-name">{a.name}</span>
+          <span className="mh-author-count">{a.count} китоб</span>
+        </Link>
+      ))}
+    </div>
+  </section>
 )
 
 const Shelf = ({ title, subtitle, books, moreLink }) => (
@@ -235,6 +284,7 @@ const MobileHome = () => {
   const [failed, setFailed] = useState(false)
   const [books, setBooks] = useState([])
   const [categories, setCategories] = useState([])
+  const [authors, setAuthors] = useState([])
   const [featured, setFeatured] = useState([])
   const [stories, setStories] = useState([])
   const [storyIndex, setStoryIndex] = useState(null)
@@ -246,8 +296,8 @@ const MobileHome = () => {
   useEffect(() => {
     let cancelled = false
     const load = async () => {
-      const [booksRes, catsRes, bannersRes, storiesRes] = await Promise.allSettled([
-        getAllBooks(), getAllCategories(), getAllBanners(), getAllStories()
+      const [booksRes, catsRes, bannersRes, storiesRes, authorsRes] = await Promise.allSettled([
+        getAllBooks(), getAllCategories(), getAllBanners(), getAllStories(), getAllAuthors()
       ])
       if (cancelled) return
       const allBooks = booksRes.status === 'fulfilled' ? booksRes.value : []
@@ -256,6 +306,7 @@ const MobileHome = () => {
       setBooks(allBooks)
       setCategories(cats)
       setStories(storiesRes.status === 'fulfilled' ? storiesRes.value : [])
+      setAuthors(authorsRes.status === 'fulfilled' && Array.isArray(authorsRes.value) ? authorsRes.value : [])
       setFailed(booksRes.status === 'rejected')
 
       // Китобҳои баннер: аввал аз рӯйхат, баъд аз база
@@ -276,25 +327,42 @@ const MobileHome = () => {
   }, [])
 
 
-  // Китобҳо аз рӯи категория
+  // Полкаҳо аз рӯи категория (мисли барномаи Андроид): тартиби категорияҳо аз база,
+  // баъд категорияҳое, ки танҳо дар китобҳо ҳастанд
   const shelves = useMemo(() => {
-    return categories
-      .map((cat) => {
-        const name = String(cat.name || '').trim()
-        const items = books.filter((b) => bookCategories(b).includes(name))
-        return { id: cat.id, name, books: items }
-      })
-      .filter((s) => s.name && s.books.length > 0)
+    const order = categories.map((c) => String(c.name || c.categoryName || '').trim()).filter(Boolean)
+    const fromBooks = books.flatMap(bookCategories)
+    const names = [...new Set([...order, ...fromBooks])]
+    return names
+      .map((name) => ({ id: name, name, books: books.filter((b) => bookCategories(b).includes(name)).sort(byReads) }))
+      .filter((s) => s.books.length > 0)
   }, [books, categories])
 
-  const popular = useMemo(
-    () => [...books]
-      .sort((a, b) => ((Number(b.reads) || 0) - (Number(a.reads) || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0)))
-      .slice(0, 12),
+  const popular = useMemo(() => [...books].sort(byReads).slice(0, 12), [books])
+  const audioAll = useMemo(() => books.filter(isAudioBook).sort(byReads), [books])
+  const freeAll = useMemo(() => books.filter(isFreeBook).sort(byReads), [books])
+  const newest = useMemo(
+    () => [...books].sort((a, b) => (Number(b.createdAt?.seconds ?? Date.parse(b.createdAt) / 1000) || 0) - (Number(a.createdAt?.seconds ?? Date.parse(a.createdAt) / 1000) || 0)),
     [books]
   )
 
-  const audioBooks = useMemo(() => books.filter(isAudioBook).slice(0, 12), [books])
+  // Муаллифон: бештар хондашуда, аввал бо акс
+  const topAuthors = useMemo(() => {
+    const stats = new Map()
+    books.forEach((b) => {
+      const name = String(b.author || '').trim()
+      if (!name) return
+      const st = stats.get(name) || { count: 0, reads: 0 }
+      st.count += 1
+      st.reads += Number(b.reads) || 0
+      stats.set(name, st)
+    })
+    const images = new Map(authors.map((a) => [String(a.name || '').trim(), a.image]))
+    return [...stats.entries()]
+      .map(([name, st]) => ({ name, ...st, image: images.get(name) || '' }))
+      .sort((a, b) => (Boolean(b.image) - Boolean(a.image)) || (b.reads - a.reads) || (b.count - a.count))
+      .slice(0, 15)
+  }, [books, authors])
 
   const markStoryViewed = (id) => {
     setViewedStories((prev) => {
@@ -396,19 +464,27 @@ const MobileHome = () => {
           ) : (
             <>
               {popular.length > 0 && (
-                <Shelf title="Маъмул" subtitle="Китобҳое, ки бештар мехонанд" books={popular} moreLink="/books" />
+                <Shelf title="Машҳуртарин китобҳо" subtitle="Китобҳое, ки бештар мехонанд" books={popular} moreLink="/books" />
               )}
-              {audioBooks.length > 0 && (
-                <Shelf title="Аудиокитобҳо" subtitle="Гӯш кунед дар роҳ ва хона" books={audioBooks} />
+              {audioAll.length > 0 && (
+                <Shelf title="Аудиокитобҳо" subtitle={`${audioAll.length} китоб · гӯш кунед дар роҳ ва хона`} books={audioAll.slice(0, 15)} moreLink="/books?format=audio" />
               )}
+              {freeAll.length > 0 && (
+                <Shelf title="Китобҳои ройгон" subtitle={`${freeAll.length} китоб`} books={freeAll.slice(0, 15)} moreLink="/books?format=free" />
+              )}
+              {topAuthors.length > 0 && <AuthorsShelf authors={topAuthors} />}
               {shelves.map((s) => (
                 <Shelf
                   key={s.id}
                   title={s.name}
+                  subtitle={`${s.books.length} китоб`}
                   books={s.books.slice(0, 15)}
                   moreLink={`/books?category=${encodeURIComponent(s.name)}`}
                 />
               ))}
+              {newest.length > 0 && (
+                <Shelf title="Ҳамаи китобҳо" subtitle={`${newest.length} китоб`} books={newest.slice(0, 15)} moreLink="/books" />
+              )}
             </>
           )}
 

@@ -114,6 +114,7 @@ const MobileBooks = () => {
   const categoryParam = searchParams.get('category') || ''
   const authorParam = searchParams.get('author') || ''
   const audioOnly = searchParams.get('format') === 'audio'
+  const freeOnly = searchParams.get('format') === 'free'
 
   const [books, setBooks] = useState([])
   const [author, setAuthor] = useState(null)
@@ -158,15 +159,16 @@ const MobileBooks = () => {
     if (categoryParam) list = list.filter((b) => bookCategories(b).includes(categoryParam) || b.categoryName === categoryParam)
     if (authorParam) list = list.filter((b) => String(b.author || '').trim() === authorParam.trim())
     if (audioOnly) list = list.filter(isAudioBook)
+    if (freeOnly) list = list.filter(isFree)
     return list
-  }, [books, categoryParam, authorParam, audioOnly])
+  }, [books, categoryParam, authorParam, audioOnly, freeOnly])
 
   const filters = useMemo(
     () =>
-      FILTERS.filter((f) => !(audioOnly && (f.id === 'audio' || f.id === 'pdf')))
+      FILTERS.filter((f) => !(audioOnly && (f.id === 'audio' || f.id === 'pdf')) && !(freeOnly && f.id === 'free'))
         .map((f) => ({ ...f, count: f.test ? scoped.filter(f.test).length : scoped.length }))
         .filter((f) => f.id === 'all' || (f.count > 0 && f.count < scoped.length)),
-    [scoped, audioOnly]
+    [scoped, audioOnly, freeOnly]
   )
 
   const visible = useMemo(() => {
@@ -184,7 +186,7 @@ const MobileBooks = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const title = authorParam || categoryParam || (audioOnly ? 'Аудиокитобҳо' : 'Ҳамаи китобҳо')
+  const title = authorParam || categoryParam || (audioOnly ? 'Аудиокитобҳо' : freeOnly ? 'Китобҳои ройгон' : 'Ҳамаи китобҳо')
   const showHero = !loading && (authorParam || categoryParam)
 
   const goBack = () => {

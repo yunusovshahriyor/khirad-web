@@ -528,3 +528,62 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── Муаллифон (полкаи уфуқӣ) ── */
+.mh-authors {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 6px var(--mh-pad) 6px;
+  scroll-padding-inline: var(--mh-pad);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.mh-authors::-webkit-scrollbar { display: none; }
+.mobile-home .mh-author {
+  flex: none;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--mh-ink);
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-home .mh-author:active { transform: scale(0.96); }
+.mh-author-img {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, var(--mh-brand), var(--mh-brand-deep));
+  box-shadow: 0 0 0 3px var(--mh-bg), 0 0 0 5px var(--mh-brand-soft);
+}
+.mh-author-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.mh-author-img img.is-loaded { opacity: 1; }
+.mh-author-initials { color: #fff; font-weight: 800; font-size: 22px; }
+.mh-author-name {
+  width: 100%;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mh-author-count { font-size: 11.5px; color: var(--mh-muted); margin-top: -3px; }
