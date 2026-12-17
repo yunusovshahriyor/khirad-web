@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/Authors.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileAuthors from './MobileAuthors'
 import { getAllAuthors } from '../firebase/services/authorsService'
 import { getAllBooks } from '../firebase/services/booksService'
 
-const Authors = () => {
+const DesktopAuthors = () => {
   const [authors, setAuthors] = useState([])
   const [booksCountMap, setBooksCountMap] = useState({})
   const [loading, setLoading] = useState(true)
@@ -136,6 +138,8 @@ const Authors = () => {
     </div>
   )
 }
+
+const Authors = () => (useIsMobile() ? <MobileAuthors /> : <DesktopAuthors />)
 
 export default Authors
 

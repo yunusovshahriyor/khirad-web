@@ -21,7 +21,7 @@ const Layout = ({ children }) => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
-  const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register']
+  const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register']
   const isAppHome = isMobile && (APP_SCREENS.includes(location.pathname) || (isBookDetailPage && !isBookReadPage))
   // Саҳифаҳои дохилӣ (китоб, тамос, огоҳиномаҳо) дар телефон менюи поёнро пинҳон мекунанд
   const hideNavOnMobile = isMobile && (isBookDetailPage || location.pathname === '/contact' || location.pathname === '/notifications' || location.pathname === '/login' || location.pathname === '/register')

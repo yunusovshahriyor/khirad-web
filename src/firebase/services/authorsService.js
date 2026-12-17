@@ -6,25 +6,31 @@ import {
   getDoc,
   addDoc,
   updateDoc,
-  deleteDoc,
-  query,
-  orderBy
+  deleteDoc
 } from 'firebase/firestore'
 import { db } from '../config'
 
 const AUTHORS_COLLECTION = 'authors'
 
+const normalizeAuthor = (id, data) => ({
+  id,
+  ...data,
+  name: String(data.name || data.authorName || '').trim(),
+  image: data.image || data.authorImage || '',
+  info: data.info || data.authorInfo || ''
+})
+
 // Гирифтани ҳамаи муаллифон
 export const getAllAuthors = async () => {
   try {
-    const authorsRef = collection(db, AUTHORS_COLLECTION)
-    const q = query(authorsRef, orderBy('name', 'asc'))
-    const querySnapshot = await getDocs(q)
-    
-    return querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    }))
+    // Дар база майдонҳо authorName / authorImage / authorInfo ном доранд, бинобар ин
+    // orderBy('name') ҳамаро хориҷ мекард — ҳамаро гирифта, дар браузер тартиб медиҳем
+    const querySnapshot = await getDocs(collection(db, AUTHORS_COLLECTION))
+    const collator = new Intl.Collator('ru', { sensitivity: 'base' })
+    return querySnapshot.docs
+      .map(doc => normalizeAuthor(doc.id, doc.data()))
+      .filter(author => author.name)
+      .sort((a, b) => collator.compare(a.name, b.name))
   } catch (error) {
     console.error('Хатогии гирифтани муаллифон:', error)
     throw error
@@ -60,15 +66,7 @@ export const getAuthorByName = async (authorName) => {
     const target = String(authorName || '').trim()
     const author = querySnapshot.docs
       .map(doc => {
-        const data = doc.data()
-        // Дар база майдонҳо authorName / authorImage / authorInfo ном доранд
-        return {
-          id: doc.id,
-          ...data,
-          name: data.name || data.authorName || '',
-          image: data.image || data.authorImage || '',
-          info: data.info || data.authorInfo || ''
-        }
+        return normalizeAuthor(doc.id, doc.data())
       })
       .find(author => author.name.trim() === target)
     
