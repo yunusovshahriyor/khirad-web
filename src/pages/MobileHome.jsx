@@ -95,38 +95,6 @@ export const BookCard = ({ book }) => (
   </Link>
 )
 
-const QUICK_LINKS = [
-  {
-    to: '/books', label: 'Китобҳо', tone: 'green',
-    icon: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z" />
-  },
-  {
-    to: '/books?format=audio', label: 'Аудио', tone: 'gold',
-    icon: <><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" /></>
-  },
-  {
-    to: '/categories', label: 'Категорияҳо', tone: 'blue',
-    icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>
-  },
-  {
-    to: '/authors', label: 'Муаллифон', tone: 'rose',
-    icon: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>
-  }
-]
-
-const QuickLinks = () => (
-  <nav className="mh-quick" aria-label="Бахшҳо">
-    {QUICK_LINKS.map((q) => (
-      <Link key={q.to} to={q.to} className={`mh-quick-item tone-${q.tone}`}>
-        <span className="mh-quick-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{q.icon}</svg>
-        </span>
-        <span className="mh-quick-label">{q.label}</span>
-      </Link>
-    ))}
-  </nav>
-)
-
 const authorInitials = (name) =>
   String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
@@ -224,34 +192,61 @@ const ContinueShelf = ({ items }) => (
   </section>
 )
 
+const FEATURE_TONES = [
+  ['#2f6f61', '#123a32'],
+  ['#b5761b', '#6e420b'],
+  ['#3d5a9a', '#1c2c5c'],
+  ['#9a4651', '#55202a'],
+  ['#3f7c91', '#173f50'],
+  ['#6a5a9a', '#352a63']
+]
+
+const featureKicker = (book) => {
+  if (isAudioBook(book)) {
+    const n = Array.isArray(book.audioTracks) ? book.audioTracks.length : 0
+    return n > 0 ? `Аудиокитоб · ${n} боб` : 'Аудиокитоб'
+  }
+  return 'Тавсияи ҳафта'
+}
+
 const FeaturedCarousel = ({ books }) => {
   const trackRef = useRef(null)
   const [active, setActive] = useState(0)
-  const pausedRef = useRef(false)
+  const [paused, setPaused] = useState(false)
 
-  // Ҳангоми ворақзанӣ нуқтаи фаъолро муайян мекунем
+  const slideTo = (index) => {
+    const track = trackRef.current
+    const card = track?.children[index]
+    if (!track || !card) return
+    track.scrollTo({ left: card.offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft || '0'), behavior: 'smooth' })
+  }
+
+  // Слайди фаъол — кортест, ки ба канори чап наздиктар аст
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
     const onScroll = () => {
-      const index = Math.round(track.scrollLeft / track.clientWidth)
-      setActive(Math.max(0, Math.min(books.length - 1, index)))
+      const cards = [...track.children]
+      if (cards.length === 0) return
+      const base = cards[0].offsetLeft
+      let best = 0
+      cards.forEach((c, i) => {
+        if (Math.abs(c.offsetLeft - base - track.scrollLeft) < Math.abs(cards[best].offsetLeft - base - track.scrollLeft)) best = i
+      })
+      setActive(best)
     }
     track.addEventListener('scroll', onScroll, { passive: true })
     return () => track.removeEventListener('scroll', onScroll)
   }, [books.length])
 
-  // Ҳар 5 сония слайди навбатӣ, агар корбар даст нарасонда бошад
+  // Ҳар 6 сония слайди навбатӣ, агар корбар даст нарасонда бошад
   useEffect(() => {
-    if (books.length < 2) return
-    const timer = setInterval(() => {
-      const track = trackRef.current
-      if (!track || pausedRef.current || document.hidden) return
-      const next = (Math.round(track.scrollLeft / track.clientWidth) + 1) % books.length
-      track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' })
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [books.length])
+    if (books.length < 2 || paused) return
+    const timer = setTimeout(() => {
+      if (!document.hidden) slideTo((active + 1) % books.length)
+    }, 6000)
+    return () => clearTimeout(timer)
+  }, [active, paused, books.length])
 
   if (books.length === 0) return null
 
@@ -260,30 +255,58 @@ const FeaturedCarousel = ({ books }) => {
       <div
         className="mh-featured-track"
         ref={trackRef}
-        onTouchStart={() => { pausedRef.current = true }}
-        onTouchEnd={() => { setTimeout(() => { pausedRef.current = false }, 4000) }}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => { setTimeout(() => setPaused(false), 5000) }}
       >
-        {books.map((book) => (
-          <Link key={book.id} to={`/book/${book.id}`} className="mh-feature-card">
-            <div className="mh-feature-frame">
-              {hasCover(book) && (
-                <img className="mh-feature-bg" src={book.cover} alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-              )}
-              <div className="mh-feature-shade" />
-              <div className="mh-feature-body">
-                <span className="mh-feature-kicker">{isAudioBook(book) ? 'Аудиокитоб' : 'Тавсия медиҳем'}</span>
-                <h3>{book.title || 'Бе ном'}</h3>
-                <p>{book.author || ''}</p>
-                <span className="mh-feature-cta">{isAudioBook(book) ? 'Гӯш кардан' : 'Хондан'}</span>
+        {books.map((book, i) => {
+          const [from, to] = FEATURE_TONES[i % FEATURE_TONES.length]
+          const audio = isAudioBook(book)
+          const rating = Number(book.rating)
+          return (
+            <Link
+              key={book.id}
+              to={`/book/${book.id}`}
+              className={`mh-feature-card ${i === active ? 'is-active' : ''}`}
+              style={{ '--from': from, '--to': to }}
+            >
+              <div className="mh-feature-frame">
+                <span className="mh-feature-glow" aria-hidden="true" />
+                <div className="mh-feature-body">
+                  <span className="mh-feature-kicker">{featureKicker(book)}</span>
+                  <h3>{book.title || 'Бе ном'}</h3>
+                  {book.author && <p>{book.author}</p>}
+                  <div className="mh-feature-meta">
+                    {rating > 0 && <span className="mh-feature-rating">{Icon.star}{rating.toFixed(1)}</span>}
+                    <PriceTag price={book.price} />
+                  </div>
+                  <span className="mh-feature-cta">
+                    {audio ? Icon.headphones : Icon.book}
+                    {audio ? 'Гӯш кардан' : 'Хондан'}
+                  </span>
+                </div>
+                <div className="mh-feature-art" aria-hidden="true">
+                  <Cover book={book} className="mh-feature-cover" />
+                </div>
               </div>
-              <Cover book={book} className="mh-feature-cover" />
-            </div>
-          </Link>
-        ))}
+            </Link>
+          )
+        })}
       </div>
       {books.length > 1 && (
-        <div className="mh-dots" aria-hidden="true">
-          {books.map((b, i) => <span key={b.id} className={i === active ? 'on' : ''} />)}
+        <div className="mh-dots" role="tablist" aria-label="Слайдҳо">
+          {books.map((b, i) => (
+            <button
+              key={b.id}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              aria-label={`Слайди ${i + 1}`}
+              className={`${i === active ? 'on' : ''} ${paused ? 'paused' : ''}`}
+              onClick={() => { setPaused(true); slideTo(i); setTimeout(() => setPaused(false), 5000) }}
+            >
+              <span key={i === active ? `on-${active}` : 'off'} />
+            </button>
+          ))}
         </div>
       )}
     </section>
@@ -293,9 +316,6 @@ const FeaturedCarousel = ({ books }) => {
 const SkeletonHome = () => (
   <div className="mh-skeleton" aria-busy="true" aria-label="Боргирӣ">
     <div className="mh-sk mh-sk-feature" />
-    <div className="mh-sk-row">
-      {[0, 1, 2, 3].map((i) => <div key={i} className="mh-sk mh-sk-chip" />)}
-    </div>
     {[0, 1].map((s) => (
       <div key={s} className="mh-section">
         <div className="mh-sk mh-sk-title" />
@@ -494,7 +514,6 @@ const MobileHome = () => {
         <>
           <FeaturedCarousel books={featured} />
 
-          <QuickLinks />
 
           {continueItems.length > 0 && <ContinueShelf items={continueItems} />}
           {recommended.length > 0 && <Shelf title="Тавсия барои шумо" books={recommended} />}
