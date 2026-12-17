@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../styles/Books.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileBooks from './MobileBooks'
 import { getAllBooks } from '../firebase/services/booksService'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 
-const Books = () => {
+const DesktopBooks = () => {
   const [searchParams] = useSearchParams()
   const categoryParam = searchParams.get('category')
   const authorParam = searchParams.get('author')
@@ -297,6 +299,8 @@ const Books = () => {
     </div>
   )
 }
+
+const Books = () => (useIsMobile() ? <MobileBooks /> : <DesktopBooks />)
 
 export default Books
 

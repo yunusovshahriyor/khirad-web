@@ -1,0 +1,222 @@
+/* «Ҳамаи китобҳо» дар телефон */
+
+.mb-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  background: rgba(245, 243, 238, 0.92);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, padding 0.2s ease;
+}
+.mb-bar.compact { border-bottom-color: var(--mh-line); }
+
+.mobile-books .mb-icon-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mh-ink);
+  background: var(--mh-surface);
+  box-shadow: inset 0 0 0 1px var(--mh-line);
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+.mobile-books .mb-icon-btn:active { transform: scale(0.92); }
+.mobile-books .mb-icon-btn svg { width: 21px; height: 21px; }
+
+.mb-bar-title { flex: 1; min-width: 0; text-align: center; }
+.mb-bar-title h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--mh-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mb-bar-title span { font-size: 12.5px; font-weight: 600; color: var(--mh-muted); }
+
+/* ── Муаллиф / категория ── */
+.mb-hero {
+  margin: 6px var(--mh-pad) 4px;
+  padding: 16px;
+  border-radius: var(--mh-radius);
+  background: var(--mh-surface);
+  box-shadow: 0 1px 2px rgba(21, 32, 29, 0.05), 0 6px 20px rgba(21, 32, 29, 0.05);
+  animation: ms-fade 0.25s ease;
+}
+.mb-hero-top { display: flex; align-items: center; gap: 14px; }
+.mb-avatar {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--mh-brand-soft);
+  color: var(--mh-brand);
+  box-shadow: 0 0 0 3px var(--mh-surface), 0 0 0 5px var(--mh-brand-soft);
+}
+.mb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.mb-avatar svg { width: 34px; height: 34px; }
+.mb-hero-text { min-width: 0; }
+.mb-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mh-brand);
+}
+.mb-hero-text h2 { margin: 2px 0 2px; font-size: 20px; font-weight: 800; color: var(--mh-ink); line-height: 1.2; }
+.mb-hero-text p { margin: 0; font-size: 13.5px; color: var(--mh-muted); font-weight: 600; }
+.mb-bio {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #3d4844;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mb-bio.open { -webkit-line-clamp: unset; display: block; }
+.mobile-books .mb-more {
+  margin-top: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mh-brand-deep);
+}
+.mb-hero-cat {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--mh-brand), var(--mh-brand-deep));
+}
+.mb-hero-cat .mb-cat-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+}
+.mb-hero-cat > * { position: relative; }
+.mb-hero-cat .mb-kicker,
+.mb-hero-cat .mb-hero-text h2,
+.mb-hero-cat .mb-hero-text p,
+.mb-hero-cat .mb-bio,
+.mb-hero-cat .mb-more { color: #fff; }
+.mb-hero-cat .mb-hero-text p, .mb-hero-cat .mb-bio { opacity: 0.85; }
+
+/* ── Филтр ва тартиб ── */
+.mb-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 14px;
+}
+.mobile-books .mb-filters {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 8px 0 var(--mh-pad);
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.mb-tools.single { justify-content: flex-end; }
+.mb-count {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+.mb-sort { position: relative; flex: none; padding-right: var(--mh-pad); }
+.mobile-books .mb-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--mh-brand-deep);
+  background: var(--mh-brand-soft);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-books .mb-sort-btn svg { width: 16px; height: 16px; }
+.mb-sort-backdrop { position: fixed; inset: 0; z-index: 29; }
+.mb-sort-menu {
+  position: absolute;
+  right: var(--mh-pad);
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--mh-surface);
+  box-shadow: 0 12px 32px rgba(21, 32, 29, 0.18), 0 0 0 1px var(--mh-line);
+  animation: ms-fade 0.15s ease;
+}
+.mobile-books .mb-sort-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mh-ink);
+}
+.mobile-books .mb-sort-menu button.on { background: var(--mh-brand-soft); color: var(--mh-brand-deep); }
+
+/* ── Тӯр ── */
+.mobile-books .mb-grid { padding-bottom: 8px; }
+.mobile-books .mb-grid .mh-book { animation: ms-fade 0.25s ease; }
+
+.mb-skel-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ebe8e1 0%, #f4f2ed 50%, #ebe8e1 100%);
+  background-size: 200% 100%;
+  animation: mb-shimmer 1.2s ease-in-out infinite;
+}
+.mb-skel-line {
+  height: 11px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: #ebe8e1;
+}
+.mb-skel-line.short { width: 60%; }
+@keyframes mb-shimmer { to { background-position: -200% 0; } }
+
+.mobile-books .ms-empty-btn {
+  margin-top: 18px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--mh-brand-deep);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  border: 0;
+  text-decoration: none;
+}

@@ -57,15 +57,20 @@ export const getAuthorByName = async (authorName) => {
     const authorsRef = collection(db, AUTHORS_COLLECTION)
     const querySnapshot = await getDocs(authorsRef)
     
+    const target = String(authorName || '').trim()
     const author = querySnapshot.docs
-      .map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }))
-      .find(author => {
-        const name = author.name || ''
-        return name === authorName || name.trim() === authorName.trim()
+      .map(doc => {
+        const data = doc.data()
+        // Дар база майдонҳо authorName / authorImage / authorInfo ном доранд
+        return {
+          id: doc.id,
+          ...data,
+          name: data.name || data.authorName || '',
+          image: data.image || data.authorImage || '',
+          info: data.info || data.authorInfo || ''
+        }
       })
+      .find(author => author.name.trim() === target)
     
     return author || null
   } catch (error) {
