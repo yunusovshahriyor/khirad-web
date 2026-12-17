@@ -8,6 +8,11 @@ import Categories from './pages/Categories'
 import Authors from './pages/Authors'
 import Favorites from './pages/Favorites'
 import Bookmarks from './pages/Bookmarks'
+import { Navigate } from 'react-router-dom'
+import useIsMobile from './hooks/useIsMobile'
+
+// Дар телефон хатчӯбҳо дар «Китобҳои ман → Захирашуда» ҳастанд
+const BookmarksRoute = () => (useIsMobile() ? <Navigate to="/my-books?tab=saved" replace /> : <Bookmarks />)
 import MyBooks from './pages/MyBooks'
 import Contact from './pages/Contact'
 import Profile from './pages/Profile'
@@ -29,7 +34,7 @@ function App() {
           <Route path="/categories" element={<Categories />} />
           <Route path="/authors" element={<Authors />} />
           <Route path="/favorites" element={<Favorites />} />
-          <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path="/bookmarks" element={<BookmarksRoute />} />
           <Route path="/my-books" element={<MyBooks />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/profile" element={<Profile />} />

@@ -116,7 +116,7 @@ const MobileRegister = () => {
   return (
     <div className="mobile-home mobile-auth">
       <header className="au-topbar">
-        <button type="button" className="au-close" onClick={close} aria-label="Пӯшидан">{AuthIcon.close}</button>
+        <button type="button" className="au-close" onClick={close} aria-label="Бозгашт">{AuthIcon.back}</button>
       </header>
 
       <div className="au-wrap">

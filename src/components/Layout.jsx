@@ -26,8 +26,7 @@ const Layout = ({ children }) => {
   // Менюи поён танҳо дар 5 саҳифаи асосӣ (ҷадвалҳои худи меню) намоён аст.
   // Саҳифаҳои дохилӣ (китоб, рӯйхатҳо, категорияҳо, муаллифон, тамос, огоҳиномаҳо,
   // воридшавӣ) тугмаи «Бозгашт» доранд ва меню дар онҳо пинҳон мешавад.
-  // /bookmarks тугмаи бозгашт надорад, бинобар ин меню дар он мемонад
-  const NAV_TABS = ['/', '/my-books', '/bookmarks', '/search', '/favorites', '/profile']
+  const NAV_TABS = ['/', '/my-books', '/search', '/favorites', '/profile']
   const hideNavOnMobile = isMobile && !NAV_TABS.includes(location.pathname.replace(/\/+$/, '') || '/')
 
   // Навсозӣ: мундариҷаи саҳифа аз нав сохта мешавад ва маълумотро аз нав мегирад
