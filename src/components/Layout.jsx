@@ -23,8 +23,12 @@ const Layout = ({ children }) => {
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
   const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register']
   const isAppHome = isMobile && (APP_SCREENS.includes(location.pathname) || (isBookDetailPage && !isBookReadPage))
-  // Саҳифаҳои дохилӣ (китоб, тамос, огоҳиномаҳо) дар телефон менюи поёнро пинҳон мекунанд
-  const hideNavOnMobile = isMobile && (isBookDetailPage || location.pathname === '/contact' || location.pathname === '/notifications' || location.pathname === '/login' || location.pathname === '/register')
+  // Менюи поён танҳо дар 5 саҳифаи асосӣ (ҷадвалҳои худи меню) намоён аст.
+  // Саҳифаҳои дохилӣ (китоб, рӯйхатҳо, категорияҳо, муаллифон, тамос, огоҳиномаҳо,
+  // воридшавӣ) тугмаи «Бозгашт» доранд ва меню дар онҳо пинҳон мешавад.
+  // /bookmarks тугмаи бозгашт надорад, бинобар ин меню дар он мемонад
+  const NAV_TABS = ['/', '/my-books', '/bookmarks', '/search', '/favorites', '/profile']
+  const hideNavOnMobile = isMobile && !NAV_TABS.includes(location.pathname.replace(/\/+$/, '') || '/')
 
   // Навсозӣ: мундариҷаи саҳифа аз нав сохта мешавад ва маълумотро аз нав мегирад
   const [refreshKey, setRefreshKey] = useState(0)
@@ -37,13 +41,13 @@ const Layout = ({ children }) => {
     <div className="layout">
       {isMobile && !isBookReadPage && <PullToRefresh onRefresh={handleRefresh} />}
       {!isBookReadPage && <Sidebar />}
-      <div className={`layout-main ${isBookDetailPage ? 'sidebar-collapsed' : ''} ${isBookReadPage ? 'full-width' : ''} ${isAppHome ? 'app-home' : ''}`}>
+      <div className={`layout-main ${isBookDetailPage ? 'sidebar-collapsed' : ''} ${isBookReadPage ? 'full-width' : ''} ${isAppHome ? 'app-home' : ''} ${hideNavOnMobile ? 'no-nav' : ''}`}>
         {!isBookReadPage && !isAppHome && <Header />}
         <div className="layout-content" key={refreshKey}>
           {children}
         </div>
       </div>
-            {!isBookReadPage && !hideNavOnMobile && <Navigation />}
+      {!isBookReadPage && !hideNavOnMobile && <Navigation />}
       {!isBookReadPage && <InstallPrompt />}
       <GlobalAudioPlayer navVisible={isMobile && !isBookReadPage && !hideNavOnMobile} />
     </div>

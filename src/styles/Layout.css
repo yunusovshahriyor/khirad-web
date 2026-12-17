@@ -69,3 +69,18 @@
   overflow: visible;
   overflow-x: clip;
 }
+
+/* Саҳифаҳое, ки менюи поён надоранд: ҷои холии зиёдатӣ лозим нест */
+@media (max-width: 1024px) {
+  .layout-main.no-nav .layout-content {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  .layout-main.no-nav .mobile-home {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Агар плеери хурд намоён бошад, барои он ҷой мегузорем */
+  body:has(.map-root) .layout-main.no-nav .layout-content,
+  body:has(.map-root) .layout-main.no-nav .mobile-home {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
