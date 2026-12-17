@@ -407,7 +407,7 @@ const MobileSearch = () => {
 
           {categoryTiles.length > 0 && (
             <section className="ms-section">
-              <div className="ms-section-head"><h2>Категорияҳо</h2></div>
+              <div className="ms-section-head"><h2>Категорияҳо</h2><Link to="/categories" className="ms-link" onClick={() => tapHaptic()}>Ҳама</Link></div>
               <div className="ms-tiles">
                 {categoryTiles.map((cat, i) => {
                   const [from, to] = TILE_TONES[i % TILE_TONES.length]

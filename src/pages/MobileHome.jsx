@@ -90,6 +90,38 @@ export const BookCard = ({ book }) => (
   </Link>
 )
 
+const QUICK_LINKS = [
+  {
+    to: '/books', label: 'Китобҳо', tone: 'green',
+    icon: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V2H6.5A2.5 2.5 0 0 0 4 4.5z" />
+  },
+  {
+    to: '/books?format=audio', label: 'Аудио', tone: 'gold',
+    icon: <><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z" /></>
+  },
+  {
+    to: '/categories', label: 'Категорияҳо', tone: 'blue',
+    icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>
+  },
+  {
+    to: '/authors', label: 'Муаллифон', tone: 'rose',
+    icon: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>
+  }
+]
+
+const QuickLinks = () => (
+  <nav className="mh-quick" aria-label="Бахшҳо">
+    {QUICK_LINKS.map((q) => (
+      <Link key={q.to} to={q.to} className={`mh-quick-item tone-${q.tone}`}>
+        <span className="mh-quick-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{q.icon}</svg>
+        </span>
+        <span className="mh-quick-label">{q.label}</span>
+      </Link>
+    ))}
+  </nav>
+)
+
 const Shelf = ({ title, subtitle, books, moreLink }) => (
   <section className="mh-section">
     <div className="mh-section-head">
@@ -320,6 +352,8 @@ const MobileHome = () => {
       ) : (
         <>
           <FeaturedCarousel books={featured} />
+
+          <QuickLinks />
 
           {shelves.length > 0 && (
             <div className="mh-chips" role="tablist">

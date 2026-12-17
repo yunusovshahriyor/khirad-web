@@ -482,3 +482,49 @@
   .mh-sk { animation: none; }
   .mh-dots span { transition: none; }
 }
+
+/* ── Бахшҳо (дастрасии зуд) ── */
+.mh-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 16px var(--mh-pad) 2px;
+}
+.mobile-home .mh-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 4px 10px;
+  border-radius: 16px;
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  color: var(--mh-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+.mobile-home .mh-quick-item:active { transform: scale(0.95); }
+.mh-quick-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+.mh-quick-icon svg { width: 21px; height: 21px; }
+.tone-green .mh-quick-icon { background: #e2ede9; color: #2f6f61; }
+.tone-gold .mh-quick-icon { background: #fbeed6; color: #b5761b; }
+.tone-blue .mh-quick-icon { background: #e3ebf7; color: #3d64a8; }
+.tone-rose .mh-quick-icon { background: #f6e4e4; color: #a64b4b; }
+.mh-quick-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
