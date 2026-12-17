@@ -6,6 +6,8 @@ import { bookCategories, isAudioBook, Cover, PriceTag } from './MobileHome'
 import { tapHaptic } from '../haptics'
 import '../styles/MobileHome.css'
 import '../styles/MobileSearch.css'
+import '../styles/MobileCategories.css'
+import { CategoryTile, buildCategoryTiles } from './MobileCategories'
 
 // Экрани ҷустуҷӯи мобилӣ: ҷустуҷӯ дар браузер, бе фарқи ҳарфҳои калону хурд ва ҳарфҳои тоҷикӣ/русӣ
 
@@ -30,15 +32,6 @@ const FILTERS = [
   { id: 'pdf', label: 'Китобҳо', test: (b) => hasPdf(b) || !isAudioBook(b) },
   { id: 'audio', label: 'Аудиокитобҳо', test: isAudioBook },
   { id: 'free', label: 'Ройгон', test: isFree }
-]
-
-const TILE_TONES = [
-  ['#48877a', '#1e4a40'],
-  ['#c98a2e', '#8a5a14'],
-  ['#5b6fa8', '#2f3f70'],
-  ['#a0565f', '#6a2e36'],
-  ['#4f8a9e', '#24566a'],
-  ['#7a6aa6', '#4a3b75']
 ]
 
 const loadRecent = () => {
@@ -180,13 +173,7 @@ const MobileSearch = () => {
     [books]
   )
 
-  const categoryTiles = useMemo(() => {
-    const counts = new Map()
-    books.forEach((b) => bookCategories(b).forEach((c) => counts.set(c, (counts.get(c) || 0) + 1)))
-    const order = categories.map((c) => String(c.name || '').trim()).filter(Boolean)
-    const names = [...new Set([...order, ...counts.keys()])]
-    return names.filter((n) => counts.get(n) > 0).map((name) => ({ name, count: counts.get(name) }))
-  }, [books, categories])
+  const categoryTiles = useMemo(() => buildCategoryTiles(books, categories), [books, categories])
 
   const trending = useMemo(
     () =>
@@ -407,24 +394,18 @@ const MobileSearch = () => {
 
           {categoryTiles.length > 0 && (
             <section className="ms-section">
-              <div className="ms-section-head"><h2>Категорияҳо</h2><Link to="/categories" className="ms-link" onClick={() => tapHaptic()}>Ҳама</Link></div>
-              <div className="ms-tiles">
-                {categoryTiles.map((cat, i) => {
-                  const [from, to] = TILE_TONES[i % TILE_TONES.length]
-                  return (
-                    <button
-                      key={cat.name}
-                      type="button"
-                      className="ms-tile"
-                      style={{ '--from': from, '--to': to }}
-                      onClick={() => pickCategory(cat.name)}
-                    >
-                      <span className="ms-tile-name">{cat.name}</span>
-                      <span className="ms-tile-count">{cat.count} китоб</span>
-                    </button>
-                  )
-                })}
+              <div className="ms-section-head"><h2>Категорияҳо</h2></div>
+              <div className="mcat-grid">
+                {categoryTiles.slice(0, 7).map((cat, i) => (
+                  <CategoryTile key={cat.name} cat={cat} index={i} big={i === 0} onPick={pickCategory} />
+                ))}
               </div>
+              {categoryTiles.length > 7 && (
+                <Link to="/categories" className="mcat-all" onClick={() => tapHaptic()}>
+                  Ҳамаи {categoryTiles.length} категория
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                </Link>
+              )}
             </section>
           )}
 

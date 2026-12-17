@@ -73,7 +73,7 @@
   .mcat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.mobile-categories .mcat-tile {
+:is(.mobile-categories, .mobile-search) .mcat-tile {
   position: relative;
   min-height: 158px;
   padding: 14px;
@@ -90,8 +90,8 @@
   transition: transform 0.15s ease;
   animation: ms-fade 0.3s ease;
 }
-.mobile-categories .mcat-tile:active { transform: scale(0.97); }
-.mobile-categories .mcat-tile::before {
+:is(.mobile-categories, .mobile-search) .mcat-tile:active { transform: scale(0.97); }
+:is(.mobile-categories, .mobile-search) .mcat-tile::before {
   content: '';
   position: absolute;
   right: -30px;
@@ -170,3 +170,32 @@
 }
 .mcat-skel-quick { height: 64px; }
 .mcat-skel-tile { height: 158px; border-radius: 18px; }
+
+/* Корт ҳамчун тугма (саҳифаи Ҷустуҷӯ) */
+.mobile-search button.mcat-tile {
+  width: 100%;
+  border: 0;
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-search .mcat-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--mh-radius);
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  color: var(--mh-brand-deep);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+.mobile-search .mcat-all svg { width: 18px; height: 18px; }
+.mobile-search .mcat-all:active { transform: scale(0.98); }

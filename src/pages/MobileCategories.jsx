@@ -51,15 +51,11 @@ const Icon = {
   )
 }
 
-const CategoryTile = ({ cat, index, big }) => {
+/** Корти категория; бо onPick ҳамчун тугма (масалан дар Ҷустуҷӯ), вагарна пайванд ба /books */
+export const CategoryTile = ({ cat, index, big, onPick }) => {
   const [from, to] = TONES[index % TONES.length]
-  return (
-    <Link
-      to={`/books?category=${encodeURIComponent(cat.name)}`}
-      className={`mcat-tile ${big ? 'mcat-tile-big' : ''}`}
-      style={{ '--from': from, '--to': to }}
-      onClick={() => tapHaptic()}
-    >
+  const body = (
+    <>
       <div className="mcat-tile-text">
         <span className="mcat-tile-name">{cat.name}</span>
         <span className="mcat-tile-count">
@@ -74,8 +70,54 @@ const CategoryTile = ({ cat, index, big }) => {
           ))}
         </div>
       )}
+    </>
+  )
+  const className = `mcat-tile ${big ? 'mcat-tile-big' : ''}`
+  const style = { '--from': from, '--to': to }
+  if (onPick) {
+    return (
+      <button type="button" className={className} style={style} onClick={() => onPick(cat.name)}>
+        {body}
+      </button>
+    )
+  }
+  return (
+    <Link to={`/books?category=${encodeURIComponent(cat.name)}`} className={className} style={style} onClick={() => tapHaptic()}>
+      {body}
     </Link>
   )
+}
+
+/** Категорияҳо бо шумораи китобҳо ва то 3 обложкаи маъмултарин */
+export const buildCategoryTiles = (books, categories) => {
+  const map = new Map()
+  const ensure = (name) => {
+    if (!map.has(name)) map.set(name, { name, count: 0, audio: 0, books: [] })
+    return map.get(name)
+  }
+  categories.forEach((c) => {
+    const name = String(c.name || c.categoryName || '').trim()
+    if (name) ensure(name)
+  })
+  books.forEach((b) =>
+    bookCategories(b).forEach((name) => {
+      const t = ensure(name)
+      t.count += 1
+      if (isAudioBook(b)) t.audio += 1
+      t.books.push(b)
+    })
+  )
+  return [...map.values()]
+    .filter((t) => t.count > 0)
+    .map((t) => ({
+      ...t,
+      covers: [...t.books]
+        .filter(hasCover)
+        .sort((a, b) => (Number(b.reads) || 0) - (Number(a.reads) || 0))
+        .slice(0, 3)
+        .map((b) => b.cover)
+    }))
+    .sort((a, b) => b.count - a.count)
 }
 
 const MobileCategories = () => {
@@ -109,37 +151,7 @@ const MobileCategories = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Категорияҳо бо шумораи китобҳо ва то 3 обложкаи маъмултарин
-  const tiles = useMemo(() => {
-    const map = new Map()
-    const ensure = (name) => {
-      if (!map.has(name)) map.set(name, { name, count: 0, audio: 0, books: [] })
-      return map.get(name)
-    }
-    categories.forEach((c) => {
-      const name = String(c.name || c.categoryName || '').trim()
-      if (name) ensure(name)
-    })
-    books.forEach((b) =>
-      bookCategories(b).forEach((name) => {
-        const t = ensure(name)
-        t.count += 1
-        if (isAudioBook(b)) t.audio += 1
-        t.books.push(b)
-      })
-    )
-    return [...map.values()]
-      .filter((t) => t.count > 0)
-      .map((t) => ({
-        ...t,
-        covers: [...t.books]
-          .filter(hasCover)
-          .sort((a, b) => (Number(b.reads) || 0) - (Number(a.reads) || 0))
-          .slice(0, 3)
-          .map((b) => b.cover)
-      }))
-      .sort((a, b) => b.count - a.count)
-  }, [books, categories])
+  const tiles = useMemo(() => buildCategoryTiles(books, categories), [books, categories])
 
   const q = normalize(query)
   const visible = q ? tiles.filter((t) => normalize(t.name).includes(q)) : tiles
