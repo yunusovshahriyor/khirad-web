@@ -9,6 +9,7 @@ import StoriesViewer from '../components/StoriesViewer'
 import '../styles/MobileHome.css'
 import '../styles/MobileNotifications.css'
 import useUnreadNotifications from '../hooks/useUnreadNotifications'
+import { readingHistory } from '../lib/readingProgress'
 
 // Саҳифаи асосии мобилӣ: ҳамчун экрани асосии барнома сохта шудааст
 
@@ -153,10 +154,7 @@ const AuthorAvatar = ({ author }) => {
 const AuthorsShelf = ({ authors }) => (
   <section className="mh-section">
     <div className="mh-section-head">
-      <div>
-        <h2>Муаллифон</h2>
-        <p>Китобҳои муаллифони дӯстдоштаатон</p>
-      </div>
+      <h2>Муаллифон</h2>
       <Link to="/authors" className="mh-more">Ҳама {Icon.chevron}</Link>
     </div>
     <div className="mh-authors">
@@ -171,19 +169,57 @@ const AuthorsShelf = ({ authors }) => (
   </section>
 )
 
-const Shelf = ({ title, subtitle, books, moreLink }) => (
+const Shelf = ({ title, books, moreLink }) => (
   <section className="mh-section">
     <div className="mh-section-head">
-      <div>
-        <h2>{title}</h2>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
+      <h2>{title}</h2>
       {moreLink && (
         <Link to={moreLink} className="mh-more">Ҳама {Icon.chevron}</Link>
       )}
     </div>
     <div className="mh-shelf">
       {books.map((book) => <BookCard key={book.id} book={book} />)}
+    </div>
+  </section>
+)
+
+/** «Давоми хониш»: китобҳое, ки корбар дар ин браузер оғоз кардааст */
+const ContinueShelf = ({ items }) => (
+  <section className="mh-section">
+    <div className="mh-section-head">
+      <h2>Давоми хониш</h2>
+    </div>
+    <div className="mh-continue">
+      {items.map(({ book, entry }) => {
+        const audio = entry.kind === 'audio'
+        const tracks = Array.isArray(book.audioTracks) ? book.audioTracks : []
+        const chapter = audio ? tracks.findIndex((t) => String(t.id) === String(entry.trackId)) + 1 : 0
+        const percent = audio
+          ? (chapter > 0 && tracks.length ? Math.round((chapter / tracks.length) * 100) : 0)
+          : Math.round((Math.min(entry.page, entry.total) / entry.total) * 100)
+        const label = audio
+          ? (chapter > 0 ? `Боби ${chapter} аз ${tracks.length}` : 'Аудио')
+          : `Саҳ. ${entry.page} аз ${entry.total}`
+        return (
+          <Link
+            key={book.id}
+            to={audio ? `/book/${book.id}` : `/book/${book.id}/read`}
+            className="mh-continue-card"
+          >
+            <Cover book={book} className="mh-continue-cover" />
+            <div className="mh-continue-body">
+              <span className="mh-continue-title">{book.title || 'Бе ном'}</span>
+              <span className="mh-continue-meta">
+                {audio ? Icon.headphones : Icon.book}
+                {label}
+              </span>
+              <span className="mh-continue-bar" aria-hidden="true">
+                <span style={{ width: `${Math.max(4, percent)}%` }} />
+              </span>
+            </div>
+          </Link>
+        )
+      })}
     </div>
   </section>
 )
@@ -291,7 +327,7 @@ const MobileHome = () => {
   const [viewedStories, setViewedStories] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem('khirad-viewed-stories') || '[]')) } catch { return new Set() }
   })
-  const [activeCategory, setActiveCategory] = useState('all')
+  const [history] = useState(() => readingHistory())
 
   useEffect(() => {
     let cancelled = false
@@ -335,7 +371,7 @@ const MobileHome = () => {
     const names = [...new Set([...order, ...fromBooks])]
     return names
       .map((name) => ({ id: name, name, books: books.filter((b) => bookCategories(b).includes(name)).sort(byReads) }))
-      .filter((s) => s.books.length > 0)
+      .filter((s) => s.books.length >= 3)
   }, [books, categories])
 
   const popular = useMemo(() => [...books].sort(byReads).slice(0, 12), [books])
@@ -345,6 +381,44 @@ const MobileHome = () => {
     () => [...books].sort((a, b) => (Number(b.createdAt?.seconds ?? Date.parse(b.createdAt) / 1000) || 0) - (Number(a.createdAt?.seconds ?? Date.parse(a.createdAt) / 1000) || 0)),
     [books]
   )
+
+  // Давоми хониш: то 10 китоби охирин
+  const continueItems = useMemo(() => {
+    const byId = new Map(books.map((b) => [b.id, b]))
+    return history
+      .map((entry) => ({ entry, book: byId.get(entry.bookId) }))
+      .filter(({ book, entry }) => book && (entry.kind === 'audio' || (entry.total > 0 && entry.page < entry.total)))
+      .slice(0, 10)
+  }, [books, history])
+
+  // Тавсия барои шумо (мисли барномаи Андроид): муаллиф ва категорияи бештар хондашуда,
+  // китобҳои нахонда; баъд китобҳои баландрейтинг
+  const recommended = useMemo(() => {
+    if (history.length === 0 || books.length === 0) return []
+    const seen = new Set(history.map((h) => h.bookId))
+    const readBooks = books.filter((b) => seen.has(b.id))
+    const top = (values) => {
+      const counts = new Map()
+      values.filter(Boolean).forEach((v) => counts.set(v, (counts.get(v) || 0) + 1))
+      return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+    }
+    const topAuthor = top(readBooks.map((b) => String(b.author || '').trim()))
+    const topCategory = top(readBooks.flatMap(bookCategories))
+    const unread = books.filter((b) => !seen.has(b.id))
+    const matched = unread
+      .filter((b) => (topAuthor && String(b.author || '').trim() === topAuthor) || (topCategory && bookCategories(b).includes(topCategory)))
+      .sort(byReads)
+    const fallback = [...unread].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0) || byReads(a, b))
+    const out = []
+    const ids = new Set()
+    for (const b of [...matched, ...fallback]) {
+      if (ids.has(b.id)) continue
+      ids.add(b.id)
+      out.push(b)
+      if (out.length >= 12) break
+    }
+    return out
+  }, [books, history])
 
   // Муаллифон: бештар хондашуда, аввал бо акс
   const topAuthors = useMemo(() => {
@@ -373,7 +447,6 @@ const MobileHome = () => {
     })
   }
 
-  const selectedShelf = shelves.find((s) => s.id === activeCategory)
 
   return (
     <div className="mobile-home">
@@ -423,70 +496,25 @@ const MobileHome = () => {
 
           <QuickLinks />
 
-          {shelves.length > 0 && (
-            <div className="mh-chips" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === 'all'}
-                className={activeCategory === 'all' ? 'on' : ''}
-                onClick={() => setActiveCategory('all')}
-              >
-                Ҳама
-              </button>
-              {shelves.map((s) => (
-                <button
-                  type="button"
-                  role="tab"
-                  key={s.id}
-                  aria-selected={activeCategory === s.id}
-                  className={activeCategory === s.id ? 'on' : ''}
-                  onClick={() => setActiveCategory(s.id)}
-                >
-                  {s.name}
-                </button>
-              ))}
-            </div>
+          {continueItems.length > 0 && <ContinueShelf items={continueItems} />}
+          {recommended.length > 0 && <Shelf title="Тавсия барои шумо" books={recommended} />}
+          {popular.length > 0 && <Shelf title="Машҳуртарин китобҳо" books={popular} moreLink="/books" />}
+          {audioAll.length > 0 && (
+            <Shelf title="Аудиокитобҳо" books={audioAll.slice(0, 15)} moreLink="/books?format=audio" />
           )}
-
-          {selectedShelf ? (
-            <section className="mh-section">
-              <div className="mh-section-head">
-                <div>
-                  <h2>{selectedShelf.name}</h2>
-                  <p>{selectedShelf.books.length} китоб</p>
-                </div>
-              </div>
-              <div className="mh-grid">
-                {selectedShelf.books.map((book) => <BookCard key={book.id} book={book} />)}
-              </div>
-            </section>
-          ) : (
-            <>
-              {popular.length > 0 && (
-                <Shelf title="Машҳуртарин китобҳо" subtitle="Китобҳое, ки бештар мехонанд" books={popular} moreLink="/books" />
-              )}
-              {audioAll.length > 0 && (
-                <Shelf title="Аудиокитобҳо" subtitle={`${audioAll.length} китоб · гӯш кунед дар роҳ ва хона`} books={audioAll.slice(0, 15)} moreLink="/books?format=audio" />
-              )}
-              {freeAll.length > 0 && (
-                <Shelf title="Китобҳои ройгон" subtitle={`${freeAll.length} китоб`} books={freeAll.slice(0, 15)} moreLink="/books?format=free" />
-              )}
-              {topAuthors.length > 0 && <AuthorsShelf authors={topAuthors} />}
-              {shelves.map((s) => (
-                <Shelf
-                  key={s.id}
-                  title={s.name}
-                  subtitle={`${s.books.length} китоб`}
-                  books={s.books.slice(0, 15)}
-                  moreLink={`/books?category=${encodeURIComponent(s.name)}`}
-                />
-              ))}
-              {newest.length > 0 && (
-                <Shelf title="Ҳамаи китобҳо" subtitle={`${newest.length} китоб`} books={newest.slice(0, 15)} moreLink="/books" />
-              )}
-            </>
+          {freeAll.length > 0 && (
+            <Shelf title="Китобҳои ройгон" books={freeAll.slice(0, 15)} moreLink="/books?format=free" />
           )}
+          {topAuthors.length > 0 && <AuthorsShelf authors={topAuthors} />}
+          {shelves.map((s) => (
+            <Shelf
+              key={s.id}
+              title={s.name}
+              books={s.books.slice(0, 15)}
+              moreLink={`/books?category=${encodeURIComponent(s.name)}`}
+            />
+          ))}
+          {newest.length > 0 && <Shelf title="Ҳамаи китобҳо" books={newest.slice(0, 15)} moreLink="/books" />}
 
           {books.length === 0 && (
             <div className="mh-empty">

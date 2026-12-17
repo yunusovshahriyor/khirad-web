@@ -8,6 +8,7 @@ import { auth } from '../firebase/config'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
+import { readPdfProgress, savePdfProgress } from '../lib/readingProgress'
 
 // Танзими worker барои react-pdf версияи 9.1.0
 // react-pdf 9.1.0 бо pdfjs-dist версияи 5.4.296 кор мекунад
@@ -131,6 +132,21 @@ const BookRead = () => {
   // Шумораи саҳифаҳое, ки хондан мумкин аст
   const allowedPages = ownsBook ? numPages : Math.max(1, Math.ceil(numPages * 0.1))
   const isPreview = ownsBook === false && numPages > 0
+
+  // Давоми хониш: саҳифаи охиринро барқарор ва нигоҳ медорем
+  const restoredRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!id || numPages <= 0 || ownsBook === null || restoredRef.current === id) return
+    restoredRef.current = id
+    const saved = readPdfProgress(id)
+    const page = Number(saved?.page) || 0
+    if (page > 1) setCurrentPage(Math.min(page, allowedPages, numPages))
+  }, [id, numPages, ownsBook, allowedPages])
+
+  useEffect(() => {
+    if (!id || numPages <= 0 || restoredRef.current !== id) return
+    savePdfProgress(id, currentPage, numPages)
+  }, [id, currentPage, numPages])
 
   // Отслеживание размера экрана
   useEffect(() => {
