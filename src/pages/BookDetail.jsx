@@ -12,6 +12,7 @@ import SignInSheet, { Toast } from '../components/SignInSheet'
 import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 import { Cover, bookCategories } from './MobileHome'
+import BookComments from '../components/BookComments'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -784,6 +785,14 @@ const BookDetail = () => {
     </>
   )
 
+  const commentsSection = (
+    <BookComments
+      bookId={id}
+      showToast={showToast}
+      onNeedSignIn={(title) => setSignInPrompt({ icon: 'user', title, text: 'Ворид шавед, то шарҳ нависед, ба шарҳҳо ҷавоб диҳед ва онҳоро баҳо диҳед.' })}
+    />
+  )
+
   const similarSection = similarBooks.length > 0 && (isMobile ? (
     <section className="bdm-abt bdm-sim">
       <h2 className="bdm-abt-heading">Дигар китобҳои ин категория</h2>
@@ -1167,6 +1176,7 @@ const BookDetail = () => {
 
       {/* Телефон: дигар китобҳои категория пас аз муаллиф; дар китобҳои аудиоӣ — танҳо дар «Маълумот» */}
       {isMobile && (!isAudioBook || activeTab === 'info') && similarSection}
+      {isMobile && (!isAudioBook || activeTab === 'info') && commentsSection}
 
       {/* Блоки нависанда — компютер */}
       {author && !isMobile && (
@@ -1259,6 +1269,8 @@ const BookDetail = () => {
         </div>
       )}
 
+      {/* Шарҳҳо — компютер */}
+      {!isMobile && commentsSection}
 
       {/* Попапи Share */}
       {showSharePopup && (
