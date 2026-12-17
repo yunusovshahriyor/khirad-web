@@ -133,14 +133,14 @@
 }
 
 /* ── Карусели тавсияҳо ── */
-.mh-featured { margin-top: 16px; }
+.mh-featured { margin-top: 14px; }
 
 .mh-featured-track {
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding: 4px var(--mh-pad) 26px;
-  margin-bottom: -10px;
+  padding: 2px var(--mh-pad) 18px;
+  margin-bottom: -8px;
   scroll-padding-inline: var(--mh-pad);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -149,83 +149,75 @@
 .mh-featured-track::-webkit-scrollbar { display: none; }
 
 .mobile-home .mh-feature-card {
-  flex: 0 0 calc(100% - 2 * var(--mh-pad) - 22px);
-  max-width: 520px;
+  flex: 0 0 calc(100% - 2 * var(--mh-pad) - 16px);
+  max-width: 460px;
   scroll-snap-align: start;
   display: block;
   color: #fff;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-  opacity: 0.72;
-  transform: scale(0.96);
 }
-.mobile-home .mh-feature-card.is-active { opacity: 1; transform: none; }
-.mobile-home .mh-feature-card:active .mh-feature-frame { transform: scale(0.985); }
+.mobile-home .mh-feature-card:active .mh-feature-frame { transform: scale(0.98); }
 
 .mh-feature-frame {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
-  min-height: 212px;
+  height: 132px;
+  border-radius: 20px;
   display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 12px;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
-    linear-gradient(150deg, var(--from), var(--to));
-  box-shadow: 0 12px 22px -14px var(--to), 0 2px 6px rgba(0, 0, 0, 0.08);
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(120deg, var(--from), var(--to));
+  box-shadow: 0 10px 20px -14px var(--to);
   isolation: isolate;
   transition: transform 0.15s ease;
 }
-.mh-feature-glow {
-  position: absolute;
-  right: -60px;
-  bottom: -80px;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 34px rgba(255, 255, 255, 0.05);
-  z-index: 0;
+.mh-cover.mh-feature-cover {
+  flex: none;
+  width: 72px;
+  border-radius: 9px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
+.mh-feature-cover .mh-cover-badge { display: none; }
 
 .mh-feature-body {
-  position: relative;
-  z-index: 1;
   flex: 1;
   min-width: 0;
-  padding: 20px 8px 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 3px;
 }
 .mh-feature-kicker {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.8);
 }
+.mh-feature-kicker svg { width: 12px; height: 12px; }
 .mh-feature-body h3 {
-  margin: 12px 0 4px;
-  font-size: 21px;
-  line-height: 1.18;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.18);
 }
 .mh-feature-body p {
   margin: 0;
   max-width: 100%;
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.78);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -234,57 +226,34 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 .mh-feature-rating {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
-.mh-feature-rating svg { width: 14px; height: 14px; color: #ffd27a; }
+.mh-feature-rating svg { width: 13px; height: 13px; color: #ffd27a; }
 .mh-feature-meta .mh-price {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   color: #fff;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
 }
-.mh-feature-cta {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 18px 10px 14px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--to);
-  font-size: 14px;
-  font-weight: 750;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-}
-.mh-feature-cta svg { width: 17px; height: 17px; }
-.mh-feature-body h3 + .mh-feature-meta,
-.mh-feature-body p + .mh-feature-meta { margin-bottom: 14px; }
-
-.mh-feature-art {
-  position: relative;
-  z-index: 1;
+.mh-feature-go {
   flex: none;
-  width: 128px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
 }
-.mh-cover.mh-feature-cover {
-  width: 104px;
-  border-radius: 10px;
-  transform: rotate(4deg);
-  box-shadow: -10px 16px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-.mh-feature-cover .mh-cover-badge { display: none; }
+.mh-feature-go svg { width: 18px; height: 18px; }
 
 .mh-dots { display: flex; justify-content: center; gap: 6px; margin-top: 0; }
 .mobile-home .mh-dots button {
@@ -305,7 +274,7 @@
 @keyframes mh-dot-fill { from { width: 0; } to { width: 100%; } }
 
 @media (min-width: 600px) {
-  .mobile-home .mh-feature-card { flex-basis: 470px; }
+  .mobile-home .mh-feature-card { flex-basis: 420px; }
 }
 
 /* ── Категорияҳо ── */
@@ -544,7 +513,6 @@
   .mh-sk { animation: none; }
   .mh-dots button { transition: none; }
   .mh-dots button.on span { animation: none; width: 100%; }
-  .mobile-home .mh-feature-card { transition: none; }
 }
 
 /* ── Муаллифон (полкаи уфуқӣ) ── */

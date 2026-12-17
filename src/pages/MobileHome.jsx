@@ -204,9 +204,9 @@ const FEATURE_TONES = [
 const featureKicker = (book) => {
   if (isAudioBook(book)) {
     const n = Array.isArray(book.audioTracks) ? book.audioTracks.length : 0
-    return n > 0 ? `Аудиокитоб · ${n} боб` : 'Аудиокитоб'
+    return n > 0 ? `Аудио · ${n} боб` : 'Аудиокитоб'
   }
-  return 'Тавсияи ҳафта'
+  return 'Тавсия'
 }
 
 const FeaturedCarousel = ({ books }) => {
@@ -270,23 +270,20 @@ const FeaturedCarousel = ({ books }) => {
               style={{ '--from': from, '--to': to }}
             >
               <div className="mh-feature-frame">
-                <span className="mh-feature-glow" aria-hidden="true" />
+                <Cover book={book} className="mh-feature-cover" />
                 <div className="mh-feature-body">
-                  <span className="mh-feature-kicker">{featureKicker(book)}</span>
+                  <span className="mh-feature-kicker">
+                    {audio ? Icon.headphones : Icon.book}
+                    {featureKicker(book)}
+                  </span>
                   <h3>{book.title || 'Бе ном'}</h3>
                   {book.author && <p>{book.author}</p>}
                   <div className="mh-feature-meta">
                     {rating > 0 && <span className="mh-feature-rating">{Icon.star}{rating.toFixed(1)}</span>}
                     <PriceTag price={book.price} />
                   </div>
-                  <span className="mh-feature-cta">
-                    {audio ? Icon.headphones : Icon.book}
-                    {audio ? 'Гӯш кардан' : 'Хондан'}
-                  </span>
                 </div>
-                <div className="mh-feature-art" aria-hidden="true">
-                  <Cover book={book} className="mh-feature-cover" />
-                </div>
+                <span className="mh-feature-go" aria-hidden="true">{Icon.chevron}</span>
               </div>
             </Link>
           )
