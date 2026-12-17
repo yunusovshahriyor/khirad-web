@@ -40,7 +40,7 @@ export const registerUser = async (name, email, password, registrationMethod = '
 
   // Таъин кардани майдонҳо
   const now = new Date()
-  const defaultImageUrl = 'https://firebasestorage.googleapis.com/v0/b/markazi-khirad-a8ec9.appspot.com/o/logo.png?alt=media&token=a027bda0-2d89-4b7c-85fc-14407b780999'
+  const defaultImageUrl = 'https://khirad.ru/icons/icon-512.png'
 
   const userRef = doc(db, USERS_COLLECTION, uid)
   await setDoc(
