@@ -1,0 +1,172 @@
+/* «Дастабандӣ» дар телефон */
+
+.mcat-search-wrap { padding: 4px var(--mh-pad) 6px; }
+.mobile-categories .mcat-field { display: flex; }
+.mcat-field:focus-within { box-shadow: 0 0 0 2px var(--mh-brand); }
+.mcat-field:focus-within .ms-field-icon { color: var(--mh-brand); }
+.mobile-categories .mcat-clear {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+.mobile-categories .mcat-clear svg {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #b5bcb8;
+}
+
+.mcat-body { padding: 8px var(--mh-pad) 8px; animation: ms-fade 0.25s ease; }
+
+/* ── Ҳама / аудио ── */
+.mcat-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mobile-categories .mcat-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  color: var(--mh-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+.mobile-categories .mcat-quick-card:active { transform: scale(0.97); }
+.mcat-quick-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--mh-brand-soft);
+  color: var(--mh-brand-deep);
+}
+.mcat-quick-icon svg { width: 21px; height: 21px; }
+.mcat-quick-audio { background: #fbeedb; color: #8a5a14; }
+.mcat-quick-card { min-width: 0; }
+.mcat-quick-text { display: flex; flex-direction: column; min-width: 0; }
+.mcat-quick-text b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcat-quick-text small { font-size: 12.5px; color: var(--mh-muted); font-weight: 600; }
+
+/* ── Кортҳои категория ── */
+.mcat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 600px) {
+  .mcat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.mobile-categories .mcat-tile {
+  position: relative;
+  min-height: 158px;
+  padding: 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(150deg, var(--from), var(--to));
+  box-shadow: 0 6px 18px rgba(21, 32, 29, 0.12);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+  animation: ms-fade 0.3s ease;
+}
+.mobile-categories .mcat-tile:active { transform: scale(0.97); }
+.mobile-categories .mcat-tile::before {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+.mcat-tile-big { grid-column: 1 / -1; min-height: 150px; }
+
+.mcat-tile-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.mcat-tile-big .mcat-tile-text { max-width: 60%; }
+.mcat-tile-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.18);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mcat-tile-big .mcat-tile-name { font-size: 20px; }
+.mcat-tile-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.mcat-tile-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.mcat-tile-audio svg { width: 12px; height: 12px; }
+
+/* Обложкаҳо дар кунҷи корт, ба ҳам часпида */
+.mcat-stack {
+  position: absolute;
+  right: 10px;
+  bottom: -14px;
+  width: 44%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.mcat-stack img {
+  position: absolute;
+  bottom: 0;
+  width: 48px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  right: calc(var(--i) * 20px);
+  transform: rotate(calc(8deg - var(--i) * 8deg)) translateY(calc(var(--i) * 6px));
+  z-index: calc(3 - var(--i));
+}
+.mcat-tile-big .mcat-stack img { width: 72px; right: calc(var(--i) * 34px); }
+
+/* ── Скелет ── */
+.mcat-skel {
+  border-radius: 16px;
+  background: linear-gradient(90deg, #ebe8e1 0%, #f4f2ed 50%, #ebe8e1 100%);
+  background-size: 200% 100%;
+  animation: mb-shimmer 1.2s ease-in-out infinite;
+}
+.mcat-skel-quick { height: 64px; }
+.mcat-skel-tile { height: 158px; border-radius: 18px; }

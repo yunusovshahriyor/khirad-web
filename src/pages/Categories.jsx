@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/Categories.css'
+import useIsMobile from '../hooks/useIsMobile'
+import MobileCategories from './MobileCategories'
 import { getAllCategories } from '../firebase/services/categoriesService'
 import { getAllBooks } from '../firebase/services/booksService'
 
-const Categories = () => {
+const DesktopCategories = () => {
   const [categories, setCategories] = useState([])
   const [booksCountMap, setBooksCountMap] = useState({})
   const [loading, setLoading] = useState(true)
@@ -112,6 +114,8 @@ const Categories = () => {
     </div>
   )
 }
+
+const Categories = () => (useIsMobile() ? <MobileCategories /> : <DesktopCategories />)
 
 export default Categories
 
