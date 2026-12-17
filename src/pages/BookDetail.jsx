@@ -11,7 +11,7 @@ import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
 import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
-import { Cover } from './MobileHome'
+import { Cover, bookCategories } from './MobileHome'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -144,12 +144,12 @@ const BookDetail = () => {
         // Гирифтани китобҳои монанди - танҳо китобҳои ҳамон категория
         try {
           const allBooks = await getAllBooks()
-          const bookCategory = bookData?.category || bookData?.categoryName || ''
+          // Категория метавонад матн ё рӯйхат бошад — ҳар ду ҳолатро муқоиса мекунем
+          const myCats = new Set(bookCategories(bookData || {}))
           const similar = allBooks
-            .filter(b => {
-              const bookCat = b.category || b.categoryName || ''
-              return b.id !== id && bookCat === bookCategory && bookCategory !== ''
-            })
+            .filter(b => b.id !== id && bookCategories(b).some((c) => myCats.has(c)))
+            .sort((a, b) => (Number(b.reads) || 0) - (Number(a.reads) || 0))
+            .slice(0, 16)
           setSimilarBooks(similar)
         } catch (similarErr) {
           console.error('Хатогии гирифтани китобҳои монанди:', similarErr)
@@ -784,6 +784,43 @@ const BookDetail = () => {
     </>
   )
 
+  const similarSection = similarBooks.length > 0 && (isMobile ? (
+    <section className="bdm-abt bdm-sim">
+      <h2 className="bdm-abt-heading">Дигар китобҳои ин категория</h2>
+      <div className="bdm-abt-books">
+        {similarBooks.map((similarBook) => (
+          <Link key={similarBook.id} to={`/book/${similarBook.id}`} className="bdm-abt-book">
+            <Cover book={similarBook} />
+            <span className="bdm-mini-title">{similarBook.title}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  ) : (
+        <div className="similar-books-section">
+          <h2 className="similar-books-title">Дигар китобҳои ин категория:</h2>
+          <div className="similar-books-grid">
+            {similarBooks.map((similarBook) => (
+              <Link key={similarBook.id} to={`/book/${similarBook.id}`} className="similar-book-card">
+                <div className="similar-book-cover">
+                  {similarBook.cover && similarBook.cover !== '/api/placeholder/150/200' ? (
+                    <img src={similarBook.cover} alt={similarBook.title} />
+                  ) : (
+                    <div className="similar-book-placeholder">
+                      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                {isMobile && <span className="bdm-mini-title">{similarBook.title}</span>}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))
+
   return (
     <div className={`book-detail-page ${isMobile ? 'bdm' : ''}`}>
       <SignInSheet
@@ -1060,32 +1097,7 @@ const BookDetail = () => {
         )}
       </div>
 
-      {/* Дар телефон, барои китобҳои аудиоӣ, пас аз бобҳо ягон қисми дигар нест —
-          китобҳои монанд ва муаллиф дар ҷадвали «Маълумот» нишон дода мешаванд */}
-      {similarBooks.length > 0 && (!isMobile || !isAudioBook || activeTab === 'info') && (
-        <div className="similar-books-section">
-          <h2 className="similar-books-title">Дигар китобҳои ин категория:</h2>
-          <div className="similar-books-grid">
-            {similarBooks.map((similarBook) => (
-              <Link key={similarBook.id} to={`/book/${similarBook.id}`} className="similar-book-card">
-                <div className="similar-book-cover">
-                  {similarBook.cover && similarBook.cover !== '/api/placeholder/150/200' ? (
-                    <img src={similarBook.cover} alt={similarBook.title} />
-                  ) : (
-                    <div className="similar-book-placeholder">
-                      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                {isMobile && <span className="bdm-mini-title">{similarBook.title}</span>}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      {!isMobile && similarSection}
 
       {/* Блоки нависанда — телефон */}
       {author && isMobile && (!isAudioBook || activeTab === 'info') && (() => {
@@ -1152,6 +1164,9 @@ const BookDetail = () => {
           </section>
         )
       })()}
+
+      {/* Телефон: дигар китобҳои категория пас аз муаллиф; дар китобҳои аудиоӣ — танҳо дар «Маълумот» */}
+      {isMobile && (!isAudioBook || activeTab === 'info') && similarSection}
 
       {/* Блоки нависанда — компютер */}
       {author && !isMobile && (

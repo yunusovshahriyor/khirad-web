@@ -888,3 +888,9 @@ body:has(.bdm .payment-check-popup-overlay) .bottom-navigation {
 }
 .bdm-abt-book .mh-cover { border-radius: 10px; }
 .bdm-abt-book .bdm-mini-title { font-size: 12.5px; }
+
+/* Дигар китобҳои категория — раф берун аз корт, пас аз блоки муаллиф */
+.bdm-sim .bdm-abt-books {
+  padding: 0 var(--bd-pad) 6px;
+  scroll-padding: 0 var(--bd-pad);
+}
