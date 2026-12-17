@@ -25,7 +25,9 @@ export const isAudioBook = (book) =>
 const isFreeBook = (book) => !(Number(book?.price) > 0)
 const byReads = (a, b) => ((Number(b.reads) || 0) - (Number(a.reads) || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0))
 
-const hasCover = (book) => book?.cover && book.cover !== '/api/placeholder/120/180'
+// Firebase Storage баста аст — ин суроғаҳо кушода намешаванд
+const deadUrl = (url) => String(url || '').includes('firebasestorage.googleapis.com')
+const hasCover = (book) => book?.cover && book.cover !== '/api/placeholder/120/180' && !deadUrl(book.cover)
 
 const Icon = {
   search: (

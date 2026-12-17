@@ -11,6 +11,7 @@ import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
 import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
+import { Cover } from './MobileHome'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -1084,8 +1085,74 @@ const BookDetail = () => {
         </div>
       )}
 
-      {/* Блоки нависанда */}
-      {author && (
+      {/* Блоки нависанда — телефон */}
+      {author && isMobile && (() => {
+        const authorName = author.name || book?.author || ''
+        const authorImage = author.image || author.imageUrl || ''
+        const authorInfo = String(author.info || author.bio || '').trim()
+        const total = authorBooks.length + 1
+        const audioCount = [book, ...authorBooks].filter((b) => b?.narrator || b?.audioTracks?.length > 0 || b?.type === 'audio').length
+        const initials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+        return (
+          <section className="bdm-abt">
+            <h2 className="bdm-abt-heading">Дар бораи муаллиф</h2>
+            <div className="bdm-abt-card">
+              <Link to={`/books?author=${encodeURIComponent(authorName)}`} className="bdm-abt-head">
+                <span className="bdm-abt-avatar">
+                  <span className="bdm-abt-initials">{initials}</span>
+                  {authorImage && (
+                    <img src={authorImage} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  )}
+                </span>
+                <span className="bdm-abt-id">
+                  <span className="bdm-abt-name">{authorName}</span>
+                  <span className="bdm-abt-stats">
+                    {total} китоб{audioCount > 0 ? ` · ${audioCount} аудио` : ''}
+                  </span>
+                </span>
+                <span className="bdm-abt-go" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                </span>
+              </Link>
+
+              {authorInfo && (
+                <div className="bdm-abt-bio-wrap">
+                  <p className={`bdm-abt-bio ${isAuthorInfoExpanded ? 'expanded' : ''}`}>{authorInfo}</p>
+                  {authorInfo.length > 160 && (
+                    <button
+                      type="button"
+                      className="bdm-abt-more"
+                      onClick={() => setIsAuthorInfoExpanded(!isAuthorInfoExpanded)}
+                    >
+                      {isAuthorInfoExpanded ? 'Камтар' : 'Бештар хондан'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {authorBooks.length > 0 && (
+                <>
+                  <div className="bdm-abt-sub">
+                    <span>Дигар китобҳои муаллиф</span>
+                    <Link to={`/books?author=${encodeURIComponent(authorName)}`}>Ҳама</Link>
+                  </div>
+                  <div className="bdm-abt-books">
+                    {authorBooks.map((authorBook) => (
+                      <Link key={authorBook.id} to={`/book/${authorBook.id}`} className="bdm-abt-book">
+                        <Cover book={authorBook} />
+                        <span className="bdm-mini-title">{authorBook.title}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        )
+      })()}
+
+      {/* Блоки нависанда — компютер */}
+      {author && !isMobile && (
         <div className="author-section">
           <h2 className="author-section-header">Нависанда:</h2>
           <div className="author-section-wrapper">
