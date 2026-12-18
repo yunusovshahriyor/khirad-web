@@ -1,3 +1,6 @@
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase/config'
+import { syncPublicProfile } from '../lib/publicProfile'
 import LegalFooter from './LegalFooter'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
@@ -12,6 +15,8 @@ import GlobalAudioPlayer from './GlobalAudioPlayer'
 import '../styles/Layout.css'
 
 const Layout = ({ children }) => {
+  // Профили кушода (ном ва акс барои шарҳҳо) бо Users ҳамоҳанг мешавад
+  useEffect(() => onAuthStateChanged(auth, (u) => { if (u) syncPublicProfile(u.uid) }), [])
   const location = useLocation()
   const isBookDetailPage = location.pathname.startsWith('/book/')
   const isBookReadPage = location.pathname.includes('/read')

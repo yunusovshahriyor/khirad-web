@@ -7,6 +7,7 @@ const LegalFooter = ({ compact = false }) => (
   <footer className="legal-footer">
     <p>
       <Link to="/oferta">Публичная оферта</Link>
+      <Link to="/privacy">Конфиденциальность</Link>
       <Link to="/contact">Контакты</Link>
       <Link to="/subscription">Тарифы</Link>
     </p>

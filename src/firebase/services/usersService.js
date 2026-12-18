@@ -1,4 +1,5 @@
 // Сервиси корбарон
+import { syncPublicProfile } from '../../lib/publicProfile'
 import {
   collection,
   doc,
@@ -134,6 +135,7 @@ export const updateUser = async (userId, userData) => {
       ...userData,
       updatedAt: new Date()
     })
+    if ('nameUser' in userData || 'imageUser' in userData) syncPublicProfile(userId)
   } catch (error) {
     console.error('Хатогии навсозии корбар:', error)
     throw error

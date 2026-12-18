@@ -141,14 +141,15 @@ const profileCache = new Map()
 export const getCommentAuthor = (uid) => {
   if (!uid) return Promise.resolve(null)
   if (!profileCache.has(uid)) {
-    profileCache.set(uid, getDoc(doc(db, 'Users', uid))
-      .then((snap) => {
-        if (!snap.exists()) return null
-        const u = snap.data()
-        const image = u.imageUser || u.image || ''
-        // Firebase Storage баста аст — ин суроғаҳо кушода намешаванд
-        return { name: u.nameUser || u.name || '', image: image.includes('firebasestorage.googleapis.com') ? '' : image }
-      })
+    // Аввал профили кушода (publicProfiles); Users-и корбарони дигар барои ҳама пӯшида аст
+    const toAuthor = (u) => {
+      const image = u.imageUser || u.image || ''
+      // Firebase Storage баста аст — ин суроғаҳо кушода намешаванд
+      return { name: u.nameUser || u.name || '', image: image.includes('firebasestorage.googleapis.com') ? '' : image }
+    }
+    profileCache.set(uid, getDoc(doc(db, 'publicProfiles', uid))
+      .then((snap) => (snap.exists() ? toAuthor(snap.data()) : Promise.reject(new Error('no public profile'))))
+      .catch(() => getDoc(doc(db, 'Users', uid)).then((snap) => (snap.exists() ? toAuthor(snap.data()) : null)))
       .catch(() => null))
   }
   return profileCache.get(uid)

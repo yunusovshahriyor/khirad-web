@@ -1,4 +1,5 @@
 // Сервиси Authentication бо Firebase
+import { syncPublicProfile } from '../../lib/publicProfile'
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -291,6 +292,7 @@ const ensureGoogleUserDoc = async (user) => {
       registrationMethod: 'google'
     }
     await setDoc(userRef, data, { merge: true })
+    syncPublicProfile(user.uid)
     return data
   } catch (err) {
     // Воридшавӣ аллакай шуд — хатои сабти профил набояд онро бекор кунад
