@@ -4,7 +4,7 @@ import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { bookTitle, setTitle } from '../lib/pageTitle'
-import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase, userHasBookAccess } from '../firebase/services/usersService'
+import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, removeFromWaitingPurchase, userHasBookAccess, getPendingBookRequest } from '../firebase/services/usersService'
 import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import useIsMobile from '../hooks/useIsMobile'
@@ -15,6 +15,8 @@ import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 import { Cover, bookCategories } from './MobileHome'
 import BookComments from '../components/BookComments'
+
+const BOT_USERNAME = 'khirad_auth_bot'
 
 const BookDetail = () => {
   const { id } = useParams()
@@ -40,7 +42,8 @@ const BookDetail = () => {
   const [showSharePopup, setShowSharePopup] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
   const [showPurchasePopup, setShowPurchasePopup] = useState(false)
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('card')
+  // Дархости хариде, ки бот сохтааст ва админ ҳанӯз тасдиқ накардааст
+  const [pendingRequest, setPendingRequest] = useState(null)
   const [showPaymentCheckPopup, setShowPaymentCheckPopup] = useState(false)
   const [currentUserData, setCurrentUserData] = useState(null)
   const [currentPaymentMethod, setCurrentPaymentMethod] = useState('')
@@ -117,6 +120,8 @@ const BookDetail = () => {
               // Китоб харида шудааст ё корбар обунаи фаъол дорад
               if (hasAccess) {
                 setPurchasedTracks(prev => prev.includes(id) ? prev : [...prev, id])
+              } else {
+                getPendingBookRequest(currentUserId, id).then(setPendingRequest)
               }
               
               // Тафтиш кардани оё китоб дар books_waiting_purchase мавҷуд аст
@@ -427,37 +432,38 @@ const BookDetail = () => {
         return
       }
 
-      // Маблағи воқеии пардохт — ҳамон нархе, ки барномаи Android ва админ ҳисоб мекунанд
-      const finalPrice = getPriceInfo(book).final
-      if (!(finalPrice > 0)) {
+      // Маблағи воқеии пардохт — бот нархро худаш аз база мехонад (бо тахфиф)
+      if (!(getPriceInfo(book).final > 0)) {
         setShowPurchasePopup(false)
         return
       }
-      const paymentMethodName = selectedPaymentMethod === 'card' ? 'Корти бонкӣ' : 'Душанбе Сити'
 
-      if (selectedPaymentMethod === 'dushanbe') {
-        // Ҳамон саҳифаи пардохти ExpressPay, ки барномаи Android мекушояд
-        window.open(`http://pay.expresspay.tj/?A=5058270378535578&s=${finalPrice}&c=&f1=133&FIELD2=&FIELD3=`, '_blank')
-        setShowPurchasePopup(false)
-        showToast('Саҳифаи пардохт кушода шуд. Пас аз пардохт ба ин саҳифа баргардед ва «Пардохт кардаам»-ро пахш кунед.', 'success')
+      // Мисли барномаи Android: боти Хирад реквизитҳоро мефиристад, пас аз «✅ Ман пардохт кардам»
+      // дархост ба панели админ меравад ва пас аз тасдиқ китоб дар сайт ва барнома кушода мешавад.
+      // Telegram start-payload: book<N>_<bookId><uid>, на зиёда аз 64 аломат.
+      const payload = `book${book.id.length}_${book.id}${currentUserId}`
+      if (payload.length <= 64 && /^[A-Za-z0-9_-]+$/.test(payload)) {
+        openLink(`https://t.me/${BOT_USERNAME}?start=${payload}`)
+        showToast('Telegram кушода шуд — дар бот «Start»-ро пахш кунед ва маълумоти пардохтро гиред.', 'success')
       } else {
-        // Мисли барнома: дархости харид ба Telegram-и маъмур фиристода мешавад
+        // ID-и хеле дароз (ба бот намеғунҷад) — мисли пештар бо админ
         const userName = currentUserData?.nameUser || currentUserData?.name || 'Корбар'
-        openTelegram(`Салом! Ман ${userName} ҳастам. Ман мехоҳам китоби "${book.title}" (${finalPrice} смн) -ро бо ${paymentMethodName} харидорӣ кунам. Чӣ тавр онро пардохт карда метавонам?`)
-        setShowPurchasePopup(false)
+        openTelegram(`Салом! Ман ${userName} ҳастам. Ман мехоҳам китоби "${book.title}" (${getPriceInfo(book).final} смн) -ро харидорӣ кунам. Чӣ тавр онро пардохт карда метавонам?`)
         showToast('Telegram кушода шуд — паёмро фиристед, маъмур тарзи пардохтро мегӯяд.', 'success')
       }
-
-      // Барои он ки баъдтар «Оё пардохт кардед?» пурсида шавад
-      await addToWaitingPurchase(currentUserId, book.id, paymentMethodName)
-      
+      setShowPurchasePopup(false)
     } catch (error) {
-      console.error('Хатогии илова кардани ба рӯйхати интизории харид:', error)
-      showToast('Китоб ба рӯйхати интизорӣ илова нашуд. Лутфан баъдтар такрор кунед.', 'error')
+      console.error('Хатогии кушодани боти харид:', error)
+      showToast('Боти харид кушода нашуд. Лутфан баъдтар такрор кунед.', 'error')
     }
   }
 
   // Telegram-и маъмур бо паёми тайёр (ҳамон ҳисоб, ки барномаи Android истифода мебарад)
+  const openLink = (url) => {
+    const w = window.open(url, '_blank', 'noopener,noreferrer')
+    if (!w) window.location.href = url
+  }
+
   const openTelegram = (message) => {
     window.open(`https://t.me/shahriyor_yunusov?text=${encodeURIComponent(message)}`, '_blank')
   }
@@ -740,7 +746,7 @@ const BookDetail = () => {
         const buttons = []
         if (isAudioBook && canOpen) buttons.push({ key: 'listen', label: 'Гӯш кардан', icon: listenIcon, onClick: handleMobileListen })
         if (hasPdf) buttons.push({ key: 'read', label: 'Хондан', icon: readIcon, onClick: handleMobileRead })
-        if (!canOpen) buttons.push({ key: 'buy', label: `Харидан · ${bookPrice} смн`, onClick: handleBuyClick, buy: true })
+        if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : `Харидан · ${bookPrice} смн`, onClick: handleBuyClick, buy: true })
         // Тугмаи «Харидан» ҳамеша асосӣ (сабз) аст; агар набошад, тугмаи аввал
         const primaryKey = buttons.find((b) => b.buy)?.key || buttons[0]?.key
         return (
@@ -885,7 +891,7 @@ const BookDetail = () => {
                 <circle cx="20" cy="21" r="1"></circle>
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
               </svg>
-              Харидан
+              {pendingRequest ? 'Интизори тасдиқ' : 'Харидан'}
             </button>
             <button 
               className="btn-read"
@@ -1408,48 +1414,25 @@ const BookDetail = () => {
                 )
               })()}
 
-              {/* Роҳҳои пардохт */}
-              <div className="purchase-payment-methods">
-                <h4 className="purchase-payment-title">Способ оплаты:</h4>
-                <div className="purchase-payment-options">
-                  <button
-                    className={`purchase-payment-option ${selectedPaymentMethod === 'card' ? 'selected' : ''}`}
-                    onClick={() => setSelectedPaymentMethod('card')}
-                  >
-                    <div className="payment-option-icon">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                        <line x1="1" y1="10" x2="23" y2="10"></line>
-                      </svg>
-                    </div>
-                    <div className="payment-option-content">
-                      <div className="payment-option-name">Корти бонкӣ</div>
-                      <div className="payment-option-description">Национальная карта, Visa, Mastercard ...</div>
-                    </div>
-                    {selectedPaymentMethod === 'card' && (
-                      <div className="payment-option-indicator"></div>
-                    )}
-                  </button>
-
-                  <button
-                    className={`purchase-payment-option ${selectedPaymentMethod === 'dushanbe' ? 'selected' : ''}`}
-                    onClick={() => setSelectedPaymentMethod('dushanbe')}
-                  >
-                    <div className="payment-option-icon">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                      </svg>
-                    </div>
-                    <div className="payment-option-content">
-                      <div className="payment-option-name">Душанбе Сити</div>
-                      <div className="payment-option-description">Онлайн пардохт</div>
-                    </div>
-                    {selectedPaymentMethod === 'dushanbe' && (
-                      <div className="payment-option-indicator"></div>
-                    )}
-                  </button>
+              {pendingRequest && (
+                <div className="purchase-pending">
+                  <b>Дархости шумо интизори тасдиқ аст</b>
+                  <span>
+                    Пардохти шумо{pendingRequest.requestedAt ? ` аз ${pendingRequest.requestedAt.toLocaleDateString('ru-RU')}` : ''} санҷида мешавад.
+                    Пас аз тасдиқ китоб худ кушода мешавад ва бот ба шумо хабар медиҳад.
+                  </span>
                 </div>
+              )}
+
+              {/* Тарзи харид: тавассути боти Хирад дар Telegram (мисли барнома) */}
+              <div className="purchase-bot-steps">
+                <h4 className="purchase-payment-title">Чӣ тавр харидан мумкин аст</h4>
+                <ol>
+                  <li>Боти <b>Хирад</b> дар Telegram кушода мешавад — «Start»-ро пахш кунед.</li>
+                  <li>Бот маълумоти пардохтро мефиристад: Душанбе Сити, Алиф, Т-Банк, Сбербанк.</li>
+                  <li>Пас аз пардохт дар бот «✅ Ман пардохт кардам»-ро пахш кунед.</li>
+                  <li>Пас аз тасдиқ китоб дар сайт ва барнома худ кушода мешавад.</li>
+                </ol>
               </div>
             </div>
 
@@ -1473,7 +1456,7 @@ const BookDetail = () => {
                 Бекор кардан
               </button>
               <button className="purchase-btn-buy" onClick={handleBuy}>
-                Харидан
+                {pendingRequest ? 'Боз ба бот' : 'Идома дар Telegram'}
               </button>
             </div>
           </div>

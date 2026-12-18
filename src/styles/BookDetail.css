@@ -2204,3 +2204,29 @@
 .purchase-sub-offer-text b { font-size: 14.5px; }
 .purchase-sub-offer-text span { font-size: 12.5px; color: #707a75; }
 .purchase-sub-offer-arrow { font-size: 22px; color: #48877a; }
+
+/* Харид тавассути боти Telegram */
+.purchase-bot-steps ol {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #374151;
+}
+.purchase-bot-steps li::marker { color: #48877a; font-weight: 700; }
+.purchase-pending {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbefd6;
+  color: #6b4a10;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.purchase-pending b { font-size: 14.5px; }

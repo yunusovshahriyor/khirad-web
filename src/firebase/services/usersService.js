@@ -53,6 +53,25 @@ export const getSubscription = async (userId) => {
   }
 }
 
+// Дархости хариди китоб, ки бот пас аз «✅ Ман пардохт кардам» месозад ва админ ҳанӯз тасдиқ накардааст
+export const getPendingBookRequest = async (userId, bookId) => {
+  if (!userId || !bookId) return null
+  try {
+    const snap = await getDocs(query(
+      collection(db, 'bookPurchaseRequests'),
+      where('userId', '==', userId),
+      where('bookId', '==', bookId),
+      where('status', '==', 'pending')
+    ))
+    if (snap.empty) return null
+    const d = snap.docs[0].data()
+    return { id: snap.docs[0].id, requestedAt: d.requestedAt?.toDate?.() || null, priceSmn: d.priceSmn || null }
+  } catch (error) {
+    console.warn('bookPurchaseRequests хонда нашуд:', error?.code || error)
+    return null
+  }
+}
+
 // Оё корбар китобро кушода метавонад (харида ё обуна дорад)
 export const userHasBookAccess = (userData, bookId) =>
   Boolean(userData && (userData.hasActiveSubscription || (userData.purchasedBooks || []).includes(bookId)))
