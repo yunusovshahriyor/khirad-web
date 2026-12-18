@@ -10,7 +10,7 @@ import '../styles/MobileHome.css'
 import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import '../styles/MobileNotifications.css'
 import useUnreadNotifications from '../hooks/useUnreadNotifications'
-import { readingHistory, fetchAllCloudProgress, rememberLocally } from '../lib/readingProgress'
+import { readingHistory, fetchAllCloudProgress, rememberLocally, pullAllCloudAudio } from '../lib/readingProgress'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 
@@ -367,8 +367,8 @@ const MobileHome = () => {
     let cancelled = false
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) return
-      const cloud = await fetchAllCloudProgress(user.uid)
-      if (cancelled || cloud.length === 0) return
+      const [cloud, audioChanged] = await Promise.all([fetchAllCloudProgress(user.uid), pullAllCloudAudio(user.uid)])
+      if (cancelled || (cloud.length === 0 && !audioChanged)) return
       cloud.filter((p) => !p.finished).forEach(rememberLocally)
       setHistory(readingHistory())
     })

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { tapHaptic } from '../haptics'
 import '../styles/MobileAudioPlayer.css'
+import { auth } from '../firebase/config'
+import { saveCloudAudio } from '../lib/readingProgress'
 
 const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
 const SLEEP_OPTIONS = [
@@ -34,12 +36,17 @@ const parseDuration = (str) => {
 export const readSavedPosition = (bookId) => {
   try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}')[bookId] || null } catch { return null }
 }
-const savePosition = (bookId, trackId, time) => {
+const savePosition = (book, trackId, time, duration, force = false) => {
+  const bookId = book?.id
+  if (!bookId) return
   try {
     const all = JSON.parse(localStorage.getItem(POS_KEY) || '{}')
     all[bookId] = { trackId: String(trackId), time: Math.floor(time), at: Date.now() }
     localStorage.setItem(POS_KEY, JSON.stringify(all))
   } catch { /* ignore */ }
+  saveCloudAudio(auth.currentUser?.uid, {
+    bookId, trackId, time, duration, bookTitle: book.title, bookImage: book.cover || book.image
+  }, force)
 }
 
 export const readSavedRate = () => {
@@ -135,10 +142,10 @@ const MobileAudioPlayer = ({
       const now = Date.now()
       if (now - lastSave.current > 4000 && a.currentTime > 3) {
         lastSave.current = now
-        savePosition(book.id, track.id, a.currentTime)
+        savePosition(book, track.id, a.currentTime, a.duration)
       }
     }
-    const paused = () => { if (a.currentTime > 3) savePosition(book.id, track.id, a.currentTime) }
+    const paused = () => { if (a.currentTime > 3) savePosition(book, track.id, a.currentTime, a.duration, true) }
     a.addEventListener('waiting', wait)
     a.addEventListener('loadstart', wait)
     a.addEventListener('playing', ready)

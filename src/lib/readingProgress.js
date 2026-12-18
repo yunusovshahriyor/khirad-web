@@ -108,6 +108,74 @@ export const saveCloudProgress = async (uid, { bookId, bookName, page, total }) 
   }
 }
 
+// ── Мавқеи аудио (ҳамон формат дар барномаи Android) ──
+// Users/{uid}/audioProgress/{bookId}:
+//   { bookId, chapterId, positionMs, durationMs, bookTitle, bookImage, updatedAt (ms), source }
+// chapterId — ҳамон books/{id}.audioTracks[].id
+
+const AUDIO_PUSH_INTERVAL = 20000
+const lastAudioPush = new Map()
+const audioDoc = (uid, bookId) => doc(db, 'Users', uid, 'audioProgress', bookId)
+
+/** Мавқеи гӯш карданро ба ҳисоб мефиристад (ҳар 20 сония як бор, force — фавран) */
+export const saveCloudAudio = (uid, { bookId, trackId, time, duration, bookTitle, bookImage }, force = false) => {
+  if (!uid || !bookId || trackId == null || !(time >= 0)) return
+  const now = Date.now()
+  if (!force && now - (lastAudioPush.get(bookId) || 0) < AUDIO_PUSH_INTERVAL) return
+  lastAudioPush.set(bookId, now)
+  const data = {
+    bookId,
+    chapterId: String(trackId),
+    positionMs: Math.floor(time * 1000),
+    durationMs: Number.isFinite(duration) && duration > 0 ? Math.floor(duration * 1000) : 0,
+    updatedAt: now,
+    source: 'web'
+  }
+  if (bookTitle) data.bookTitle = String(bookTitle)
+  if (bookImage && /^https?:/.test(bookImage)) data.bookImage = String(bookImage)
+  setDoc(audioDoc(uid, bookId), data, { merge: true })
+    .catch((e) => console.warn('audioProgress сабт нашуд:', e?.code || e))
+}
+
+const rememberAudio = (bookId, d) => {
+  const chapterId = d?.chapterId
+  const at = Number(d?.updatedAt) || 0
+  if (!bookId || chapterId == null || chapterId === '' || !at) return false
+  try {
+    const all = readJson(AUDIO_KEY)
+    if ((all[bookId]?.at || 0) >= at) return false
+    all[bookId] = { trackId: String(chapterId), time: Math.floor((Number(d.positionMs) || 0) / 1000), at }
+    localStorage.setItem(AUDIO_KEY, JSON.stringify(all))
+    return true
+  } catch { return false }
+}
+
+/** Мавқеи як китоб аз ҳисоб; агар навтар бошад, нусхаи маҳаллиро нав мекунад. true — нав шуд */
+export const pullCloudAudio = async (uid, bookId) => {
+  if (!uid || !bookId) return false
+  try {
+    const snap = await getDoc(audioDoc(uid, bookId))
+    return snap.exists() ? rememberAudio(bookId, snap.data()) : false
+  } catch (e) {
+    console.warn('audioProgress хонда нашуд:', e?.code || e)
+    return false
+  }
+}
+
+/** Ҳамаи мавқеъҳои аудио аз ҳисоб (барои «Давоми гӯш кардан») */
+export const pullAllCloudAudio = async (uid) => {
+  if (!uid) return false
+  try {
+    const snap = await getDocs(collection(db, 'Users', uid, 'audioProgress'))
+    let changed = false
+    snap.docs.forEach((d) => { if (rememberAudio(d.id, d.data())) changed = true })
+    return changed
+  } catch (e) {
+    console.warn('audioProgress хонда нашуд:', e?.code || e)
+    return false
+  }
+}
+
 /** Пас аз хондани ҳисоб нусхаи маҳаллиро низ нав мекунем, то бе интернет ҳам дуруст бошад */
 export const rememberLocally = (p) => {
   if (!p?.bookId) return

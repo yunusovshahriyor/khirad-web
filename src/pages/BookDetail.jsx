@@ -12,6 +12,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
 import { readSavedPosition } from '../components/MobileAudioPlayer'
+import { pullCloudAudio } from '../lib/readingProgress'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 import { Cover, bookCategories } from './MobileHome'
 import BookComments from '../components/BookComments'
@@ -87,6 +88,17 @@ const BookDetail = () => {
     })
     return () => unsubscribe()
   }, [])
+
+  // Мавқеи гӯш кардан аз ҳисоб (агар дар барномаи Android ё дастгоҳи дигар навтар бошад)
+  const [, setAudioSyncTick] = useState(0)
+  useEffect(() => {
+    if (!userId || !id) return
+    let cancelled = false
+    pullCloudAudio(userId, id).then((changed) => {
+      if (changed && !cancelled) setAudioSyncTick((n) => n + 1)
+    })
+    return () => { cancelled = true }
+  }, [userId, id])
 
   // ID-и корбари ҷорӣ: аввал Firebase Auth, баъд state
   const getCurrentUserId = () => auth.currentUser?.uid || userId
