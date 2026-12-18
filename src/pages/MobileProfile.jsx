@@ -1,3 +1,4 @@
+import LegalFooter from '../components/LegalFooter'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { onAuthStateChanged } from 'firebase/auth'
@@ -298,7 +299,7 @@ const MobileProfile = () => {
             </section>
           )}
 
-          <p className="pf-footer">Хирад · khirad.ru</p>
+          <LegalFooter compact />
         </div>
       )}
 

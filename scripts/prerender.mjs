@@ -21,6 +21,7 @@ const STATIC = [
   { route: '/authors', title: routeTitle('/authors'), desc: 'Муаллифони китобҳои Хирад ва асарҳои онҳо.', priority: '0.7' },
   { route: '/search', title: routeTitle('/search'), desc: 'Китоб, муаллиф ё мавзӯъро ҷустуҷӯ кунед.', priority: '0.5' },
   { route: '/subscription', title: routeTitle('/subscription'), desc: 'Бо як обуна ба ҳамаи китобҳои пулакии Хирад дастрасӣ пайдо кунед — аз 29 смн дар як моҳ.', priority: '0.6' },
+  { route: '/oferta', title: routeTitle('/oferta'), desc: 'Публичная оферта электронной библиотеки «Хирад»: условия доступа к книгам и подписке, оплата, возврат, реквизиты.', priority: '0.3' },
   { route: '/contact', title: routeTitle('/contact'), desc: 'Савол, пешниҳод ё мушкиле доред? Бо Маркази Хирад тамос гиред.', priority: '0.4' },
   // Саҳифаҳои шахсӣ: 200 бошанд, аммо дар ҷустуҷӯ нишон дода нашаванд
   { route: '/my-books', title: routeTitle('/my-books'), noindex: true },

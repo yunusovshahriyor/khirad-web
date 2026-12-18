@@ -1,3 +1,4 @@
+import LegalFooter from './LegalFooter'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import Sidebar from './Sidebar'
@@ -68,6 +69,7 @@ const Layout = ({ children }) => {
         {!isBookReadPage && !isAppHome && <Header />}
         <div className="layout-content" key={refreshKey}>
           {children}
+          {!isMobile && !isBookReadPage && <LegalFooter />}
         </div>
       </div>
       {!isBookReadPage && !hideNavOnMobile && <Navigation />}

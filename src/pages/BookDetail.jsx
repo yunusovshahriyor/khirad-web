@@ -6,7 +6,8 @@ import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { bookTitle, setTitle } from '../lib/pageTitle'
 import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, removeFromWaitingPurchase, userHasBookAccess, getPendingBookRequest } from '../firebase/services/usersService'
-import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
+import { isFreeBook as isBookFree, getPriceInfo, fmtRub } from '../lib/pricing'
+import '../styles/Legal.css'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import useIsMobile from '../hooks/useIsMobile'
 import { onAuthStateChanged } from 'firebase/auth'
@@ -757,7 +758,7 @@ const BookDetail = () => {
         const buttons = []
         if (isAudioBook && canOpen) buttons.push({ key: 'listen', label: 'Гӯш кардан', icon: listenIcon, onClick: handleMobileListen })
         if (hasPdf) buttons.push({ key: 'read', label: 'Хондан', icon: readIcon, onClick: handleMobileRead })
-        if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : `Харидан · ${bookPrice} смн`, onClick: handleBuyClick, buy: true })
+        if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : `Харидан · ${bookPrice} смн · ${fmtRub(bookPrice)}`, onClick: handleBuyClick, buy: true })
         // Тугмаи «Харидан» ҳамеша асосӣ (сабз) аст; агар набошад, тугмаи аввал
         const primaryKey = buttons.find((b) => b.buy)?.key || buttons[0]?.key
         return (
@@ -1060,7 +1061,7 @@ const BookDetail = () => {
                     {(() => {
                       const p = getPriceInfo(book)
                       if (isBookFree(book)) return 'Ройгон'
-                      return p.onSale ? <><s style={{ opacity: 0.55, marginRight: 6 }}>{p.original}</s>{p.final} сомонӣ</> : `${p.final} сомонӣ`
+                      return p.onSale ? <><s style={{ opacity: 0.55, marginRight: 6 }}>{p.original}</s>{p.final} сомонӣ · {fmtRub(p.final)}</> : `${p.final} сомонӣ · ${fmtRub(p.final)}`
                     })()}
                   </span>
             </div>
@@ -1419,7 +1420,7 @@ const BookDetail = () => {
                     )}
                     <div className="purchase-price-row purchase-final-row">
                       <span className="purchase-price-label">Маблағи пардохт:</span>
-                      <span className="purchase-final-price">{priceInfo.final.toFixed(2)} Сомонӣ</span>
+                      <span className="purchase-final-price">{priceInfo.final.toFixed(2)} Сомонӣ · {fmtRub(priceInfo.final)}</span>
                     </div>
                   </div>
                 )
@@ -1444,6 +1445,9 @@ const BookDetail = () => {
                   <li>Пас аз пардохт дар бот «✅ Ман пардохт кардам»-ро пахш кунед.</li>
                   <li>Пас аз тасдиқ китоб дар сайт ва барнома худ кушода мешавад.</li>
                 </ol>
+                <p className="purchase-legal-note">
+                  Бо идома додани харид шумо шартҳои <Link to="/oferta" onClick={handleClosePurchasePopup}>оферта</Link>-ро қабул мекунед.
+                </p>
               </div>
             </div>
 

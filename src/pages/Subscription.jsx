@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import { fmtRub } from '../lib/pricing'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { getSubscription } from '../firebase/services/usersService'
@@ -162,16 +163,18 @@ const Subscription = () => {
                   <span className="sub-plan-price">
                     {p.original && <s>{p.original}</s>}
                     <b>{p.price}</b> смн
+                    <small className="sub-plan-rub">{fmtRub(p.price)}</small>
                   </span>
                 </button>
               ))}
             </div>
 
             <button type="button" className="sub-btn sub-cta" onClick={onContinue}>
-              Обуна шудан · {plan.price} смн
+              Обуна шудан · {plan.price} смн · {fmtRub(plan.price)}
             </button>
             <p className="sub-fine">
               Пардохт тавассути Telegram: боти Хирад маълумоти пардохтро мефиристад, пас аз тасдиқи админ обуна дар сайт ва барнома фаъол мешавад.
+              {' '}Обуна худкор дароз намешавад. Бо обуна шудан шумо шартҳои <Link to="/oferta">оферта</Link>-ро қабул мекунед.
             </p>
             <button type="button" className="sub-link" onClick={onSupport}>Савол доред? Ба админ нависед</button>
           </>
@@ -183,7 +186,7 @@ const Subscription = () => {
           <div className="sub-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>Тасдиқи обуна</h3>
             <p>
-              Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн интихоб кардед.
+              Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн ({fmtRub(confirming.price)}) интихоб кардед.
               Пас аз тасдиқ, барои пардохт бо админ дар Telegram тамос мегиред. Идома медиҳед?
             </p>
             <div className="sub-dialog-actions">

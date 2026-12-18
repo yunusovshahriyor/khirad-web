@@ -179,3 +179,4 @@
   .sub-page .sub-topbar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sub-wrap { padding-top: 12px; }
 }
+.sub-plan-price .sub-plan-rub { font-size: 12px; margin-top: 1px; }

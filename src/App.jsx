@@ -31,6 +31,7 @@ const Favorites = lazyPage(() => import('./pages/Favorites'))
 const Bookmarks = lazyPage(() => import('./pages/Bookmarks'))
 const MyBooks = lazyPage(() => import('./pages/MyBooks'))
 const Contact = lazyPage(() => import('./pages/Contact'))
+const Oferta = lazyPage(() => import('./pages/Oferta'))
 const Profile = lazyPage(() => import('./pages/Profile'))
 const Login = lazyPage(() => import('./pages/Login'))
 const Register = lazyPage(() => import('./pages/Register'))
@@ -55,6 +56,7 @@ function App() {
           <Route path="/bookmarks" element={<BookmarksRoute />} />
           <Route path="/my-books" element={<MyBooks />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/oferta" element={<Oferta />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
