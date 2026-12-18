@@ -2,7 +2,6 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
-import { getStorage } from 'firebase/storage'
 
 // Маълумоти конфигуратсияи Firebase
 // Ин маълумотро аз Firebase Console гиред: Project Settings > Your apps
@@ -23,9 +22,6 @@ export const db = getFirestore(app)
 
 // Инициализатсияи Authentication
 export const auth = getAuth(app)
-
-// Инициализатсияи Storage
-export const storage = getStorage(app)
 
 export default app
 

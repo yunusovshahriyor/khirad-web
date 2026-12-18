@@ -1,33 +1,50 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import { AudioPlayerProvider } from './audio/AudioPlayerProvider'
-import Home from './pages/Home'
-import Search from './pages/Search'
-import Books from './pages/Books'
-import Categories from './pages/Categories'
-import Authors from './pages/Authors'
-import Favorites from './pages/Favorites'
-import Bookmarks from './pages/Bookmarks'
 import { Navigate } from 'react-router-dom'
 import useIsMobile from './hooks/useIsMobile'
 
 // Дар телефон хатчӯбҳо дар «Китобҳои ман → Захирашуда» ҳастанд
 const BookmarksRoute = () => (useIsMobile() ? <Navigate to="/my-books?tab=saved" replace /> : <Bookmarks />)
-import MyBooks from './pages/MyBooks'
-import Contact from './pages/Contact'
-import Profile from './pages/Profile'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import BookDetail from './pages/BookDetail'
-import BookRead from './pages/BookRead.tsx'
-import Notifications from './pages/Notifications'
-import Subscription from './pages/Subscription'
+
+// Ҳар саҳифа файли алоҳида дорад ва танҳо ҳангоми кушодан бор мешавад
+// Агар сайт дар ҳамин вақт нав шуда бошад, файлҳои кӯҳна дигар нестанд —
+// он гоҳ саҳифаро як бор аз нав бор мекунем (такрори беохир намешавад)
+const lazyPage = (load) => lazy(() => load().then((m) => {
+  sessionStorage.removeItem('khirad-chunk-reload')
+  return m
+}).catch((err) => {
+  if (!sessionStorage.getItem('khirad-chunk-reload')) {
+    sessionStorage.setItem('khirad-chunk-reload', '1')
+    window.location.reload()
+    return new Promise(() => {})
+  }
+  throw err
+}))
+const Home = lazyPage(() => import('./pages/Home'))
+const Search = lazyPage(() => import('./pages/Search'))
+const Books = lazyPage(() => import('./pages/Books'))
+const Categories = lazyPage(() => import('./pages/Categories'))
+const Authors = lazyPage(() => import('./pages/Authors'))
+const Favorites = lazyPage(() => import('./pages/Favorites'))
+const Bookmarks = lazyPage(() => import('./pages/Bookmarks'))
+const MyBooks = lazyPage(() => import('./pages/MyBooks'))
+const Contact = lazyPage(() => import('./pages/Contact'))
+const Profile = lazyPage(() => import('./pages/Profile'))
+const Login = lazyPage(() => import('./pages/Login'))
+const Register = lazyPage(() => import('./pages/Register'))
+const BookDetail = lazyPage(() => import('./pages/BookDetail'))
+const BookRead = lazyPage(() => import('./pages/BookRead.tsx'))
+const Notifications = lazyPage(() => import('./pages/Notifications'))
+const Subscription = lazyPage(() => import('./pages/Subscription'))
 
 function App() {
   return (
     <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AudioPlayerProvider>
       <Layout>
+        <Suspense fallback={<div className="route-loading" aria-label="Боргирӣ"><span /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<Search />} />
@@ -46,6 +63,7 @@ function App() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/subscription" element={<Subscription />} />
         </Routes>
+        </Suspense>
       </Layout>
       </AudioPlayerProvider>
     </Router>

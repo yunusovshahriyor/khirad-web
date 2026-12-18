@@ -37,3 +37,13 @@ input, textarea, select, [contenteditable='true'] {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* Ҳангоми боршавии саҳифа (танҳо агар дер кашад, намоён мешавад) */
+.route-loading { min-height: 60vh; display: grid; place-items: center; }
+.route-loading span {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid rgba(72, 135, 122, 0.2); border-top-color: #48877a;
+  opacity: 0; animation: route-spin 0.8s linear infinite, route-show 0.2s ease 0.35s forwards;
+}
+@keyframes route-spin { to { transform: rotate(360deg); } }
+@keyframes route-show { to { opacity: 1; } }
