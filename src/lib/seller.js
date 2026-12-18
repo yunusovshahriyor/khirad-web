@@ -3,8 +3,8 @@
 export const SELLER = {
   name: 'Саторова Лола Усмоновна',
   inn: '780644553237',
-  email: '',  // почтаи тамос
-  phone: '',  // телефони тамос
+  email: 'markazikhirad@gmail.com',
+  phone: '+992 93 327 95 96',
   telegram: 'shahriyor_yunusov'
 }
 

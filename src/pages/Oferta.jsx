@@ -86,7 +86,7 @@ const Oferta = () => (
         Плательщик налога на профессиональный доход (самозанятый)<br />
         ИНН: <b>{S.inn || PH}</b></p>
       <p>Электронная почта: {S.email ? <a href={`mailto:${S.email}`}>{S.email}</a> : PH}<br />
-        Телефон: {S.phone || PH}<br />
+        Телефон: {S.phone ? <a href={`tel:${S.phone.replace(/\s/g, "")}`}>{S.phone}</a> : PH}<br />
         Telegram: <a href="https://t.me/shahriyor_yunusov" target="_blank" rel="noopener noreferrer">@shahriyor_yunusov</a><br />
         Сайт: <Link to="/">khirad.ru</Link></p>
     </article>
