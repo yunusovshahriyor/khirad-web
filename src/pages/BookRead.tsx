@@ -11,6 +11,8 @@ import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 // @ts-ignore — модули JS
+import { bookTitle, setTitle } from '../lib/pageTitle'
+// @ts-ignore — модули JS
 import { readPdfProgress, savePdfProgress, fetchCloudProgress, saveCloudProgress, newestProgress, rememberLocally } from '../lib/readingProgress'
 
 // Танзими worker барои react-pdf версияи 9.1.0
@@ -97,6 +99,7 @@ const BookRead = () => {
         setLoading(true)
         const data = await getBookById(id)
         setBook(data as BookData)
+        setTitle(bookTitle(data, 'Хондан: '))
         setError(null)
       } catch (err) {
         console.error('Хатогии гирифтани китоб барои хондан:', err)

@@ -5,15 +5,10 @@ import Header from './Header'
 import Navigation from './Navigation'
 import InstallPrompt from './InstallPrompt'
 import PullToRefresh from './PullToRefresh'
+import { routeTitle, setTitle } from '../lib/pageTitle'
 import useIsMobile from '../hooks/useIsMobile'
 import GlobalAudioPlayer from './GlobalAudioPlayer'
 import '../styles/Layout.css'
-
-const PAGE_TITLES = {
-  '/books': 'Ҳамаи китобҳо', '/categories': 'Дастабандиҳо', '/authors': 'Муаллифон', '/search': 'Ҷустуҷӯ',
-  '/subscription': 'Обуна', '/contact': 'Тамос бо мо', '/my-books': 'Китобҳои ман', '/favorites': 'Писанддидаҳо',
-  '/bookmarks': 'Нигоҳдоштаҳо', '/profile': 'Профил', '/notifications': 'Огоҳиномаҳо', '/login': 'Воридшавӣ', '/register': 'Бақайдгирӣ'
-}
 
 const Layout = ({ children }) => {
   const location = useLocation()
@@ -26,12 +21,10 @@ const Layout = ({ children }) => {
   useEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
-  // Номи варақа дар браузер (саҳифаи китоб номи худро худаш мегузорад)
+  // Унвони варақа (саҳифаҳои китоб унвонро худашон мегузоранд)
   useEffect(() => {
-    if (location.pathname.startsWith('/book/')) return
-    const p = location.pathname.replace(/\/+$/, '') || '/'
-    document.title = (PAGE_TITLES[p] ? `${PAGE_TITLES[p]} — Хирад` : 'Хирад — китобҳо ва аудиокитобҳо бо забони тоҷикӣ')
-  }, [location.pathname])
+    setTitle(routeTitle(location.pathname, location.search))
+  }, [location.pathname, location.search])
 
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
   const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register', '/subscription']

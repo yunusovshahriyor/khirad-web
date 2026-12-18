@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
+import { bookTitle, setTitle } from '../lib/pageTitle'
 import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase, userHasBookAccess } from '../firebase/services/usersService'
 import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import { getAuthorByName } from '../firebase/services/authorsService'
@@ -96,7 +97,7 @@ const BookDetail = () => {
         console.log('voiceRecorder:', bookData?.voiceRecorder)
         console.log('All book fields:', Object.keys(bookData || {}))
         setBook(bookData)
-        if (bookData?.title) document.title = `${bookData.title}${bookData.author ? ` — ${bookData.author}` : ''} | Хирад`
+        setTitle(bookTitle(bookData))
         setError(null)
         
         // Санҷидани favorite, bookmark ва books_waiting_purchase

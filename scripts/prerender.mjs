@@ -5,6 +5,7 @@
 // Агар китобҳо аз база гирифта нашаванд, сохтан қатъ намешавад — танҳо саҳифаҳои асосӣ сохта мешаванд.
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { HOME_TITLE, bookTitle, routeTitle } from '../src/lib/pageTitle.js'
 import path from 'node:path'
 
 const SITE = 'https://khirad.ru'
@@ -14,21 +15,21 @@ const DEFAULT_IMAGE = `${SITE}/og-image.jpg`
 const DEFAULT_DESC = 'Китобҳо ва аудиокитобҳо бо забони тоҷикӣ: хонед ва гӯш кунед дар сайт ва барномаи Хирад.'
 
 const STATIC = [
-  { route: '/', title: 'Хирад — китобҳо ва аудиокитобҳо бо забони тоҷикӣ', desc: DEFAULT_DESC, priority: '1.0' },
-  { route: '/books', title: 'Ҳамаи китобҳо — Хирад', desc: 'Рӯйхати пурраи китобҳо ва аудиокитобҳои тоҷикӣ дар Хирад.', priority: '0.9' },
-  { route: '/categories', title: 'Дастабандиҳо — Хирад', desc: 'Китобҳо аз рӯи дастабандӣ: адабиёти бадеӣ, рушди шахсӣ, тиҷорат ва дигар.', priority: '0.7' },
-  { route: '/authors', title: 'Муаллифон — Хирад', desc: 'Муаллифони китобҳои Хирад ва асарҳои онҳо.', priority: '0.7' },
-  { route: '/search', title: 'Ҷустуҷӯи китоб — Хирад', desc: 'Китоб, муаллиф ё мавзӯъро ҷустуҷӯ кунед.', priority: '0.5' },
-  { route: '/subscription', title: 'Обуна — дастрасӣ ба ҳамаи китобҳо — Хирад', desc: 'Бо як обуна ба ҳамаи китобҳои пулакии Хирад дастрасӣ пайдо кунед — аз 29 смн дар як моҳ.', priority: '0.6' },
-  { route: '/contact', title: 'Тамос бо мо — Хирад', desc: 'Савол, пешниҳод ё мушкиле доред? Бо Маркази Хирад тамос гиред.', priority: '0.4' },
+  { route: '/', title: HOME_TITLE, desc: DEFAULT_DESC, priority: '1.0' },
+  { route: '/books', title: routeTitle('/books'), desc: 'Рӯйхати пурраи китобҳо ва аудиокитобҳои тоҷикӣ дар Хирад.', priority: '0.9' },
+  { route: '/categories', title: routeTitle('/categories'), desc: 'Китобҳо аз рӯи дастабандӣ: адабиёти бадеӣ, рушди шахсӣ, тиҷорат ва дигар.', priority: '0.7' },
+  { route: '/authors', title: routeTitle('/authors'), desc: 'Муаллифони китобҳои Хирад ва асарҳои онҳо.', priority: '0.7' },
+  { route: '/search', title: routeTitle('/search'), desc: 'Китоб, муаллиф ё мавзӯъро ҷустуҷӯ кунед.', priority: '0.5' },
+  { route: '/subscription', title: routeTitle('/subscription'), desc: 'Бо як обуна ба ҳамаи китобҳои пулакии Хирад дастрасӣ пайдо кунед — аз 29 смн дар як моҳ.', priority: '0.6' },
+  { route: '/contact', title: routeTitle('/contact'), desc: 'Савол, пешниҳод ё мушкиле доред? Бо Маркази Хирад тамос гиред.', priority: '0.4' },
   // Саҳифаҳои шахсӣ: 200 бошанд, аммо дар ҷустуҷӯ нишон дода нашаванд
-  { route: '/my-books', title: 'Китобҳои ман — Хирад', noindex: true },
-  { route: '/favorites', title: 'Писанддидаҳо — Хирад', noindex: true },
-  { route: '/bookmarks', title: 'Нигоҳдоштаҳо — Хирад', noindex: true },
-  { route: '/profile', title: 'Профил — Хирад', noindex: true },
-  { route: '/notifications', title: 'Огоҳиномаҳо — Хирад', noindex: true },
-  { route: '/login', title: 'Воридшавӣ — Хирад', noindex: true },
-  { route: '/register', title: 'Бақайдгирӣ — Хирад', noindex: true }
+  { route: '/my-books', title: routeTitle('/my-books'), noindex: true },
+  { route: '/favorites', title: routeTitle('/favorites'), noindex: true },
+  { route: '/bookmarks', title: routeTitle('/bookmarks'), noindex: true },
+  { route: '/profile', title: routeTitle('/profile'), noindex: true },
+  { route: '/notifications', title: routeTitle('/notifications'), noindex: true },
+  { route: '/login', title: routeTitle('/login'), noindex: true },
+  { route: '/register', title: routeTitle('/register'), noindex: true }
 ]
 
 const esc = (s) => String(s ?? '')
@@ -145,7 +146,7 @@ const main = async () => {
     const kind = isAudio(b) ? (b.urlFile ? 'Китоб ва аудиокитоб' : 'Аудиокитоб') : 'Китоб'
     const lead = `${kind}${b.author ? ` аз ${b.author}` : ''}${isFree(b) ? ' — ройгон' : ''}.`
     const desc = b.description ? `${lead} ${b.description}` : `${lead} Онро дар Хирад хонед${isAudio(b) ? ' ва гӯш кунед' : ''}.`
-    const title = `${b.title}${b.author ? ` — ${b.author}` : ''} | Хирад`
+    const title = bookTitle(b)
     const jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'Book',
