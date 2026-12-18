@@ -1451,6 +1451,20 @@ const BookDetail = () => {
               </div>
             </div>
 
+            {/* Обуна ҳамчун роҳи дигар */}
+            <button
+              type="button"
+              className="purchase-sub-offer"
+              onClick={() => { handleClosePurchasePopup(); navigate('/subscription') }}
+            >
+              <span className="purchase-sub-offer-icon">★</span>
+              <span className="purchase-sub-offer-text">
+                <b>Ё обуна шавед</b>
+                <span>Ҳамаи китобҳои пулакӣ — аз 29 смн дар як моҳ</span>
+              </span>
+              <span className="purchase-sub-offer-arrow">›</span>
+            </button>
+
             {/* Тугмаҳо */}
             <div className="purchase-popup-actions">
               <button className="purchase-btn-cancel" onClick={handleClosePurchasePopup}>

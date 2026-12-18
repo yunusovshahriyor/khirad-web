@@ -10,7 +10,8 @@ import { auth } from '../firebase/config'
 import { Document, Page, pdfjs } from 'react-pdf'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
-import { readPdfProgress, savePdfProgress } from '../lib/readingProgress'
+// @ts-ignore — модули JS
+import { readPdfProgress, savePdfProgress, fetchCloudProgress, saveCloudProgress, newestProgress, rememberLocally } from '../lib/readingProgress'
 
 // Танзими worker барои react-pdf версияи 9.1.0
 // react-pdf 9.1.0 бо pdfjs-dist версияи 5.4.296 кор мекунад
@@ -139,16 +140,34 @@ const BookRead = () => {
   const restoredRef = useRef<string | null>(null)
   useEffect(() => {
     if (!id || numPages <= 0 || ownsBook === null || restoredRef.current === id) return
-    restoredRef.current = id
-    const saved = readPdfProgress(id)
-    const page = Number(saved?.page) || 0
-    if (page > 1) setCurrentPage(Math.min(page, allowedPages, numPages))
+    let cancelled = false
+    const uid = auth.currentUser?.uid
+    // Саҳифаи охирин: аз ин браузер ё аз ҳисоб (агар дар барнома ё дастгоҳи дигар хонда бошад) — навтаринаш
+    const restore = async () => {
+      const local = readPdfProgress(id)
+      const cloud = uid ? await fetchCloudProgress(uid, id) : null
+      if (cancelled) return
+      const best: any = newestProgress(local && { ...local, bookId: id }, cloud)
+      if (best === cloud && cloud) rememberLocally(cloud)
+      restoredRef.current = id
+      const page = Number(best?.page) || 0
+      if (page > 1) setCurrentPage(Math.min(page, allowedPages, numPages))
+    }
+    restore()
+    return () => { cancelled = true }
   }, [id, numPages, ownsBook, allowedPages])
 
+  // Нигоҳ доштан: дар браузер фавран, дар ҳисоб — пас аз 1.5 сония (то ҳар варақ дархост нафиристад)
   useEffect(() => {
     if (!id || numPages <= 0 || restoredRef.current !== id) return
     savePdfProgress(id, currentPage, numPages)
-  }, [id, currentPage, numPages])
+    const uid = auth.currentUser?.uid
+    if (!uid) return
+    const t = setTimeout(() => {
+      saveCloudProgress(uid, { bookId: id, bookName: book?.title, page: currentPage, total: numPages })
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [id, currentPage, numPages, book?.title])
 
   // Отслеживание размера экрана
   useEffect(() => {

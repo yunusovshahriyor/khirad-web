@@ -29,6 +29,7 @@ const svg = (children, props = {}) => (
 )
 
 const Icon = {
+  crown: svg(<path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 11H5z" />),
   books: svg(<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>),
   heart: svg(<path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.1 3 4.5 6.6 4.5c2 0 3.4 1.1 4.2 2.3l1.2 1.6 1.2-1.6c.8-1.2 2.2-2.3 4.2-2.3 3.6 0 5.7 3.6 4.2 7.1C19.5 16.4 12 21 12 21z" />),
   bookmark: svg(<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />),
@@ -278,6 +279,7 @@ const MobileProfile = () => {
           <section className="pf-group">
             <h3 className="pf-group-title">Барнома</h3>
             <div className="pf-list">
+              <Row icon={Icon.crown} tone="#c98a2e" title="Обуна" value={data?.hasActiveSubscription ? 'Фаъол' : null} to="/subscription" />
               <Row icon={Icon.bell} tone="#7a6aa6" title="Огоҳиномаҳо" to="/notifications" />
               {showInstall && (
                 <Row icon={Icon.install} tone="#1e4a40" title="Насб кардани барнома" onClick={handleInstall} />

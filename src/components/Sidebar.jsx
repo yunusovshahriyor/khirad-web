@@ -1,9 +1,10 @@
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import '../styles/Sidebar.css'
 import logoImage from '../assats/logo.png'
 
 const Sidebar = () => {
   const location = useLocation()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const isBookDetailPage = location.pathname.startsWith('/book/')
 
@@ -134,7 +135,7 @@ const Sidebar = () => {
       {!isBookDetailPage && (
         <div className="sidebar-upgrade">
           <p style={{ textAlign: 'center' }}>Барои дастраси ба ҳамаи китобҳо обуна шавед!</p>
-          <button className="upgrade-button">Обуна шудан →</button>
+          <button className="upgrade-button" onClick={() => navigate('/subscription')}>Обуна шудан →</button>
         </div>
       )}
     </aside>

@@ -10,7 +10,9 @@ import '../styles/MobileHome.css'
 import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import '../styles/MobileNotifications.css'
 import useUnreadNotifications from '../hooks/useUnreadNotifications'
-import { readingHistory } from '../lib/readingProgress'
+import { readingHistory, fetchAllCloudProgress, rememberLocally } from '../lib/readingProgress'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase/config'
 
 // Саҳифаи асосии мобилӣ: ҳамчун экрани асосии барнома сохта шудааст
 
@@ -358,7 +360,20 @@ const MobileHome = () => {
   const [viewedStories, setViewedStories] = useState(() => {
     try { return new Set(JSON.parse(localStorage.getItem('khirad-viewed-stories') || '[]')) } catch { return new Set() }
   })
-  const [history] = useState(() => readingHistory())
+  const [history, setHistory] = useState(() => readingHistory())
+
+  // «Давоми хониш» аз ҳисоб низ (китобҳое, ки дар барномаи Android ё дастгоҳи дигар хонда шудаанд)
+  useEffect(() => {
+    let cancelled = false
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (!user) return
+      const cloud = await fetchAllCloudProgress(user.uid)
+      if (cancelled || cloud.length === 0) return
+      cloud.filter((p) => !p.finished).forEach(rememberLocally)
+      setHistory(readingHistory())
+    })
+    return () => { cancelled = true; unsub() }
+  }, [])
 
   useEffect(() => {
     let cancelled = false

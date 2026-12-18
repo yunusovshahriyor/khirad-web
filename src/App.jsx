@@ -21,6 +21,7 @@ import Register from './pages/Register'
 import BookDetail from './pages/BookDetail'
 import BookRead from './pages/BookRead.tsx'
 import Notifications from './pages/Notifications'
+import Subscription from './pages/Subscription'
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
           <Route path="/book/:id" element={<BookDetail />} />
           <Route path="/book/:id/read" element={<BookRead />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/subscription" element={<Subscription />} />
         </Routes>
       </Layout>
       </AudioPlayerProvider>

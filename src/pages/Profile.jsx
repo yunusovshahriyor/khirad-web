@@ -54,6 +54,11 @@ const DesktopProfile = () => {
   }, [navigate])
   const MenuIcon = ({ type }) => {
     const icons = {
+      crown: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+          <path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 11H5z"></path>
+        </svg>
+      ),
       books: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
@@ -121,6 +126,7 @@ const DesktopProfile = () => {
     { id: 1, title: 'Китобҳои ман', icon: 'books', to: '/my-books' },
     { id: 2, title: 'Хатчӯб', icon: 'bookmark', to: '/bookmarks' },
     { id: 3, title: 'Таърихчаи хондан', icon: 'history' },
+    { id: 8, title: userData?.hasActiveSubscription ? 'Обуна · фаъол' : 'Обуна', icon: 'crown', href: '/subscription' },
     { id: 4, title: 'Танзимот', icon: 'settings' },
     { id: 5, title: 'Навиштани шарҳ', icon: 'comment' },
     { id: 6, title: 'Фиристодан', icon: 'share' },
