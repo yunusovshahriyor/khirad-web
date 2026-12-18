@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { isFreeBook as isBookFree } from '../lib/pricing'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getAllBooks } from '../firebase/services/booksService'
 import { getAuthorByName } from '../firebase/services/authorsService'
@@ -12,7 +13,7 @@ import '../styles/MobileBooks.css'
 
 // «Ҳамаи китобҳо» дар телефон: ҳамаи китобҳо, аудиокитобҳо, китобҳои як категория ё як муаллиф
 
-const isFree = (book) => !(Number(book?.price) > 0)
+const isFree = (book) => isBookFree(book)
 
 const FILTERS = [
   { id: 'all', label: 'Ҳама' },

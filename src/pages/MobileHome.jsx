@@ -7,6 +7,7 @@ import { getAllStories } from '../firebase/services/storiesService'
 import { getAllAuthors } from '../firebase/services/authorsService'
 import StoriesViewer from '../components/StoriesViewer'
 import '../styles/MobileHome.css'
+import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import '../styles/MobileNotifications.css'
 import useUnreadNotifications from '../hooks/useUnreadNotifications'
 import { readingHistory } from '../lib/readingProgress'
@@ -22,7 +23,7 @@ export const bookCategories = (book) => {
 export const isAudioBook = (book) =>
   Boolean(book?.narrator || book?.audioTracks?.length > 0 || book?.type === 'audio')
 
-const isFreeBook = (book) => !(Number(book?.price) > 0)
+const isFreeBook = (book) => isBookFree(book)
 const byReads = (a, b) => ((Number(b.reads) || 0) - (Number(a.reads) || 0)) || ((Number(b.rating) || 0) - (Number(a.rating) || 0))
 
 // Firebase Storage баста аст — ин суроғаҳо кушода намешаванд
@@ -77,7 +78,18 @@ export const Cover = ({ book, className = '' }) => {
   )
 }
 
-export const PriceTag = ({ price }) => {
+// Нархи воқеӣ (бо тахфифи фаъол) — ҳамон ҳисобе, ки ҳангоми пардохт истифода мешавад
+export const PriceTag = ({ book, price }) => {
+  if (book) {
+    if (isBookFree(book)) return <span className="mh-price mh-price-free">Ройгон</span>
+    const info = getPriceInfo(book)
+    return (
+      <span className="mh-price">
+        {info.onSale && <s className="mh-price-old">{info.original}</s>}
+        {info.final} смн
+      </span>
+    )
+  }
   const value = Number(price)
   if (!price || Number.isNaN(value) || value <= 0) return <span className="mh-price mh-price-free">Ройгон</span>
   return <span className="mh-price">{value} смн</span>
@@ -89,7 +101,7 @@ export const BookCard = ({ book }) => (
     <div className="mh-book-title">{book.title || 'Бе ном'}</div>
     <div className="mh-book-author">{book.author || 'Муаллиф номаълум'}</div>
     <div className="mh-book-meta">
-      <PriceTag price={book.price} />
+      <PriceTag book={book} />
       {Number(book.rating) > 0 && (
         <span className="mh-rating">{Icon.star}{Number(book.rating).toFixed(1)}</span>
       )}
@@ -282,7 +294,7 @@ const FeaturedCarousel = ({ books }) => {
                   {book.author && <p>{book.author}</p>}
                   <div className="mh-feature-meta">
                     {rating > 0 && <span className="mh-feature-rating">{Icon.star}{rating.toFixed(1)}</span>}
-                    <PriceTag price={book.price} />
+                    <PriceTag book={book} />
                   </div>
                 </div>
                 <span className="mh-feature-go" aria-hidden="true">{Icon.chevron}</span>

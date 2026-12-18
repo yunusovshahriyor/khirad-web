@@ -19,16 +19,43 @@ import { db } from '../config'
 // (ҳамон ҷое ки барномаи мобилӣ ва панели админ истифода мебаранд).
 const USERS_COLLECTION = 'Users'
 
-// Китобҳои харидашуда дар зерколлексияи Users/{uid}/purchasedBooks
+// Дастрасӣ ба китоб — ҳамон манбае, ки барномаи Android ва панели админ истифода мебаранд:
+//   Users/{uid}/purchasedBooks/{bookId}  бо  purchased: true  (танҳо админ/сервер медиҳад)
+//   Users/{uid}/subscription/current     бо status: "active" ва endDate дар оянда (обуна)
+// Майдони кӯҳнаи `purchasedBooks` дар худи профил ба ҳисоб гирифта намешавад:
+// онро корбар худаш тағйир дода метавонад, бинобар ин дастрасӣ намедиҳад.
 const getPurchasedBookIds = async (userId) => {
   try {
     const snap = await getDocs(collection(db, USERS_COLLECTION, userId, 'purchasedBooks'))
-    return snap.docs.map(d => d.data()?.bookId || d.id)
+    return snap.docs
+      .filter(d => d.data()?.purchased === true)
+      .map(d => d.id)
   } catch (error) {
     console.warn('purchasedBooks хонда нашуд:', error?.code || error)
     return []
   }
 }
+
+export const isSubscriptionActive = (sub) => {
+  if (!sub || sub.status !== 'active') return false
+  const end = sub.endDate?.toDate ? sub.endDate.toDate() : (sub.endDate ? new Date(sub.endDate) : null)
+  return Boolean(end && !Number.isNaN(end.getTime()) && end.getTime() > Date.now())
+}
+
+export const getSubscription = async (userId) => {
+  try {
+    const snap = await getDoc(doc(db, USERS_COLLECTION, userId, 'subscription', 'current'))
+    const data = snap.exists() ? snap.data() : null
+    return { active: isSubscriptionActive(data), plan: data?.plan || null, endDate: data?.endDate?.toDate?.() || null }
+  } catch (error) {
+    console.warn('subscription хонда нашуд:', error?.code || error)
+    return { active: false, plan: null, endDate: null }
+  }
+}
+
+// Оё корбар китобро кушода метавонад (харида ё обуна дорад)
+export const userHasBookAccess = (userData, bookId) =>
+  Boolean(userData && (userData.hasActiveSubscription || (userData.purchasedBooks || []).includes(bookId)))
 
 // Илова/нест кардани ID ба массиви профил (ҳуҷҷат набошад — сохта мешавад)
 const updateIdList = async (userId, field, bookId, add) => {
@@ -47,12 +74,13 @@ export const getUserById = async (userId) => {
     
     if (userSnap.exists()) {
       const data = userSnap.data()
-      const subPurchased = await getPurchasedBookIds(userId)
-      const purchasedBooks = Array.from(new Set([...(Array.isArray(data.purchasedBooks) ? data.purchasedBooks : []), ...subPurchased]))
+      const [purchasedBooks, subscription] = await Promise.all([getPurchasedBookIds(userId), getSubscription(userId)])
       return {
         id: userSnap.id,
         ...data,
-        purchasedBooks
+        purchasedBooks,
+        subscription,
+        hasActiveSubscription: subscription.active
       }
     } else {
       throw new Error('Корбар ёфт нашуд')
@@ -89,30 +117,6 @@ export const updateUser = async (userId, userData) => {
     })
   } catch (error) {
     console.error('Хатогии навсозии корбар:', error)
-    throw error
-  }
-}
-
-// Илова кардани китоб ба рӯйхати китобҳои харидашуда
-export const addPurchasedBook = async (userId, bookId) => {
-  try {
-    const userRef = doc(db, USERS_COLLECTION, userId)
-    const userSnap = await getDoc(userRef)
-    
-    if (userSnap.exists()) {
-      const userData = userSnap.data()
-      const purchasedBooks = userData.purchasedBooks || []
-      
-      if (!purchasedBooks.includes(bookId)) {
-        purchasedBooks.push(bookId)
-        await updateDoc(userRef, {
-          purchasedBooks,
-          updatedAt: new Date()
-        })
-      }
-    }
-  } catch (error) {
-    console.error('Хатогии илова кардани китоб:', error)
     throw error
   }
 }

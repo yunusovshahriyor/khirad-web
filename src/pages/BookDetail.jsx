@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from 'react'
 import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
-import { addPurchasedBook, addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase } from '../firebase/services/usersService'
+import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, addToWaitingPurchase, removeFromWaitingPurchase, userHasBookAccess } from '../firebase/services/usersService'
+import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import useIsMobile from '../hooks/useIsMobile'
 import { onAuthStateChanged } from 'firebase/auth'
@@ -105,13 +106,14 @@ const BookDetail = () => {
             if (userData) {
               const favoriteBooks = userData.favoriteBooks || []
               const bookmarks = userData.bookmarks || []
-              const purchasedBooks = userData.purchasedBooks || []
+              const hasAccess = userHasBookAccess(userData, id)
+              setCurrentUserData(userData)
               
               setIsFavorite(favoriteBooks.includes(id))
               setIsBookmarked(bookmarks.includes(id))
               
-              // Санҷидани оё китоб харида шудааст
-              if (purchasedBooks.includes(id)) {
+              // Китоб харида шудааст ё корбар обунаи фаъол дорад
+              if (hasAccess) {
                 setPurchasedTracks(prev => prev.includes(id) ? prev : [...prev, id])
               }
               
@@ -121,8 +123,10 @@ const BookDetail = () => {
                 item => (typeof item === 'string' ? item === id : item.bookId === id)
               )
               
-              if (waitingPurchaseItem) {
-                setCurrentUserData(userData)
+              if (waitingPurchaseItem && hasAccess) {
+                // Дастрасӣ аллакай дода шуд — дархости интизориро тоза мекунем
+                removeFromWaitingPurchase(currentUserId, id).catch(() => undefined)
+              } else if (waitingPurchaseItem) {
                 setCurrentPaymentMethod(
                   typeof waitingPurchaseItem === 'object' 
                     ? waitingPurchaseItem.paymentMethod || 'Банковская карта'
@@ -365,8 +369,7 @@ const BookDetail = () => {
         if (currentUserId) {
           const userData = await getUserById(currentUserId)
           if (userData) {
-            const purchasedBooks = userData.purchasedBooks || []
-            isBookPurchased = purchasedBooks.includes(book.id)
+            isBookPurchased = userHasBookAccess(userData, book.id)
             if (isBookPurchased) {
               setPurchasedTracks(prev => prev.includes(book.id) ? prev : [...prev, book.id])
             }
@@ -378,7 +381,7 @@ const BookDetail = () => {
     }
     
     // Бобҳои пулакӣ танҳо пас аз харид пахш мешаванд
-    const isFree = (Number(book?.price) || 0) <= 0
+    const isFree = isBookFree(book)
     if (track.locked && !isBookPurchased && !isFree) {
       showToast('Ин боб пас аз харидани китоб дастрас мешавад')
       handleBuyClick()
@@ -390,7 +393,7 @@ const BookDetail = () => {
 
 
   const isTrackUnlocked = (track) =>
-    !track?.locked || purchasedTracks.includes(book?.id) || (Number(book?.price) || 0) <= 0
+    !track?.locked || purchasedTracks.includes(book?.id) || isBookFree(book)
 
   // Кушодани попапи харид
   const handleBuyClick = () => {
@@ -422,37 +425,29 @@ const BookDetail = () => {
         return
       }
 
-      // Гузаронидани маълумоти усули пардохт
-      const paymentMethodName = selectedPaymentMethod === 'card' ? 'Банковская карта' : 'Душанбе Сити'
-      
-      // Агар усули пардохт "Душанбе Сити" бошад, силкоро кушоед
-      if (selectedPaymentMethod === 'dushanbe') {
-        // Ҳисоб кардани нархи ниҳоӣ
-        const priceInfo = calculatePrice()
-        const finalPrice = Math.round(priceInfo.final)
-        
-        // Кушодани силкаи пардохт бо нархи китоб
-        const expressPayUrl = `http://pay.expresspay.tj/qr/index.php?qr=251206164229530&w=5058270378535578&a=133&c=&s=${finalPrice}`
-        window.open(expressPayUrl, '_blank')
-        
-        // Илова кардани китоб ба рӯйхати интизории харид
-        await addToWaitingPurchase(currentUserId, book.id, paymentMethodName)
-        
-        // Пӯшидани попап
+      // Маблағи воқеии пардохт — ҳамон нархе, ки барномаи Android ва админ ҳисоб мекунанд
+      const finalPrice = getPriceInfo(book).final
+      if (!(finalPrice > 0)) {
         setShowPurchasePopup(false)
-        
-        // Огоҳӣ додан ба корбар
-        showToast('Системаи пардохт кушода шуд. Пас аз пардохт китоб ба шумо дастрас мешавад.', 'success')
-      } else {
-        // Барои усули дигари пардохт (карта)
-        await addToWaitingPurchase(currentUserId, book.id, paymentMethodName)
-        
-        // Пӯшидани попап
-        setShowPurchasePopup(false)
-        
-        // Огоҳӣ додан ба корбар
-        showToast(`Китоб ба рӯйхати интизории харид илова шуд (${paymentMethodName}).`, 'success')
+        return
       }
+      const paymentMethodName = selectedPaymentMethod === 'card' ? 'Корти бонкӣ' : 'Душанбе Сити'
+
+      if (selectedPaymentMethod === 'dushanbe') {
+        // Ҳамон саҳифаи пардохти ExpressPay, ки барномаи Android мекушояд
+        window.open(`http://pay.expresspay.tj/?A=5058270378535578&s=${finalPrice}&c=&f1=133&FIELD2=&FIELD3=`, '_blank')
+        setShowPurchasePopup(false)
+        showToast('Саҳифаи пардохт кушода шуд. Пас аз пардохт ба ин саҳифа баргардед ва «Пардохт кардаам»-ро пахш кунед.', 'success')
+      } else {
+        // Мисли барнома: дархости харид ба Telegram-и маъмур фиристода мешавад
+        const userName = currentUserData?.nameUser || currentUserData?.name || 'Корбар'
+        openTelegram(`Салом! Ман ${userName} ҳастам. Ман мехоҳам китоби "${book.title}" (${finalPrice} смн) -ро бо ${paymentMethodName} харидорӣ кунам. Чӣ тавр онро пардохт карда метавонам?`)
+        setShowPurchasePopup(false)
+        showToast('Telegram кушода шуд — паёмро фиристед, маъмур тарзи пардохтро мегӯяд.', 'success')
+      }
+
+      // Барои он ки баъдтар «Оё пардохт кардед?» пурсида шавад
+      await addToWaitingPurchase(currentUserId, book.id, paymentMethodName)
       
     } catch (error) {
       console.error('Хатогии илова кардани ба рӯйхати интизории харид:', error)
@@ -460,20 +455,13 @@ const BookDetail = () => {
     }
   }
 
-  // Ҳисоб кардани нархи ниҳоӣ бо тахфиф
-  const calculatePrice = () => {
-    const originalPrice = book?.price || 0
-    // Барои намуна, тахфиф 20% мегирем (дар амал, ин маълумот аз базаи додаҳо омада метавонад)
-    const discountPercent = 20
-    const discountAmount = (originalPrice * discountPercent) / 100
-    const finalPrice = originalPrice - discountAmount
-    return {
-      original: originalPrice,
-      discount: discountPercent,
-      discountAmount: discountAmount,
-      final: finalPrice
-    }
+  // Telegram-и маъмур бо паёми тайёр (ҳамон ҳисоб, ки барномаи Android истифода мебарад)
+  const openTelegram = (message) => {
+    window.open(`https://t.me/shahriyor_yunusov?text=${encodeURIComponent(message)}`, '_blank')
   }
+
+  // Ҳисоб кардани нархи ниҳоӣ бо тахфифи воқеӣ аз база
+  const calculatePrice = () => getPriceInfo(book)
 
   // Идораи Favorite - Optimistic Update
   const handleFavorite = async () => {
@@ -616,8 +604,8 @@ const BookDetail = () => {
     descriptionLines.length > 5 ||
     descriptionText.length > 5 * approximateCharsPerLine
 
-  const bookPrice = Number(book.price) || 0
-  const isFreeBook = bookPrice <= 0
+  const bookPrice = getPriceInfo(book).final
+  const isFreeBook = isBookFree(book)
   const isPurchased = purchasedTracks.includes(book?.id)
   const canOpen = isFreeBook || isPurchased
   const hasCoverImage = book.cover && !String(book.cover).startsWith('/api/placeholder')
@@ -1049,7 +1037,13 @@ const BookDetail = () => {
               {book.price !== undefined && book.price !== null && (
                 <div className="book-meta-item">
                   <span className="book-meta-label">Нарх:</span>
-                  <span className="book-meta-value">{book.price} сомонӣ</span>
+                  <span className="book-meta-value">
+                    {(() => {
+                      const p = getPriceInfo(book)
+                      if (isBookFree(book)) return 'Ройгон'
+                      return p.onSale ? <><s style={{ opacity: 0.55, marginRight: 6 }}>{p.original}</s>{p.final} сомонӣ</> : `${p.final} сомонӣ`
+                    })()}
+                  </span>
             </div>
               )}
               
@@ -1427,7 +1421,7 @@ const BookDetail = () => {
                       </svg>
                     </div>
                     <div className="payment-option-content">
-                      <div className="payment-option-name">Банковская карта</div>
+                      <div className="payment-option-name">Корти бонкӣ</div>
                       <div className="payment-option-description">Национальная карта, Visa, Mastercard ...</div>
                     </div>
                     {selectedPaymentMethod === 'card' && (
@@ -1537,17 +1531,11 @@ const BookDetail = () => {
                     const bookTitle = book?.title || 'Китоб'
                     
                     // Гирифтани усули пардохт
-                    const paymentMethod = currentPaymentMethod || 'Банковская карта'
+                    const paymentMethod = currentPaymentMethod || 'Корти бонкӣ'
                     
                     // Таҳия кардани матни махсус барои телеграм
-                    const telegramMessage = encodeURIComponent(
-                      `Салом! Ман "${userName}" маблағи китоби "${bookTitle}"-ро тавассути "${paymentMethod}" пардохт кардам ва мехоҳам ба он дастрасӣ пайдо кунам. Лутфан дастрасиро фаъол кунед.`
-                    )
-                    
-                    const telegramUrl = `https://t.me/shahriyor_yunusov?text=${telegramMessage}`
-                    
-                    // Кушодани телеграм дар табаи нав
-                    window.open(telegramUrl, '_blank')
+                    const priceToShow = getPriceInfo(book).final
+                    openTelegram(`Салом! Ман ${userName} ҳастам. Маблағи китоби "${bookTitle}" (${priceToShow} смн) -ро бо ${paymentMethod} пардохт кардам аммо китоб дастрас нагардид. Лутфан китобро ба ман дастрас кунед.`)
                     
                     setShowPaymentCheckPopup(false)
                   } catch (error) {

@@ -2,7 +2,9 @@ import { useEffect, useState, useRef, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import '../styles/BookRead.css'
 import { getBookById } from '../firebase/services/booksService'
-import { getUserById } from '../firebase/services/usersService'
+import { getUserById, userHasBookAccess } from '../firebase/services/usersService'
+// @ts-ignore — модули JS
+import { isFreeBook } from '../lib/pricing'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { Document, Page, pdfjs } from 'react-pdf'
@@ -109,7 +111,7 @@ const BookRead = () => {
   // Муайян кардани дастрасии пурра: китоби ройгон ё харидашуда
   useEffect(() => {
     if (!book || !id) return
-    if (!(Number(book.price) > 0)) {
+    if (isFreeBook(book)) {
       setOwnsBook(true)
       return
     }
@@ -121,7 +123,7 @@ const BookRead = () => {
       }
       try {
         const data: any = await getUserById(user.uid)
-        setOwnsBook(Boolean(data?.purchasedBooks?.includes(id)))
+        setOwnsBook(userHasBookAccess(data, id))
       } catch {
         setOwnsBook(false)
       }

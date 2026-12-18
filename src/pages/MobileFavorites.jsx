@@ -207,7 +207,7 @@ const MobileFavorites = () => {
                       )}
                     </div>
                     <div className="fv-foot">
-                      <PriceTag price={book.price} />
+                      <PriceTag book={book} />
                       <span className="fv-open">{audio && !pdf ? 'Гӯш кардан' : 'Хондан'}</span>
                     </div>
                   </div>
