@@ -210,3 +210,4 @@
 .mau-skel-line { height: 11px; width: 80%; margin-top: 6px; }
 .mau-skel-line.short { width: 50%; }
 .mau-body > .mau-list { margin: 16px var(--mh-pad) 0; }
+.mobile-books .mau-bar-spacer { visibility: hidden; pointer-events: none; }

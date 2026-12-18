@@ -161,7 +161,8 @@ const MobileAuthors = () => {
           <h1>Муаллифон</h1>
           {!loading && <span>{list.length} муаллиф</span>}
         </div>
-        <Link to="/search" className="mb-icon-btn" aria-label="Ҷустуҷӯ" onClick={() => tapHaptic()}>{Icon.search}</Link>
+        {/* Ҷои холӣ, то сарлавҳа дар марказ монад (ҷустуҷӯ дар худи саҳифа ҳаст) */}
+        <span className="mb-icon-btn mau-bar-spacer" aria-hidden="true" />
       </header>
 
       {!loading && list.length > 6 && (
