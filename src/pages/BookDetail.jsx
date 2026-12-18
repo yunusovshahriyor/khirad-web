@@ -96,6 +96,7 @@ const BookDetail = () => {
         console.log('voiceRecorder:', bookData?.voiceRecorder)
         console.log('All book fields:', Object.keys(bookData || {}))
         setBook(bookData)
+        if (bookData?.title) document.title = `${bookData.title}${bookData.author ? ` — ${bookData.author}` : ''} | Хирад`
         setError(null)
         
         // Санҷидани favorite, bookmark ва books_waiting_purchase

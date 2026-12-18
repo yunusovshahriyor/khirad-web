@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Ҳар рӯз аз нав месозем, то китобҳои нав ба sitemap ва пешнамоиш дохил шаванд
+  schedule:
+    - cron: '17 1 * * *'
 
 permissions:
   contents: read
@@ -28,7 +31,8 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /
-      - run: cp dist/index.html dist/404.html
+      # Саҳифаҳои статикӣ (200 ба ҷои 404), пешнамоиши пайвандҳо, sitemap.xml ва robots.txt
+      - run: node scripts/prerender.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

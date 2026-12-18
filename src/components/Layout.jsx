@@ -9,6 +9,12 @@ import useIsMobile from '../hooks/useIsMobile'
 import GlobalAudioPlayer from './GlobalAudioPlayer'
 import '../styles/Layout.css'
 
+const PAGE_TITLES = {
+  '/books': 'Ҳамаи китобҳо', '/categories': 'Дастабандиҳо', '/authors': 'Муаллифон', '/search': 'Ҷустуҷӯ',
+  '/subscription': 'Обуна', '/contact': 'Тамос бо мо', '/my-books': 'Китобҳои ман', '/favorites': 'Писанддидаҳо',
+  '/bookmarks': 'Нигоҳдоштаҳо', '/profile': 'Профил', '/notifications': 'Огоҳиномаҳо', '/login': 'Воридшавӣ', '/register': 'Бақайдгирӣ'
+}
+
 const Layout = ({ children }) => {
   const location = useLocation()
   const isBookDetailPage = location.pathname.startsWith('/book/')
@@ -20,6 +26,13 @@ const Layout = ({ children }) => {
   useEffect(() => {
     if (navigationType !== 'POP') window.scrollTo(0, 0)
   }, [location.pathname, navigationType])
+  // Номи варақа дар браузер (саҳифаи китоб номи худро худаш мегузорад)
+  useEffect(() => {
+    if (location.pathname.startsWith('/book/')) return
+    const p = location.pathname.replace(/\/+$/, '') || '/'
+    document.title = (PAGE_TITLES[p] ? `${PAGE_TITLES[p]} — Хирад` : 'Хирад — китобҳо ва аудиокитобҳо бо забони тоҷикӣ')
+  }, [location.pathname])
+
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
   const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register', '/subscription']
   const isAppHome = isMobile && (APP_SCREENS.includes(location.pathname) || (isBookDetailPage && !isBookReadPage))
