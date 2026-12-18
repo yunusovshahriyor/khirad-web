@@ -47,3 +47,25 @@ input, textarea, select, [contenteditable='true'] {
 }
 @keyframes route-spin { to { transform: rotate(360deg); } }
 @keyframes route-show { to { opacity: 1; } }
+
+/* Нишонаи «Интернет нест» */
+.offline-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #15201d;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.offline-pill.above-nav { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.offline-pill svg { width: 17px; height: 17px; }

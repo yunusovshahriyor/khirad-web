@@ -44,6 +44,24 @@ const Layout = ({ children }) => {
 
   // Навсозӣ: мундариҷаи саҳифа аз нав сохта мешавад ва маълумотро аз нав мегирад
   const [refreshKey, setRefreshKey] = useState(0)
+  // Бе интернет: нишонаи хурд; пас аз пайваст шудан мундариҷа худ нав мешавад
+  const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false)
+  useEffect(() => {
+    let wasOffline = navigator.onLine === false
+    const goOffline = () => { wasOffline = true; setOffline(true) }
+    const goOnline = () => {
+      setOffline(false)
+      if (wasOffline) setRefreshKey((k) => k + 1)
+      wasOffline = false
+    }
+    window.addEventListener('offline', goOffline)
+    window.addEventListener('online', goOnline)
+    return () => {
+      window.removeEventListener('offline', goOffline)
+      window.removeEventListener('online', goOnline)
+    }
+  }, [])
+
   const handleRefresh = useCallback(async () => {
     setRefreshKey((k) => k + 1)
     await new Promise((r) => setTimeout(r, 600))
@@ -61,6 +79,12 @@ const Layout = ({ children }) => {
       </div>
       {!isBookReadPage && !hideNavOnMobile && <Navigation />}
       {!isBookReadPage && <InstallPrompt />}
+      {offline && (
+        <div className={`offline-pill ${!isBookReadPage && !hideNavOnMobile && isMobile ? 'above-nav' : ''}`} role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l20 20" /><path d="M8.5 16.4a5 5 0 0 1 7 0" /><path d="M5 12.9a10 10 0 0 1 5.2-2.8" /><path d="M19 12.9a10 10 0 0 0-2.3-1.6" /><path d="M1.4 9a15 15 0 0 1 4.3-2.7" /><path d="M22.6 9A15 15 0 0 0 10.7 5" /><path d="M12 20h.01" /></svg>
+          Интернет нест
+        </div>
+      )}
       <GlobalAudioPlayer navVisible={isMobile && !isBookReadPage && !hideNavOnMobile} />
     </div>
   )

@@ -12,18 +12,31 @@ import {
   orderBy,
   limit,
   startAfter,
-  increment
+  increment,
+  getDocFromCache,
+  getDocsFromCache
 } from 'firebase/firestore'
 import { db } from '../config'
 
 const BOOKS_COLLECTION = 'books'
+
+// Бе интернет фавран аз нусхаи нигоҳдошта мехонем (Firestore худаш чанд сония интизор мешавад)
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
+const readDocs = async (q) => {
+  if (isOffline()) { try { return await getDocsFromCache(q) } catch { /* нусха нест */ } }
+  return getDocs(q)
+}
+const readDoc = async (ref) => {
+  if (isOffline()) { try { return await getDocFromCache(ref) } catch { /* нусха нест */ } }
+  return getDoc(ref)
+}
 
 // Гирифтани ҳамаи китобҳо
 export const getAllBooks = async () => {
   try {
     const booksRef = collection(db, BOOKS_COLLECTION)
     const q = query(booksRef, orderBy('title', 'asc'))
-    const querySnapshot = await getDocs(q)
+    const querySnapshot = await readDocs(q)
     
     return querySnapshot.docs.map(doc => ({
       id: doc.id,
@@ -39,7 +52,7 @@ export const getAllBooks = async () => {
 export const getBookById = async (bookId) => {
   try {
     const bookRef = doc(db, BOOKS_COLLECTION, bookId)
-    const bookSnap = await getDoc(bookRef)
+    const bookSnap = await readDoc(bookRef)
     
     if (bookSnap.exists()) {
       return {

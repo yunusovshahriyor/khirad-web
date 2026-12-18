@@ -3,7 +3,8 @@
 //  2) Google/Яндекс ва Telegram/WhatsApp/Facebook ном, тавсиф ва муқоваро бубинанд (Open Graph);
 //  3) sitemap.xml ва robots.txt пайдо шаванд.
 // Агар китобҳо аз база гирифта нашаванд, сохтан қатъ намешавад — танҳо саҳифаҳои асосӣ сохта мешаванд.
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 
 const SITE = 'https://khirad.ru'
@@ -181,7 +182,18 @@ Sitemap: ${SITE}/sitemap.xml
   // Саҳифаи 404 (барои роҳҳои дигар) ҳамон барнома аст, аммо дар ҷустуҷӯ нишон дода нашавад
   await writeFile(path.join(DIST, '404.html'), template.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>'))
 
-  console.log(`✓ prerender: ${STATIC.length} саҳифаи асосӣ, ${count} китоб, sitemap бо ${sitemap.length} пайванд`)
+  // Service worker: рӯйхати ҳамаи файлҳои JS/CSS-и ин версия барои кори бе интернет
+  const assets = (await readdir(path.join(DIST, 'assets'))).filter((f) => /\.(js|css)$/.test(f)).sort()
+  const swPath = path.join(DIST, 'sw.js')
+  const sw = await readFile(swPath, 'utf8')
+  const buildId = createHash('sha1').update(assets.join('|')).digest('hex').slice(0, 10)
+  const swOut = sw
+    .replace("const BUILD_ID = 'dev';", `const BUILD_ID = '${buildId}';`)
+    .replace('const PRECACHE_ASSETS = [];', `const PRECACHE_ASSETS = ${JSON.stringify(assets.map((f) => `/assets/${f}`))};`)
+  if (swOut === sw) throw new Error('sw.js: ҷои рӯйхати файлҳо ёфт нашуд')
+  await writeFile(swPath, swOut)
+
+  console.log(`✓ prerender: ${STATIC.length} саҳифаи асосӣ, ${count} китоб, sitemap бо ${sitemap.length} пайванд, ${assets.length} файл барои офлайн`)
 }
 
 main().catch((e) => { console.error(e); process.exit(1) })

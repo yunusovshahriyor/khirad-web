@@ -1,6 +1,6 @@
 // Конфигуратсияи Firebase
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 
 // Маълумоти конфигуратсияи Firebase
@@ -18,7 +18,17 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 
 // Инициализатсияи Firestore
-export const db = getFirestore(app)
+// Нусхаи маълумот дар IndexedDB нигоҳ дошта мешавад: бе интернет китобҳое,
+// ки қаблан дида шуда буданд, боз намоён мешаванд
+const createDb = () => {
+  try {
+    return initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  } catch (e) {
+    console.warn('Нусхаи офлайн фаъол нашуд:', e?.code || e)
+    return getFirestore(app)
+  }
+}
+export const db = createDb()
 
 // Инициализатсияи Authentication
 export const auth = getAuth(app)

@@ -389,7 +389,8 @@ const MobileHome = () => {
       setCategories(cats)
       setStories(storiesRes.status === 'fulfilled' ? storiesRes.value : [])
       setAuthors(authorsRes.status === 'fulfilled' && Array.isArray(authorsRes.value) ? authorsRes.value : [])
-      setFailed(booksRes.status === 'rejected')
+      // Бе интернет Firestore хато намедиҳад, балки рӯйхати холӣ медиҳад
+      setFailed(booksRes.status === 'rejected' || (allBooks.length === 0 && !navigator.onLine))
 
       // Китобҳои баннер: аввал аз рӯйхат, баъд аз база
       const resolved = await Promise.all(banners.map(async (banner) => {
@@ -564,8 +565,8 @@ const MobileHome = () => {
           {books.length === 0 && (
             <div className="mh-empty">
               {Icon.book}
-              <h3>{failed ? 'Пайваст нашуд' : 'Ҳоло китоб нест'}</h3>
-              <p>{failed ? 'Интернетро санҷед ва саҳифаро аз нав кушоед.' : 'Ба зудӣ китобҳои нав илова мешаванд.'}</p>
+              <h3>{failed ? 'Интернет пайваст нест' : 'Ҳоло китоб нест'}</h3>
+              <p>{failed ? 'Пас аз пайваст шудан саҳифа худ нав мешавад.' : 'Ба зудӣ китобҳои нав илова мешаванд.'}</p>
               {failed && <button type="button" onClick={() => window.location.reload()}>Аз нав кӯшиш</button>}
             </div>
           )}

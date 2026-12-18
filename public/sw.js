@@ -15,7 +15,11 @@ const IMAGE_CACHE = `khirad-images-${VERSION}`;
 const KNOWN_CACHES = [SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE];
 
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
-const MAX_ASSETS = 80;
+// Рӯйхати файлҳои сайт (JS/CSS) ҳангоми сохтан аз ҷониби scripts/prerender.mjs пур мешавад,
+// то ҳар саҳифа бе интернет ҳам кушода шавад. BUILD_ID барои он ки браузер версияи навро бинад.
+const BUILD_ID = 'dev';
+const PRECACHE_ASSETS = [];
+const MAX_ASSETS = 150;
 // Суратҳои бе CORS (opaque) дар Chrome ҷои зиёд мегиранд — шумораашон маҳдуд аст
 const MAX_IMAGES = 60;
 
@@ -25,6 +29,10 @@ self.addEventListener('install', (event) => {
       .open(SHELL_CACHE)
       .then((cache) => cache.addAll(SHELL_URLS))
       .catch(() => undefined)
+      .then(() => caches.open(ASSET_CACHE))
+      // Ҳар файл алоҳида: агар яке бор нашавад, дигарон боз нигоҳ дошта мешаванд
+      .then((cache) => Promise.all(PRECACHE_ASSETS.map((url) =>
+        cache.match(url).then((hit) => hit || cache.add(url)).catch(() => undefined))))
       .then(() => self.skipWaiting())
   );
 });
@@ -40,6 +48,11 @@ self.addEventListener('activate', (event) => {
             .map((name) => caches.delete(name))
         )
       )
+      // Файлҳои версияҳои кӯҳна дигар лозим нестанд
+      .then(() => PRECACHE_ASSETS.length && caches.open(ASSET_CACHE).then(async (cache) => {
+        const keep = new Set(PRECACHE_ASSETS.map((u) => new URL(u, self.location.origin).href));
+        for (const req of await cache.keys()) if (!keep.has(req.url)) await cache.delete(req);
+      }))
       .then(() => self.clients.claim())
   );
 });
