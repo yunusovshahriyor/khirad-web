@@ -4,6 +4,8 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { getSubscription } from '../firebase/services/usersService'
 import SignInSheet from '../components/SignInSheet'
+import TelegramFallback from '../components/TelegramFallback'
+import { openTelegram } from '../lib/telegram'
 import '../styles/MobileHome.css'
 import '../styles/Subscription.css'
 
@@ -36,10 +38,6 @@ const Icon = {
   send: svg(<><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></>)
 }
 
-const openLink = (url) => {
-  const w = window.open(url, '_blank', 'noopener,noreferrer')
-  if (!w) window.location.href = url
-}
 
 const fmtDate = (d) => d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const fmtSmn = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','))
@@ -51,6 +49,7 @@ const Subscription = () => {
   const [selected, setSelected] = useState('12m')
   const [confirming, setConfirming] = useState(null)
   const [signIn, setSignIn] = useState(false)
+  const [tgFallback, setTgFallback] = useState(null)
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -80,13 +79,14 @@ const Subscription = () => {
     const p = confirming
     setConfirming(null)
     if (!p || !user) return
-    openLink(`https://t.me/${BOT}?start=sub_${p.id}_${user.uid}`)
+    const start = `sub_${p.id}_${user.uid}`
+    openTelegram(BOT, { start }, () => setTgFallback(start))
   }
 
   const onSupport = () => {
     const who = user?.email || user?.displayName || ''
     const text = `Салом! Ман ${who} дар бораи обунаи худ дар сайти Хирад савол доштам.`
-    openLink(`https://t.me/${SUPPORT}?text=${encodeURIComponent(text)}`)
+    openTelegram(SUPPORT, { text })
   }
 
   let status = null
@@ -201,6 +201,8 @@ const Subscription = () => {
         title="Барои обуна ворид шавед"
         text="Обуна ба ҳисоби шумо пайваст мешавад ва дар сайт ва барнома якхела кор мекунад."
       />
+
+      {tgFallback && <TelegramFallback bot={BOT} start={tgFallback} onClose={() => setTgFallback(null)} />}
     </div>
   )
 }

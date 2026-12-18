@@ -1,0 +1,30 @@
+.tg-fallback-backdrop {
+  position: fixed; inset: 0; z-index: 3000;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.tg-fallback {
+  width: 100%; max-width: 460px;
+  background: var(--bg-card, #fff); color: var(--text, #1d1d1f);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
+}
+@media (min-width: 640px) {
+  .tg-fallback-backdrop { align-items: center; }
+  .tg-fallback { border-radius: 20px; }
+}
+.tg-fallback h3 { margin: 0 0 10px; font-size: 18px; }
+.tg-fallback ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.5; font-size: 15px; }
+.tg-fallback-cmd {
+  display: block; padding: 12px; border-radius: 12px;
+  background: rgba(0, 136, 204, 0.08); color: #0077b5;
+  font-size: 14px; word-break: break-all; user-select: all;
+}
+.tg-fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tg-fallback-actions button {
+  flex: 1 1 auto; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12); background: transparent; color: inherit;
+  font-size: 15px; cursor: pointer;
+}
+.tg-fallback-actions .tg-fallback-primary { background: #2aabee; border-color: #2aabee; color: #fff; font-weight: 600; }

@@ -1,5 +1,6 @@
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
@@ -13,6 +14,8 @@ import { auth } from '../firebase/config'
 import SignInSheet, { Toast } from '../components/SignInSheet'
 import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { pullCloudAudio } from '../lib/readingProgress'
+import { openTelegram as openTelegramApp } from '../lib/telegram'
+import TelegramFallback from '../components/TelegramFallback'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 import { Cover, bookCategories } from './MobileHome'
 import BookComments from '../components/BookComments'
@@ -91,6 +94,7 @@ const BookDetail = () => {
 
   // Мавқеи гӯш кардан аз ҳисоб (агар дар барномаи Android ё дастгоҳи дигар навтар бошад)
   const [, setAudioSyncTick] = useState(0)
+  const [tgFallback, setTgFallback] = useState(null)
   useEffect(() => {
     if (!userId || !id) return
     let cancelled = false
@@ -455,8 +459,8 @@ const BookDetail = () => {
       // Telegram start-payload: book<N>_<bookId><uid>, на зиёда аз 64 аломат.
       const payload = `book${book.id.length}_${book.id}${currentUserId}`
       if (payload.length <= 64 && /^[A-Za-z0-9_-]+$/.test(payload)) {
-        openLink(`https://t.me/${BOT_USERNAME}?start=${payload}`)
-        showToast('Telegram кушода шуд — дар бот «Start»-ро пахш кунед ва маълумоти пардохтро гиред.', 'success')
+        openTelegramApp(BOT_USERNAME, { start: payload }, () => setTgFallback(payload))
+        showToast('Telegram кушода мешавад — дар бот «Start»-ро пахш кунед ва маълумоти пардохтро гиред.', 'success')
       } else {
         // ID-и хеле дароз (ба бот намеғунҷад) — мисли пештар бо админ
         const userName = currentUserData?.nameUser || currentUserData?.name || 'Корбар'
@@ -471,13 +475,8 @@ const BookDetail = () => {
   }
 
   // Telegram-и маъмур бо паёми тайёр (ҳамон ҳисоб, ки барномаи Android истифода мебарад)
-  const openLink = (url) => {
-    const w = window.open(url, '_blank', 'noopener,noreferrer')
-    if (!w) window.location.href = url
-  }
-
   const openTelegram = (message) => {
-    window.open(`https://t.me/shahriyor_yunusov?text=${encodeURIComponent(message)}`, '_blank')
+    openTelegramApp('shahriyor_yunusov', { text: message })
   }
 
   // Ҳисоб кардани нархи ниҳоӣ бо тахфифи воқеӣ аз база
@@ -1476,7 +1475,7 @@ const BookDetail = () => {
       )}
 
       {/* Попапи тафтиши пардохт */}
-      {showPaymentCheckPopup && (
+      {showPaymentCheckPopup && createPortal(
         <div className="payment-check-popup-overlay" onClick={() => setShowPaymentCheckPopup(false)}>
           <div className="payment-check-popup" onClick={(e) => e.stopPropagation()}>
             <div className="payment-check-popup-header">
@@ -1563,6 +1562,11 @@ const BookDetail = () => {
             </div>
           </div>
         </div>,
+        document.body
+      )}
+
+      {tgFallback && createPortal(
+        <TelegramFallback bot={BOT_USERNAME} start={tgFallback} onClose={() => setTgFallback(null)} />,
         document.body
       )}
     </div>
