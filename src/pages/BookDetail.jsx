@@ -662,8 +662,9 @@ const BookDetail = () => {
     let total = 0
     for (const t of list) {
       const parts = String(t?.duration || '').trim().split(':').map(Number)
-      if (parts.length < 2 || parts.some((n) => !Number.isFinite(n))) return null // агар як боб вақт надошта бошад — ба майдони дастӣ бармегардем
-      total += parts.reduce((acc, n) => acc * 60 + n, 0)
+      const sec = parts.length < 2 || parts.some((n) => !Number.isFinite(n)) ? 0 : parts.reduce((acc, n) => acc * 60 + n, 0)
+      if (sec <= 0) return null // агар як боб вақт надошта бошад (ё «00:00») — ба майдони дастӣ бармегардем
+      total += sec
     }
     const h = Math.floor(total / 3600)
     const m = Math.floor((total % 3600) / 60)
