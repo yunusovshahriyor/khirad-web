@@ -655,6 +655,22 @@ const BookDetail = () => {
     handleShare()
   }
 
+  // Давомнокии аудиокитоб аз худи бобҳо ҳисоб мешавад (майдони дастии duration метавонад кӯҳна бошад)
+  const tracksDuration = (() => {
+    const list = Array.isArray(book?.audioTracks) ? book.audioTracks : []
+    if (!list.length) return null
+    let total = 0
+    for (const t of list) {
+      const parts = String(t?.duration || '').trim().split(':').map(Number)
+      if (parts.length < 2 || parts.some((n) => !Number.isFinite(n))) return null // агар як боб вақт надошта бошад — ба майдони дастӣ бармегардем
+      total += parts.reduce((acc, n) => acc * 60 + n, 0)
+    }
+    const h = Math.floor(total / 3600)
+    const m = Math.floor((total % 3600) / 60)
+    return h ? `${h} соат ${m} дақиқа` : `${m} дақиқа`
+  })()
+  const shownDuration = (isAudioBook && tracksDuration) || book?.duration
+
   // «15 соат 48 дақиқа» → 15 с 48 дақ (рақамҳо калон, воҳидҳо хурд)
   const renderDuration = (raw) => {
     const text = String(raw || '')
@@ -717,9 +733,9 @@ const BookDetail = () => {
           </strong>
           <span>Баҳо</span>
         </div>
-        {isAudioBook && book.duration ? (
+        {isAudioBook && shownDuration ? (
           <div className="bdm-stat">
-            <strong className="bdm-duration">{renderDuration(book.duration)}</strong>
+            <strong className="bdm-duration">{renderDuration(shownDuration)}</strong>
             <span>Давомнокӣ</span>
           </div>
         ) : (book.pages || book.pageCount) ? (
@@ -758,7 +774,9 @@ const BookDetail = () => {
         const buttons = []
         if (isAudioBook && canOpen) buttons.push({ key: 'listen', label: 'Гӯш кардан', icon: listenIcon, onClick: handleMobileListen })
         if (hasPdf) buttons.push({ key: 'read', label: 'Хондан', icon: readIcon, onClick: handleMobileRead })
-        if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : `Харидан · ${bookPrice} смн · ${fmtRub(bookPrice)}`, onClick: handleBuyClick, buy: true })
+        if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : (
+          <span className="bdm-buy-label"><b>Харидан</b><small>{bookPrice} смн · {fmtRub(bookPrice)}</small></span>
+        ), onClick: handleBuyClick, buy: true })
         // Тугмаи «Харидан» ҳамеша асосӣ (сабз) аст; агар набошад, тугмаи аввал
         const primaryKey = buttons.find((b) => b.buy)?.key || buttons[0]?.key
         return (
@@ -877,8 +895,8 @@ const BookDetail = () => {
               <span className="book-detail-stars">{renderStars(book.rating)}</span>
               <span className="book-detail-rating-value">{book.rating?.toFixed(1) || '0.0'}</span>
             </div>
-            {book.duration && (
-              <span className="book-detail-duration">{book.duration}</span>
+            {shownDuration && (
+              <span className="book-detail-duration">{shownDuration}</span>
             )}
           </div>
           <div className="book-description-wrapper">
