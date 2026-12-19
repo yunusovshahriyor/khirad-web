@@ -82,6 +82,24 @@ const SkipIcon = ({ dir }) => (
   </span>
 )
 
+// Мавҷи садо: баландии сутунҳо пешакӣ (бе тасодуф, то ҳар бор якхела бошад)
+const WAVE = Array.from({ length: 34 }, (_, i) => {
+  const h = 0.28 + 0.72 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43))
+  return { h: h.toFixed(2), d: (-((i * 137) % 1000) / 1000 * 1.2).toFixed(2), s: (0.9 + ((i * 53) % 7) / 10).toFixed(2) }
+})
+
+const Wave = ({ pct }) => (
+  <div className="map-wave" aria-hidden="true">
+    {WAVE.map((b, i) => (
+      <i
+        key={i}
+        className={(i / WAVE.length) * 100 < pct ? 'done' : ''}
+        style={{ '--h': b.h, '--d': `${b.d}s`, '--s': `${b.s}s` }}
+      />
+    ))}
+  </div>
+)
+
 const MobileAudioPlayer = ({
   audioRef,
   book,
@@ -251,8 +269,9 @@ const MobileAudioPlayer = ({
     <div className="map-mini" role="region" aria-label="Плеер">
       <div className="map-mini-progress" style={{ width: `${pct}%` }} />
       <button type="button" className="map-mini-main" onClick={tap(() => setExpanded(true))} aria-label="Плеерро кушодан">
-        <span className="map-mini-cover">
+        <span className={`map-mini-cover ${isPlaying && !buffering ? 'playing' : ''}`}>
           {cover ? <img src={cover} alt="" onError={onCoverError} /> : <Svg name="wave" size={20} />}
+          <span className="map-eq map-mini-eq" aria-hidden="true"><i /><i /><i /></span>
         </span>
         <span className="map-mini-text">
           <span className="map-mini-title">{track.title || book.title}</span>
@@ -272,8 +291,9 @@ const MobileAudioPlayer = ({
   )
 
   const full = (
-    <div className="map-full" data-no-ptr style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}>
+    <div className={`map-full ${isPlaying && !buffering ? 'is-playing' : ''}`} data-no-ptr style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}>
       {cover && <img className="map-full-bg" src={cover} alt="" aria-hidden="true" onError={onCoverError} />}
+      <div className="map-aura" aria-hidden="true"><i /><i /><i /></div>
       <div className="map-full-top" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
         <button type="button" className="map-icon-btn glass" onClick={tap(() => setExpanded(false))} aria-label="Хурд кардан">
           <Svg name="down" size={24} />
@@ -293,15 +313,22 @@ const MobileAudioPlayer = ({
       </div>
 
       <div className="map-full-body" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-        <div className={`map-art ${isPlaying ? 'playing' : ''}`}>
-          {cover ? <img src={cover} alt={book.title} onError={onCoverError} /> : <div className="map-art-empty">{book.title}</div>}
+        <div className={`map-art-wrap ${isPlaying ? 'playing' : ''}`}>
+          <span className="map-halo" aria-hidden="true"><i /><i /></span>
+          {cover && <img className="map-art-glow" src={cover} alt="" aria-hidden="true" />}
+          <div className={`map-art ${isPlaying ? 'playing' : ''}`} key={track.id}>
+            {cover ? <img src={cover} alt={book.title} onError={onCoverError} /> : <div className="map-art-empty">{book.title}</div>}
+            <span className="map-art-shine" aria-hidden="true" />
+          </div>
         </div>
-        <div className="map-meta">
+        <div className="map-meta" key={`m-${track.id}`}>
           <span className="map-chapter-no">Боби {index + 1} аз {tracks.length}</span>
           <h2 className="map-title">{track.title || book.title}</h2>
           <p className="map-sub">{track.subtitle || book.author}</p>
         </div>
       </div>
+
+      <Wave pct={pct} />
 
       <div className="map-seek">
         <input
