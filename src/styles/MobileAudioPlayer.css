@@ -573,20 +573,9 @@ body:has(.map-mini) .layout-content { padding-bottom: 78px; }
 }
 .map-wave i.done { background: linear-gradient(180deg, var(--map-brand), var(--map-deep)); }
 .map-full.is-playing .map-wave i { animation: map-bar var(--s) ease-in-out var(--d) infinite alternate; }
+/* Мавҷи зинда: баландиро JS аз садо медиҳад */
+.map-full.is-playing .map-wave.live i { animation: none; transition: transform 0.06s linear, background-color 0.3s ease; }
 
-/* Тугмаи пахш: ҳалқаҳои мавҷ */
-.map-play.big { position: relative; isolation: isolate; }
-.map-full.is-playing .map-play.big::before,
-.map-full.is-playing .map-play.big:not(.loading)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--map-brand);
-  z-index: -1;
-  animation: map-pulse 2.4s ease-out infinite;
-}
-.map-full.is-playing .map-play.big:not(.loading)::after { animation-delay: 1.2s; border: 0; }
 
 /* Мини-плеер: эквалайзер болои муқова */
 .map-mini-cover { position: relative; }
@@ -619,7 +608,6 @@ body:has(.map-mini) .layout-content { padding-bottom: 78px; }
 @keyframes map-shine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 @keyframes map-meta-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes map-bar { from { transform: scaleY(calc(var(--h) * 0.3)); } to { transform: scaleY(var(--h)); } }
-@keyframes map-pulse { 0% { transform: scale(1); opacity: 0.45; } 100% { transform: scale(1.7); opacity: 0; } }
 
 @media (max-height: 680px) {
   .map-wave { height: 28px; }
@@ -629,5 +617,5 @@ body:has(.map-mini) .layout-content { padding-bottom: 78px; }
   .map-mini, .map-full, .map-panel, .map-panel-backdrop, .map-meta { animation: none; }
   .map-art { transition: none; }
   .map-aura i, .map-full-bg, .map-art-wrap .map-art, .map-art-glow, .map-halo i, .map-art-shine,
-  .map-wave i, .map-play.big::before, .map-play.big::after, .map-eq i { animation: none !important; }
+  .map-wave i, .map-eq i { animation: none !important; }
 }

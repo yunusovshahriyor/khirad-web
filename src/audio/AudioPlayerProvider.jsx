@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { readSavedPosition, readSavedRate } from '../components/MobileAudioPlayer'
+import { analyserConnected, corsOk, resumeAnalyser } from './analyser'
 
 // Плеери аудиои умумӣ барои тамоми сайт.
 // Аудио ҳангоми гузаштан аз саҳифа ба саҳифа (масалан ба «Хондан») қатъ намешавад,
@@ -46,7 +47,11 @@ export const AudioPlayerProvider = ({ children }) => {
   const load = useCallback((book, t) => {
     const audio = audioRef.current
     if (!audio || !t) return
-    audio.src = trackUrl(t)
+    const url = trackUrl(t)
+    // CORS лозим аст, то мавҷи садо аудиоро «шунавад». Агар мавҷ аллакай пайваст бошад,
+    // ҳамеша CORS — аудиои бе CORS аз AudioContext хомӯш мегузарад.
+    audio.crossOrigin = corsOk(url) || analyserConnected() ? 'anonymous' : null
+    audio.src = url
     audio.defaultPlaybackRate = readSavedRate()
     audio.playbackRate = audio.defaultPlaybackRate
     setCurrentTime(0)
@@ -162,7 +167,7 @@ export const AudioPlayerProvider = ({ children }) => {
     if (!a) return
     const onTime = () => setCurrentTime(a.currentTime)
     const onDur = () => setDuration(isFinite(a.duration) ? a.duration : 0)
-    const onPlay = () => setIsPlaying(true)
+    const onPlay = () => { resumeAnalyser(); setIsPlaying(true) }
     const onPause = () => setIsPlaying(false)
     const onEnded = () => {
       if (stateRef.current.isRepeatOne) {

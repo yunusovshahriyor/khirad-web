@@ -4,6 +4,7 @@ import { tapHaptic } from '../haptics'
 import '../styles/MobileAudioPlayer.css'
 import { auth } from '../firebase/config'
 import { saveCloudAudio } from '../lib/readingProgress'
+import { ensureAnalyser, getAnalyser } from '../audio/analyser'
 
 const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
 const SLEEP_OPTIONS = [
@@ -88,17 +89,66 @@ const WAVE = Array.from({ length: 34 }, (_, i) => {
   return { h: h.toFixed(2), d: (-((i * 137) % 1000) / 1000 * 1.2).toFixed(2), s: (0.9 + ((i * 53) % 7) / 10).toFixed(2) }
 })
 
-const Wave = ({ pct }) => (
-  <div className="map-wave" aria-hidden="true">
-    {WAVE.map((b, i) => (
-      <i
-        key={i}
-        className={(i / WAVE.length) * 100 < pct ? 'done' : ''}
-        style={{ '--h': b.h, '--d': `${b.d}s`, '--s': `${b.s}s` }}
-      />
-    ))}
-  </div>
-)
+// Сутунҳо → бандҳои басомад (логарифмӣ, 100 Hz…7 kHz — овози инсон ва мусиқӣ).
+// Басомадҳои баланд табиатан оромтаранд, барои ҳамин онҳоро каме баланд мекунем (tilt).
+const bandsFor = (an) => {
+  const hz = an.context.sampleRate / an.fftSize
+  const n = WAVE.length
+  return Array.from({ length: n }, (_, i) => {
+    const f0 = 100 * Math.pow(70, i / n)
+    const f1 = 100 * Math.pow(70, (i + 1) / n)
+    const lo = Math.max(1, Math.floor(f0 / hz))
+    const hi = Math.max(lo, Math.min(an.frequencyBinCount - 1, Math.ceil(f1 / hz) - 1))
+    return { lo, hi, tilt: 0.46 * (i / (n - 1)) }
+  })
+}
+
+const Wave = ({ pct, active }) => {
+  const ref = useRef(null)
+  const [live, setLive] = useState(false)
+
+  useEffect(() => {
+    if (!active) { setLive(false); return }
+    let raf = 0
+    let data = null
+    let bands = null
+    const bars = () => ref.current?.children || []
+    const frame = () => {
+      raf = requestAnimationFrame(frame)
+      const an = getAnalyser()
+      if (!an || document.hidden) return
+      if (!data) { data = new Uint8Array(an.frequencyBinCount); bands = bandsFor(an); setLive(true) }
+      an.getByteFrequencyData(data)
+      const list = bars()
+      for (let i = 0; i < list.length && i < bands.length; i++) {
+        const { lo, hi, tilt } = bands[i]
+        let sum = 0
+        for (let k = lo; k <= hi; k++) sum += data[k]
+        const v = sum / (hi - lo + 1) / 255 + tilt
+        // 0.46…0.91 → 0…1 (ором — паст, баланд — пур)
+        const h = Math.max(0.07, Math.min(1, (v - 0.46) / 0.45))
+        list[i].style.transform = `scaleY(${h.toFixed(3)})`
+      }
+    }
+    raf = requestAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(raf)
+      for (const el of bars()) el.style.transform = ''
+    }
+  }, [active])
+
+  return (
+    <div className={`map-wave ${live ? 'live' : ''}`} ref={ref} aria-hidden="true">
+      {WAVE.map((b, i) => (
+        <i
+          key={i}
+          className={(i / WAVE.length) * 100 < pct ? 'done' : ''}
+          style={{ '--h': b.h, '--d': `${b.d}s`, '--s': `${b.s}s` }}
+        />
+      ))}
+    </div>
+  )
+}
 
 const MobileAudioPlayer = ({
   audioRef,
@@ -268,7 +318,7 @@ const MobileAudioPlayer = ({
   const mini = (
     <div className="map-mini" role="region" aria-label="Плеер">
       <div className="map-mini-progress" style={{ width: `${pct}%` }} />
-      <button type="button" className="map-mini-main" onClick={tap(() => setExpanded(true))} aria-label="Плеерро кушодан">
+      <button type="button" className="map-mini-main" onClick={tap(() => { ensureAnalyser(audioRef.current); setExpanded(true) })} aria-label="Плеерро кушодан">
         <span className={`map-mini-cover ${isPlaying && !buffering ? 'playing' : ''}`}>
           {cover ? <img src={cover} alt="" onError={onCoverError} /> : <Svg name="wave" size={20} />}
           <span className="map-eq map-mini-eq" aria-hidden="true"><i /><i /><i /></span>
@@ -291,7 +341,7 @@ const MobileAudioPlayer = ({
   )
 
   const full = (
-    <div className={`map-full ${isPlaying && !buffering ? 'is-playing' : ''}`} data-no-ptr style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}>
+    <div className={`map-full ${isPlaying && !buffering ? 'is-playing' : ''}`} data-no-ptr onPointerDown={() => ensureAnalyser(audioRef.current)} style={dragY ? { transform: `translateY(${dragY}px)`, transition: 'none' } : undefined}>
       {cover && <img className="map-full-bg" src={cover} alt="" aria-hidden="true" onError={onCoverError} />}
       <div className="map-aura" aria-hidden="true"><i /><i /><i /></div>
       <div className="map-full-top" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
@@ -328,7 +378,7 @@ const MobileAudioPlayer = ({
         </div>
       </div>
 
-      <Wave pct={pct} />
+      <Wave pct={pct} active={isPlaying && !buffering} />
 
       <div className="map-seek">
         <input
