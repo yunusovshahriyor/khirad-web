@@ -62,7 +62,7 @@ const PaymentResult = () => {
                 ? <>«{state.bookName || 'Китоб'}» акнун дар китобхонаи шумост — дар сайт ва барнома.</>
                 : <>Обунаи шумо фаъол шуд. Ҳамаи китобҳо барои шумо кушодаанд.</>}
             </p>
-            <p className="pay-note">Чек ба почтаи электронии шумо фиристода мешавад.</p>
+            <p className="pay-note">Чеки электронӣ аз «Мой налог» ба почтаи шумо фиристода мешавад.</p>
             <button type="button" className="pay-btn" onClick={() => navigate(isBook ? `/book/${state.bookId}` : '/my-books', { replace: true })}>
               {isBook ? 'Кушодани китоб' : 'Ба китобҳои ман'}
             </button>
