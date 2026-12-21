@@ -14,14 +14,15 @@ const call = async (action, { method = 'GET', body, query = {} } = {}) => {
   try {
     res = await fetch(`${PAY_API}?${qs}`, {
       method,
-      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      // Authorization-ро Yandex Cloud барои худ мегирад (403) — токени Firebase дар сарлавҳаи алоҳида
+      headers: { 'X-Firebase-Token': token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined
     })
   } catch {
     throw new Error('Пайваст нашуд. Интернетро санҷед ва боз кӯшиш кунед.')
   }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Хатогӣ. Каме баъд боз кӯшиш кунед.'), { status: res.status, data })
+  if (!res.ok) throw Object.assign(new Error(data.error || `Хатогӣ (${res.status}). Каме баъд боз кӯшиш кунед.`), { status: res.status, data })
   return data
 }
 
