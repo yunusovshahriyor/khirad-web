@@ -17,6 +17,7 @@ import { readSavedPosition } from '../components/MobileAudioPlayer'
 import { pullCloudAudio } from '../lib/readingProgress'
 import { openTelegram as openTelegramApp } from '../lib/telegram'
 import TelegramFallback from '../components/TelegramFallback'
+import { cardPaymentEnabled, startCardPayment } from '../lib/payments'
 import { useAudioPlayer } from '../audio/AudioPlayerProvider'
 import { Cover, bookCategories } from './MobileHome'
 import BookComments from '../components/BookComments'
@@ -96,6 +97,7 @@ const BookDetail = () => {
   // Мавқеи гӯш кардан аз ҳисоб (агар дар барномаи Android ё дастгоҳи дигар навтар бошад)
   const [, setAudioSyncTick] = useState(0)
   const [tgFallback, setTgFallback] = useState(null)
+  const [cardBusy, setCardBusy] = useState(false) // ЮKassa: саҳифаи пардохт кушода мешавад
   useEffect(() => {
     if (!userId || !id) return
     let cancelled = false
@@ -427,6 +429,24 @@ const BookDetail = () => {
   // Пӯшидани попапи харид
   const handleClosePurchasePopup = () => {
     setShowPurchasePopup(false)
+  }
+
+  // Пардохт бо корт (ЮKassa): корбар ба саҳифаи пардохт меравад ва баъд ба /payment бармегардад
+  const handleCardPay = async () => {
+    if (!getCurrentUserId()) {
+      setShowPurchasePopup(false)
+      setSignInPrompt({ icon: 'cart', title: 'Барои харид ворид шавед', text: 'Китобҳои харидашуда ба ҳисоби шумо пайваст мешаванд, то дар ҳама дастгоҳҳо дастрас бошанд.' })
+      return
+    }
+    if (!book?.id || cardBusy) return
+    setCardBusy(true)
+    try {
+      await startCardPayment({ kind: 'book', bookId: book.id })
+    } catch (err) {
+      setCardBusy(false)
+      if (err.data?.already) { setShowPurchasePopup(false); window.location.reload(); return }
+      showToast(err.message || 'Саҳифаи пардохт кушода нашуд.', 'error')
+    }
   }
 
   // Харид кардани китоб
@@ -1455,9 +1475,18 @@ const BookDetail = () => {
                 </div>
               )}
 
+              {cardPaymentEnabled() && (
+                <button type="button" className="purchase-card-pay" onClick={handleCardPay} disabled={cardBusy}>
+                  <span className="purchase-card-pay-main">
+                    {cardBusy ? 'Саҳифаи пардохт кушода мешавад…' : `Пардохт бо корт · ${fmtRub(calculatePrice().final)}`}
+                  </span>
+                  <span className="purchase-card-pay-sub">МИР, Visa, Mastercard ё СБП — китоб фавран кушода мешавад</span>
+                </button>
+              )}
+
               {/* Тарзи харид: тавассути боти Хирад дар Telegram (мисли барнома) */}
               <div className="purchase-bot-steps">
-                <h4 className="purchase-payment-title">Чӣ тавр харидан мумкин аст</h4>
+                <h4 className="purchase-payment-title">{cardPaymentEnabled() ? 'Ё бо сомонӣ тавассути Telegram' : 'Чӣ тавр харидан мумкин аст'}</h4>
                 <ol>
                   <li>Боти <b>Хирад</b> дар Telegram кушода мешавад — «Start»-ро пахш кунед.</li>
                   <li>Бот маълумоти пардохтро мефиристад: Душанбе Сити, Алиф, Т-Банк, Сбербанк.</li>

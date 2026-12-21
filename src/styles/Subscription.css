@@ -180,3 +180,8 @@
   .sub-wrap { padding-top: 12px; }
 }
 .sub-plan-price .sub-plan-rub { font-size: 12px; margin-top: 1px; }
+
+/* Интихоби тарзи пардохт */
+.sub-pay-options { display: grid; gap: 10px; }
+.sub-pay-options .sub-btn:disabled { opacity: 0.7; cursor: progress; }
+.sub-pay-error { margin: 0; color: #c0392b; font-size: 13.5px; text-align: center; }

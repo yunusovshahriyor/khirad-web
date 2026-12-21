@@ -23,6 +23,7 @@ const lazyPage = (load) => lazy(() => load().then((m) => {
   throw err
 }))
 const Home = lazyPage(() => import('./pages/Home'))
+const PaymentResult = lazyPage(() => import('./pages/PaymentResult'))
 const Search = lazyPage(() => import('./pages/Search'))
 const Books = lazyPage(() => import('./pages/Books'))
 const Categories = lazyPage(() => import('./pages/Categories'))
@@ -66,6 +67,7 @@ function App() {
           <Route path="/book/:id/read" element={<BookRead />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/subscription" element={<Subscription />} />
+          <Route path="/payment" element={<PaymentResult />} />
         </Routes>
         </Suspense>
       </Layout>

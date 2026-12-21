@@ -7,6 +7,7 @@ import { getSubscription } from '../firebase/services/usersService'
 import SignInSheet from '../components/SignInSheet'
 import TelegramFallback from '../components/TelegramFallback'
 import { openTelegram } from '../lib/telegram'
+import { cardPaymentEnabled, startCardPayment } from '../lib/payments'
 import '../styles/MobileHome.css'
 import '../styles/Subscription.css'
 
@@ -51,6 +52,8 @@ const Subscription = () => {
   const [confirming, setConfirming] = useState(null)
   const [signIn, setSignIn] = useState(false)
   const [tgFallback, setTgFallback] = useState(null)
+  const [cardBusy, setCardBusy] = useState(false)
+  const [cardError, setCardError] = useState('')
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -82,6 +85,19 @@ const Subscription = () => {
     if (!p || !user) return
     const start = `sub_${p.id}_${user.uid}`
     openTelegram(BOT, { start }, () => setTgFallback(start))
+  }
+
+  const onCardPay = async () => {
+    const p = confirming
+    if (!p || !user || cardBusy) return
+    setCardBusy(true)
+    setCardError('')
+    try {
+      await startCardPayment({ kind: 'sub', plan: p.id })
+    } catch (err) {
+      setCardBusy(false)
+      setCardError(err.message || 'Саҳифаи пардохт кушода нашуд.')
+    }
   }
 
   const onSupport = () => {
@@ -173,7 +189,9 @@ const Subscription = () => {
               Обуна шудан · {plan.price} смн · {fmtRub(plan.price)}
             </button>
             <p className="sub-fine">
-              Пардохт тавассути Telegram: боти Хирад маълумоти пардохтро мефиристад, пас аз тасдиқи админ обуна дар сайт ва барнома фаъол мешавад.
+              {cardPaymentEnabled()
+                ? 'Пардохт бо корт (МИР, Visa, Mastercard, СБП) — обуна фавран фаъол мешавад; ё бо сомонӣ тавассути боти Хирад дар Telegram.'
+                : 'Пардохт тавассути Telegram: боти Хирад маълумоти пардохтро мефиристад, пас аз тасдиқи админ обуна дар сайт ва барнома фаъол мешавад.'}
               {' '}Обуна худкор дароз намешавад. Бо обуна шудан шумо шартҳои <Link to="/oferta">оферта</Link>-ро қабул мекунед.
             </p>
             <button type="button" className="sub-link" onClick={onSupport}>Савол доред? Ба админ нависед</button>
@@ -185,14 +203,32 @@ const Subscription = () => {
         <div className="sub-dialog-back" onClick={() => setConfirming(null)}>
           <div className="sub-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>Тасдиқи обуна</h3>
-            <p>
-              Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн ({fmtRub(confirming.price)}) интихоб кардед.
-              Пас аз тасдиқ, барои пардохт бо админ дар Telegram тамос мегиред. Идома медиҳед?
-            </p>
-            <div className="sub-dialog-actions">
-              <button type="button" className="sub-btn ghost" onClick={() => setConfirming(null)}>Бекор</button>
-              <button type="button" className="sub-btn" onClick={onConfirm}>Идома</button>
-            </div>
+            {cardPaymentEnabled() ? (
+              <>
+                <p>Тарифи «{confirming.title}» — {confirming.price} смн ({fmtRub(confirming.price)}). Тарзи пардохтро интихоб кунед:</p>
+                <div className="sub-pay-options">
+                  <button type="button" className="sub-btn" onClick={onCardPay} disabled={cardBusy}>
+                    {cardBusy ? 'Кушода мешавад…' : `Бо корт · ${fmtRub(confirming.price)}`}
+                  </button>
+                  <button type="button" className="sub-btn ghost" onClick={onConfirm} disabled={cardBusy}>
+                    Бо сомонӣ · Telegram
+                  </button>
+                  {cardError && <p className="sub-pay-error">{cardError}</p>}
+                  <button type="button" className="sub-link" onClick={() => { setConfirming(null); setCardError('') }}>Бекор</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>
+                  Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн ({fmtRub(confirming.price)}) интихоб кардед.
+                  Пас аз тасдиқ, барои пардохт бо админ дар Telegram тамос мегиред. Идома медиҳед?
+                </p>
+                <div className="sub-dialog-actions">
+                  <button type="button" className="sub-btn ghost" onClick={() => setConfirming(null)}>Бекор</button>
+                  <button type="button" className="sub-btn" onClick={onConfirm}>Идома</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
