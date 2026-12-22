@@ -1,3 +1,4 @@
+import AuthAside from '../components/desk/AuthAside'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/Auth.css'
@@ -41,6 +42,7 @@ const DesktopLogin = () => {
 
   return (
     <div className="auth-page">
+      <AuthAside title="Хуш омадед ба Хирад" text="Ворид шавед, то китобҳои харидашуда, писандида ва ҷои мутолиаатон ҳамеша бо шумо бошанд." />
       <div className="auth-card">
         <div style={{ textAlign: 'center', marginBottom: '8px' }}>
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2" style={{ marginBottom: '16px' }}>

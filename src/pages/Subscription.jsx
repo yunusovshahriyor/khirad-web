@@ -10,6 +10,8 @@ import { cardPaymentEnabled, startCardPayment } from '../lib/payments'
 import '../styles/MobileHome.css'
 import '../styles/Subscription.css'
 import { PLANS } from '../lib/plans'
+import useIsMobile from '../hooks/useIsMobile'
+import { PageHead } from '../components/desk/Desk'
 
 // Обуна: ҳамон тарифҳо ва ҳамон роҳи пардохт, ки дар барномаи Android
 // (боти Telegram дархости обунаро месозад, админ онро дар панел тасдиқ мекунад)
@@ -41,6 +43,7 @@ const fmtSmn = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.
 
 const Subscription = () => {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const [user, setUser] = useState(undefined) // undefined — ҳанӯз маълум нест
   const [sub, setSub] = useState(null)
   const [selected, setSelected] = useState('12m')
@@ -110,7 +113,9 @@ const Subscription = () => {
   }
 
   return (
-    <div className="mobile-home sub-page">
+    <div className={isMobile ? 'mobile-home sub-page' : 'sub-page sub-desk'}>
+      {isMobile && (
+        <>
       <header className="sub-topbar">
         <button type="button" className="sub-back" onClick={goBack} aria-label="Бозгашт">{Icon.back}</button>
         <h1>Обуна</h1>
@@ -192,6 +197,61 @@ const Subscription = () => {
           </>
         )}
       </div>
+
+        </>
+      )}
+      {!isMobile && (
+        <div className="kd kds">
+          <PageHead eyebrow="Обуна" title="Ҳамаи китобҳо — бо як обуна" sub="Ба ҷои харидани ҳар китоб алоҳида, ба ҳамаи китобҳо ва аудиокитобҳои пулакии Хирад дастрасӣ пайдо кунед." />
+          {loading ? (
+            <div className="kds-plans">{[0, 1, 2, 3].map((i) => <div key={i} className="kd-skel" style={{ height: 260, borderRadius: 24 }} />)}</div>
+          ) : status ? (
+            <section className="kds-active">
+              <div>
+                <span className="kds-badge">{Icon.check} Обуна фаъол{status.title ? ` · ${status.title}` : ''}</span>
+                <h2><b>{status.days}</b> рӯз то анҷом</h2>
+                <div className="kds-progress"><span style={{ width: `${Math.round(status.left * 100)}%` }} /></div>
+                <p>То {status.end}. Шумо ба ҳамаи китобҳои пулакии Хирад дастрасӣ доред — дар сайт ва дар барномаи Android.</p>
+              </div>
+              <div className="kds-active-actions">
+                <button type="button" className="kd-btn" onClick={() => navigate('/books')}>Ба китобҳо</button>
+                <button type="button" className="kd-btn ghost" onClick={onSupport}>{Icon.send} Тамос бо админ</button>
+              </div>
+            </section>
+          ) : (
+            <>
+              <div className="kds-plans" role="radiogroup" aria-label="Тарифҳо">
+                {PLANS.map((p) => (
+                  <button key={p.id} type="button" role="radio" aria-checked={selected === p.id}
+                    className={`kds-plan ${selected === p.id ? 'on' : ''} ${p.best ? 'best' : ''}`} onClick={() => setSelected(p.id)}>
+                    {p.badge && <span className="kds-plan-badge">{p.badge}</span>}
+                    <span className="kds-plan-title">{p.title}</span>
+                    <span className="kds-plan-price">{p.original && <s>{p.original}</s>}<b>{p.price}</b> смн</span>
+                    <span className="kds-plan-per">{fmtSmn(p.perMonth)} смн / моҳ</span>
+                    {p.note && <span className="kds-plan-note">{p.note}</span>}
+                    <span className="kds-plan-pick">{selected === p.id ? <>{Icon.check} Интихоб шуд</> : 'Интихоб'}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="kds-bottom">
+                <ul className="kds-perks">
+                  {PERKS.map((t) => <li key={t}><span>{Icon.check}</span>{t}</li>)}
+                </ul>
+                <div className="kds-cta">
+                  <button type="button" className="kd-btn" onClick={onContinue}>Обуна шудан · {plan.price} смн</button>
+                  <p>
+                    {cardPaymentEnabled()
+                      ? 'Пардохт бо корт (МИР, Visa, Mastercard, СБП) — обуна фавран фаъол мешавад; ё бо сомонӣ тавассути боти Хирад дар Telegram.'
+                      : 'Пардохт тавассути Telegram: боти Хирад маълумоти пардохтро мефиристад, пас аз тасдиқи админ обуна дар сайт ва барнома фаъол мешавад.'}
+                    {' '}Обуна худкор дароз намешавад. Бо обуна шудан шумо шартҳои <Link to="/oferta">оферта</Link>-ро қабул мекунед.
+                  </p>
+                  <button type="button" className="sub-link" onClick={onSupport}>Савол доред? Ба админ нависед</button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {confirming && (
         <div className="sub-dialog-back" onClick={() => setConfirming(null)}>

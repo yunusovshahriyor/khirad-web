@@ -36,7 +36,7 @@ const KINDS = {
   default: { icon: Icon.bell, tone: '#4f8a9e', label: '' }
 }
 
-const kindOf = (n) => {
+export const kindOf = (n) => {
   if (KINDS[n.category]) return KINDS[n.category]
   if (n.category?.startsWith('subscription')) return KINDS.subscription
   if (n.actionType === 'book' || n.bookId) return KINDS.new_book
@@ -46,7 +46,7 @@ const kindOf = (n) => {
 const DAY = 24 * 60 * 60 * 1000
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
 
-const sectionOf = (ts) => {
+export const sectionOf = (ts) => {
   if (!ts) return 'Пештар'
   const today = startOfDay(Date.now())
   if (ts >= today) return 'Имрӯз'
@@ -58,7 +58,7 @@ const sectionOf = (ts) => {
 const MONTHS = ['январ', 'феврал', 'март', 'апрел', 'май', 'июн', 'июл', 'август', 'сентябр', 'октябр', 'ноябр', 'декабр']
 const pad = (n) => String(n).padStart(2, '0')
 
-const timeLabel = (ts) => {
+export const timeLabel = (ts) => {
   if (!ts) return ''
   const diff = Date.now() - ts
   if (diff < 60 * 1000) return 'ҳоло'
@@ -71,7 +71,7 @@ const timeLabel = (ts) => {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${sameYear ? '' : ` ${d.getFullYear()}`}`
 }
 
-const Thumb = ({ n }) => {
+export const Thumb = ({ n }) => {
   const [broken, setBroken] = useState(false)
   const kind = kindOf(n)
   if (n.imageUrl && !broken) {

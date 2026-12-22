@@ -7,6 +7,8 @@ import { getBookById } from '../firebase/services/booksService'
 import { BookCard } from './MobileHome'
 import '../styles/MobileHome.css'
 import '../styles/MyBooks.css'
+import useIsMobile from '../hooks/useIsMobile'
+import DesktopLibrary from './DesktopLibrary'
 
 // «Китобҳои ман»: харидашуда, нигоҳдошта ва хондашуда
 
@@ -22,7 +24,7 @@ const loadBooks = async (ids) => {
   return books.filter((b) => b && b.id)
 }
 
-const MyBooks = () => {
+const MobileMyBooks = () => {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [tab, setTab] = useState(() => {
@@ -130,6 +132,12 @@ const MyBooks = () => {
       )}
     </div>
   )
+}
+
+const MyBooks = () => {
+  const [searchParams] = useSearchParams()
+  if (useIsMobile()) return <MobileMyBooks />
+  return <DesktopLibrary tab={searchParams.get('tab') === 'history' ? 'history' : searchParams.get('tab') === 'saved' ? 'saved' : 'purchased'} />
 }
 
 export default MyBooks

@@ -5,8 +5,10 @@ import { auth } from '../firebase/config'
 import { getUserById } from '../firebase/services/usersService'
 import { getBookById } from '../firebase/services/booksService'
 import '../styles/Bookmarks.css'
+import useIsMobile from '../hooks/useIsMobile'
+import DesktopLibrary from './DesktopLibrary'
 
-const Bookmarks = () => {
+const OldBookmarks = () => {
   const [user, setUser] = useState(null)
   const [bookmarkedBooks, setBookmarkedBooks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -141,6 +143,8 @@ const Bookmarks = () => {
     </div>
   )
 }
+
+const Bookmarks = () => (useIsMobile() ? <OldBookmarks /> : <DesktopLibrary tab="saved" />)
 
 export default Bookmarks
 

@@ -1,0 +1,317 @@
+/* ── Унсурҳои умумии саҳифаҳои компютер ── */
+.kd {
+  --paper: #F7F2E8; --paper2: #EFE7D8; --card: #FFFCF6; --ink: #1A2420; --mut: #6B746F; --line: #E4DACA;
+  --g: #2F6A5D; --g2: #48877A; --gd: #173D35; --gs: #DDEBE5; --gold: #C2873A; --golds: #F6E7CE;
+  --serif: 'Literata Variable', Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink); padding: 6px 0 24px; font-family: var(--sans);
+}
+.kd h1, .kd h2, .kd h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; margin: 0; color: var(--ink) }
+.kd a { color: inherit; text-decoration: none }
+.kd p { margin: 0 }
+.kd-ico { width: 18px; height: 18px; flex-shrink: 0 }
+.kd-eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold) }
+
+.kd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px }
+.kd-head h1 { font-size: 44px; line-height: 1.1; margin-top: 6px }
+.kd-head p { color: var(--mut); font-size: 16px; margin-top: 8px; max-width: 640px }
+.kd-head-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0 }
+
+.kd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--g); color: #fff !important; font: 600 15px var(--sans); cursor: pointer; box-shadow: 0 10px 22px -12px rgba(23, 61, 53, .7); transition: background .15s, transform .15s; white-space: nowrap; text-decoration: none }
+.kd-btn:hover { background: var(--gd); transform: translateY(-1px) }
+.kd-btn:disabled { opacity: .6; cursor: default; transform: none }
+.kd-btn.ghost { background: transparent; color: var(--g) !important; box-shadow: inset 0 0 0 1.5px #BFD6CD }
+.kd-btn.ghost:hover { background: var(--gs) }
+.kd-btn.sm { height: 38px; padding: 0 14px; font-size: 14px; border-radius: 11px }
+
+.kd-panel { padding: 28px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+
+/* Чипҳо ва асбобҳо */
+.kd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 26px }
+.kd-chips { display: flex; flex-wrap: wrap; gap: 8px }
+.kd-chip { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border: 0; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink) !important; font: 600 14px var(--sans); cursor: pointer; transition: background .15s, box-shadow .15s; white-space: nowrap }
+.kd-chip:hover { background: var(--paper2) }
+.kd-chip.on { background: var(--gd); color: #fff !important; box-shadow: none }
+.kd-chip small { font-size: 12px; font-weight: 700; color: var(--g2) }
+.kd-chip.on small { color: #A9CFC3 }
+.kd-find { display: flex; align-items: center; gap: 10px; height: 42px; min-width: 260px; padding: 0 16px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--mut); margin-left: auto }
+.kd-find:focus-within { box-shadow: inset 0 0 0 1.5px var(--g2), 0 0 0 4px rgba(72, 135, 122, .12) }
+.kd-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 14.5px var(--sans); color: var(--ink) }
+.kd-select { height: 42px; padding: 0 38px 0 16px; border: 0; border-radius: 999px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B746F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px; box-shadow: inset 0 0 0 1px var(--line); font: 600 14px var(--sans); color: var(--ink); appearance: none; cursor: pointer }
+
+/* Тӯри китобҳо */
+.kd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 34px 24px }
+.kd-card { position: relative; display: flex; flex-direction: column; min-width: 0 }
+.kd-card-link { display: flex; flex-direction: column; min-width: 0 }
+.kd-cv { position: relative; aspect-ratio: 2/3; border-radius: 4px 10px 10px 4px; overflow: hidden; background: linear-gradient(160deg, #D9E8E3, #B9D3CB); box-shadow: 0 18px 28px -16px rgba(26, 36, 32, .55), 0 0 0 1px rgba(26, 36, 32, .06); transition: transform .22s ease, box-shadow .22s ease }
+.kd-cv img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block }
+.kd-cv::after { content: ''; position: absolute; z-index: 2; inset: 0 auto 0 0; width: 11px; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(255, 255, 255, .14) 55%, transparent) }
+.kd-cv-ph { position: absolute; inset: 0; display: grid; place-items: center; font: 600 46px var(--serif); color: rgba(23, 61, 53, .45) }
+.kd-cv-au { position: absolute; z-index: 3; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 252, 246, .95); color: var(--gd); box-shadow: 0 4px 10px rgba(0, 0, 0, .2) }
+.kd-cv-au .kd-ico { width: 15px; height: 15px }
+.kd-card:hover .kd-cv { transform: translateY(-6px) rotate(-.6deg); box-shadow: 0 28px 34px -18px rgba(26, 36, 32, .6), 0 0 0 1px rgba(26, 36, 32, .06) }
+.kd-card h4 { margin: 14px 0 0; font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.kd-card p { font-size: 13px; color: var(--mut); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.kd-pr { align-self: flex-start; display: inline-flex; gap: 6px; margin-top: 9px; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--gs); color: var(--gd); white-space: nowrap }
+.kd-pr s { font-weight: 500; opacity: .55 }
+.kd-pr.free { background: var(--golds); color: #94591A }
+.kd-card-x { position: absolute; z-index: 4; top: 8px; right: 8px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 252, 246, .95); color: #A4461A; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .2); opacity: 0; transition: opacity .15s }
+.kd-card:hover .kd-card-x, .kd-card-x:focus-visible { opacity: 1 }
+.kd-card-x .kd-ico { width: 16px; height: 16px }
+.kd-more-wrap { display: flex; justify-content: center; margin-top: 40px }
+
+/* Холӣ */
+.kd-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 64px 24px; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.kd-empty-ic { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: var(--gs); color: var(--g); margin-bottom: 6px }
+.kd-empty-ic .kd-ico { width: 30px; height: 30px }
+.kd-empty h3 { font-size: 24px }
+.kd-empty p { color: var(--mut); max-width: 440px }
+.kd-empty .kd-btn { margin-top: 12px }
+
+/* Аватар */
+.kd-ava { position: relative; flex-shrink: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-family: var(--serif); font-weight: 600; color: #fff; background: linear-gradient(140deg, hsl(var(--h) 32% 46%), hsl(calc(var(--h) + 30) 38% 30%)) }
+.kd-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+
+/* Скелет */
+.kd-skel { background: linear-gradient(90deg, #EBE6DC 0%, #F5F1EA 50%, #EBE6DC 100%); background-size: 200% 100%; animation: kd-sh 1.3s ease-in-out infinite }
+.kd-skel-card { aspect-ratio: 2/3; border-radius: 10px }
+@keyframes kd-sh { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+
+/* Майдонҳои форма */
+.kd-field { display: flex; flex-direction: column; gap: 7px }
+.kd-field label { font-size: 13.5px; font-weight: 600; color: #3D4A45 }
+.kd-field input, .kd-field textarea { width: 100%; padding: 13px 16px; border: 0; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font: 500 15px var(--sans); color: var(--ink); outline: 0; transition: box-shadow .15s; box-sizing: border-box }
+.kd-field input:focus, .kd-field textarea:focus { box-shadow: inset 0 0 0 1.5px var(--g2), 0 0 0 4px rgba(72, 135, 122, .12) }
+.kd-field textarea { min-height: 150px; resize: vertical; line-height: 1.5 }
+.kd-note { padding: 12px 16px; border-radius: 14px; font-size: 14.5px }
+.kd-note.ok { background: var(--gs); color: var(--gd) }
+.kd-note.err { background: #FBEFE3; color: #8A4B12 }
+
+@media (prefers-reduced-motion: reduce) { .kd * { animation: none !important; transition: none !important } }
+
+/* Китобҳо */
+.kdb-tabs { display: flex; padding: 4px; border-radius: 14px; background: var(--paper2) }
+.kdb-tabs button { height: 40px; padding: 0 18px; border: 0; border-radius: 11px; background: none; color: var(--mut); font: 600 14.5px var(--sans); cursor: pointer }
+.kdb-tabs button.on { background: var(--card); color: var(--gd); box-shadow: 0 4px 12px -6px rgba(26, 36, 32, .35) }
+.kdb-crumbs { display: flex; gap: 8px; margin: -14px 0 22px; font-size: 14px; color: var(--mut) }
+.kdb-crumbs a:hover { color: var(--g) }
+.kdb-crumbs b { color: var(--ink) }
+.kdb-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line) }
+.kdb-cats a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 12px; background: var(--paper2); font-size: 14px; font-weight: 500 }
+.kdb-cats a:hover { background: var(--gs); color: var(--gd) }
+.kdb-cats small { font-weight: 700; color: var(--g2) }
+.kdb-cats a.all { background: none; color: var(--g); font-weight: 600 }
+.kdb-clear { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--paper2); color: var(--mut); cursor: pointer }
+.kdb-clear .kd-ico { width: 13px; height: 13px }
+.kdb-author { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 30px; padding: 34px; border-radius: 28px; background: var(--gs) }
+.kdb-author .kd-ava { box-shadow: 0 0 0 5px var(--gs), 0 0 0 6px #BFD6CD }
+.kdb-author h1 { font-size: 42px; margin: 4px 0 2px }
+.kdb-author small { color: var(--g); font-weight: 600 }
+.kdb-author p { margin-top: 12px !important; color: #3D4A45; line-height: 1.65; max-width: 860px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden }
+.kdb-author p.open { display: block }
+.kdb-author button { margin-top: 8px; padding: 0; border: 0; background: none; color: var(--g); font: 600 14.5px var(--sans); cursor: pointer }
+
+/* Китобхонаи ман */
+.kdl-tabs { display: flex; gap: 6px; margin-bottom: 30px; border-bottom: 1px solid var(--line) }
+.kdl-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px 14px; margin-bottom: -1px; border-bottom: 2.5px solid transparent; color: var(--mut); font-weight: 600; font-size: 15px }
+.kdl-tabs a:hover { color: var(--ink) }
+.kdl-tabs a.on { color: var(--gd); border-color: var(--g) }
+.kdl-tabs small { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--paper2); font-size: 12px; text-align: center }
+.kdl-tabs a.on small { background: var(--gs) }
+
+/* Муаллифон */
+.kda-top { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 36px }
+.kda-feat { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 30px 22px 0; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; transition: transform .2s, box-shadow .2s }
+.kda-feat:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -24px rgba(26, 36, 32, .45) }
+.kda-feat .kd-ava { box-shadow: 0 0 0 5px var(--card), 0 0 0 6px var(--line) }
+.kda-feat h3 { font-size: 21px; margin-top: 16px !important; line-height: 1.25 }
+.kda-feat small { margin-top: 4px; color: var(--g); font-weight: 600; font-size: 13.5px }
+.kda-feat p { margin-top: 10px !important; font-size: 13.5px; line-height: 1.5; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.kda-mini { display: flex; justify-content: center; gap: 8px; margin-top: auto; padding-top: 18px; height: 112px; overflow: hidden }
+.kda-mini img { width: 60px; height: 90px; object-fit: cover; border-radius: 3px 6px 6px 3px; box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .5); transform: translateY(14px); transition: transform .2s }
+.kda-feat:hover .kda-mini img { transform: translateY(6px) }
+.kda-abc { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 22px; padding: 6px; border-radius: 16px; background: var(--paper2) }
+.kda-abc button { min-width: 36px; height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: #3D4A45; font: 600 14px var(--sans); cursor: pointer }
+.kda-abc button:hover { background: var(--card) }
+.kda-abc button.on { background: var(--gd); color: #fff }
+.kda-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.kda-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s }
+.kda-row:hover { background: #fff; box-shadow: inset 0 0 0 1px #CFDDD7 }
+.kda-row > div { flex: 1; min-width: 0 }
+.kda-row h4 { margin: 0; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.kda-row small { color: var(--mut); font-size: 13px }
+.kda-row > .kd-ico { color: #A8B2AD }
+@media (max-width: 1240px) { .kda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } .kda-top { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* Дастаҳо */
+.kdc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
+.kdc-card { position: relative; display: flex; min-height: 210px; padding: 24px; border-radius: 24px; background: var(--bg); color: var(--ink2) !important; overflow: hidden; transition: transform .2s, box-shadow .2s }
+.kdc-card:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -26px rgba(26, 36, 32, .5) }
+.kdc-card.big { grid-column: span 2 }
+.kdc-t { position: relative; z-index: 2; display: flex; flex-direction: column; max-width: 58% }
+.kdc-card.big .kdc-t { max-width: 50% }
+.kdc-t h3 { color: var(--ink2) !important; font-size: 22px; line-height: 1.2 }
+.kdc-card.big h3 { font-size: 30px }
+.kdc-t small { margin-top: 6px; font-weight: 600; opacity: .75 }
+.kdc-go { margin-top: auto; padding-top: 18px; font-weight: 700; font-size: 14px; opacity: 0; transform: translateX(-6px); transition: .2s }
+.kdc-card:hover .kdc-go { opacity: 1; transform: none }
+.kdc-covers { position: absolute; right: -6px; bottom: -26px; width: 52%; height: 100% }
+.kdc-covers img { position: absolute; bottom: 0; width: 84px; aspect-ratio: 2/3; object-fit: cover; border-radius: 3px 7px 7px 3px; box-shadow: 0 16px 24px -12px rgba(0, 0, 0, .5); right: calc(var(--j) * 46px + 14px); transform: rotate(calc(var(--j) * -7deg + 5deg)) translateY(calc(var(--j) * 6px)); z-index: calc(3 - var(--j)); transition: transform .25s }
+.kdc-card.big .kdc-covers img { width: 112px; right: calc(var(--j) * 70px + 28px) }
+.kdc-card:hover .kdc-covers img { transform: rotate(calc(var(--j) * -9deg + 6deg)) translateY(calc(var(--j) * 6px - 12px)) }
+@media (max-width: 1240px) { .kdc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+
+/* Огоҳиномаҳо */
+.kdn .kd-head, .kdn-list, .kdn .kd-empty { max-width: 860px }
+.kdn-list { display: flex; flex-direction: column; gap: 10px }
+.kdn-sec { margin: 18px 0 10px !important; font: 700 12px var(--sans) !important; letter-spacing: .12em; text-transform: uppercase; color: var(--mut) !important }
+.kdn-list section:first-child .kdn-sec { margin-top: 0 !important }
+.kdn-item { position: relative; display: flex; align-items: flex-start; gap: 16px; width: 100%; margin-bottom: 10px; padding: 18px 20px; border: 0; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background .15s, box-shadow .15s }
+.kdn-item:hover { background: #fff; box-shadow: inset 0 0 0 1px #CFDDD7 }
+.kdn-item.new { background: #F2F8F5; box-shadow: inset 0 0 0 1px #CFE2DA }
+.kdn-item.new::before { content: ''; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--g2) }
+.kdn-item .nt-thumb { flex-shrink: 0 }
+.kdn-body { flex: 1; min-width: 0 }
+.kdn-meta { display: flex; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--mut) }
+.kdn-meta time { font-weight: 500 }
+.kdn-body h3 { margin-top: 4px !important; font: 600 16.5px var(--sans) !important; line-height: 1.35 }
+.kdn-body p { margin-top: 5px !important; color: #4A5651; font-size: 14.5px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line }
+.kdn-body p.open { display: block }
+.kdn-item > .kd-ico { align-self: center; color: #A8B2AD }
+.kdn { --mh-brand: #48877A; --mh-brand-soft: #DDEBE5 }
+.kdn .nt-thumb-kind svg { width: 12px; height: 12px }
+
+/* Обуна */
+.sub-desk {
+  --mh-bg: #f5f3ee;
+  --mh-surface: #ffffff;
+  --mh-ink: #15201d;
+  --mh-muted: #707a75;
+  --mh-line: #e6e2d9;
+  --mh-brand: #48877a;
+  --mh-brand-deep: #1e4a40;
+  --mh-brand-soft: #e2ede9;
+  --mh-gold: #e0a03a;
+  --mh-radius: 18px;
+  --mh-pad: 18px;
+  background: var(--mh-bg);
+  color: var(--mh-ink);
+}
+.kds-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: stretch }
+.kds-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 28px 24px 22px; border: 0 !important; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-align: left; font: inherit; color: var(--ink); cursor: pointer; transition: transform .2s, box-shadow .2s }
+.kds-plan:hover { transform: translateY(-3px) }
+.kds-plan.on { box-shadow: inset 0 0 0 2px var(--g2), 0 22px 40px -26px rgba(23, 61, 53, .6) }
+.kds-plan.best { background: linear-gradient(165deg, #1E4A40, #173D35); color: #fff; box-shadow: 0 26px 44px -26px rgba(23, 61, 53, .9) }
+.kds-plan.best.on { box-shadow: inset 0 0 0 2px #C9A66B, 0 26px 44px -26px rgba(23, 61, 53, .9) }
+.kds-plan-badge { position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 999px; background: var(--golds); color: #7A4A12; font-size: 12px; font-weight: 700 }
+.kds-plan-title { font: 600 20px var(--serif) }
+.kds-plan-price { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; font-size: 16px; font-weight: 600 }
+.kds-plan-price b { font: 600 44px/1 var(--serif) }
+.kds-plan-price s { opacity: .5; font-weight: 500 }
+.kds-plan-per { font-size: 14px; color: var(--mut) }
+.kds-plan.best .kds-plan-per, .kds-plan.best .kds-plan-note { color: #B7D3C9 }
+.kds-plan-note { font-size: 13px; font-weight: 600; color: var(--g) }
+.kds-plan-pick { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 22px; font-size: 14px; font-weight: 700; color: var(--g) }
+.kds-plan-pick svg { width: 16px; height: 16px }
+.kds-plan.best .kds-plan-pick { color: #F0D9A8 }
+.kds-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; margin-top: 30px; padding: 30px; border-radius: 26px; background: var(--gs) }
+.kds-perks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; align-self: center }
+.kds-perks li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 500 }
+.kds-perks span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--g); flex-shrink: 0 }
+.kds-perks svg { width: 15px; height: 15px }
+.kds-cta .kd-btn { width: 100%; height: 54px; font: 600 16px var(--sans) }
+.kds-cta p { margin-top: 12px !important; font-size: 13px; line-height: 1.55; color: #4A5651 }
+.kds-cta p a { color: var(--g); text-decoration: underline }
+.kds-cta .sub-link { margin-top: 8px; padding: 0; background: none; color: var(--g); font-weight: 600; font-size: 14px }
+.kds-active { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 34px; border-radius: 26px; background: linear-gradient(150deg, #1E4A40, #173D35); color: #fff; max-width: 980px }
+.kds-active h2 { color: #fff !important; font-size: 34px; margin-top: 12px !important }
+.kds-active p { color: #C7DED6; margin-top: 12px !important; max-width: 520px }
+.kds-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-weight: 600; font-size: 14px }
+.kds-badge svg { width: 15px; height: 15px }
+.kds-progress { height: 8px; margin-top: 14px; border-radius: 99px; background: rgba(255, 255, 255, .16); max-width: 420px; overflow: hidden }
+.kds-progress span { display: block; height: 100%; border-radius: inherit; background: #E2B866 }
+.kds-active-actions { display: flex; flex-direction: column; gap: 10px }
+.kds-active .kd-btn.ghost { color: #fff !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4) }
+.kds-active .kd-btn.ghost svg { width: 16px; height: 16px }
+@media (max-width: 1240px) { .kds-plans { grid-template-columns: repeat(2, minmax(0, 1fr)) } .kds-bottom { grid-template-columns: 1fr } }
+
+/* Тамос */
+.kdt-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 26px; align-items: start }
+.kdt-ways { display: flex; flex-direction: column; gap: 12px }
+.kdt-way { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; border: 0; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background .15s, transform .15s }
+.kdt-way:hover { background: #fff; transform: translateX(3px) }
+.kdt-way > div { flex: 1; min-width: 0 }
+.kdt-way h3 { font: 600 15.5px var(--sans) !important }
+.kdt-way p { color: var(--mut); font-size: 13.5px; margin-top: 2px !important }
+.kdt-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--gs); color: var(--g); flex-shrink: 0 }
+.kdt-ic .kd-ico { width: 21px; height: 21px }
+.kdt-go { font-size: 13px; font-weight: 700; color: var(--g); white-space: nowrap; opacity: 0; transition: opacity .15s }
+.kdt-way:hover .kdt-go { opacity: 1 }
+.kdt-form form { display: flex; flex-direction: column; gap: 18px }
+.kdt-form h2 { font-size: 26px }
+.kdt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.kd-field label span { color: var(--mut); font-weight: 500 }
+.kdt-err { color: #A4461A; font-size: 13px; font-weight: 600 }
+.kdt-row { display: flex; justify-content: space-between; color: var(--mut); font-size: 12.5px }
+.kdt-form .kd-btn { align-self: flex-start; min-width: 200px }
+.kdt-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 40px 0 }
+.kdt-done p { color: var(--mut) }
+.kdt-done .kd-btn { margin-top: 10px }
+
+/* Воридшавӣ / бақайдгирӣ (саҳифаҳои кӯҳна бо панели нав) */
+@media (min-width: 1024px) {
+  div.auth-page { min-height: 0; display: grid !important; grid-template-columns: minmax(0, 1fr) 480px; gap: 0; align-items: stretch; max-width: 1080px; margin: 10px auto 0; padding: 0 !important; background: none !important; overflow: visible }
+  div.auth-page::before { display: none }
+  div.auth-page .auth-card { max-width: none; padding: 44px 40px; border-radius: 0 28px 28px 0; box-shadow: inset 0 0 0 1px #E4DACA; background: #FFFCF6; animation: none; display: flex; flex-direction: column; justify-content: center }
+  .auth-page .auth-title { font-family: 'Literata Variable', Georgia, serif; font-weight: 600; color: #1A2420 }
+  .auth-page .auth-input { background: #fff; border-color: #E4DACA; border-radius: 14px }
+  .auth-page .auth-button { border-radius: 14px; background: #2F6A5D; box-shadow: 0 10px 22px -12px rgba(23, 61, 53, .7) }
+  .auth-page .auth-button:hover { background: #173D35 }
+}
+.kd-auth-aside { display: none }
+@media (min-width: 1024px) {
+  .kd-auth-aside { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 44px; border-radius: 28px 0 0 28px; overflow: hidden; color: #fff; background: radial-gradient(120% 80% at 80% 0%, #2F6A5D 0%, #173D35 60%, #0F2B25 100%) }
+  .kd-auth-fan { position: relative; flex: 1; min-height: 260px; margin-bottom: 24px }
+  .kd-auth-fan img { position: absolute; left: 50%; top: 46%; width: 128px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px 9px 9px 4px; box-shadow: 0 24px 40px -16px rgba(0, 0, 0, .7); transform: translate(calc(-50% + var(--i) * 78px), calc(-50% + var(--i) * var(--i) * 10px)) rotate(calc(var(--i) * 7deg)); z-index: calc(5 - var(--i) * var(--i)) }
+  .kd-auth-aside h2 { margin: 0; font: 600 34px/1.15 'Literata Variable', Georgia, serif; color: #fff }
+  .kd-auth-aside p { margin: 12px 0 0; color: #C7DED6; font-size: 16px; line-height: 1.55; max-width: 440px }
+  .kd-auth-aside ul { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px }
+  .kd-auth-aside li { display: flex; align-items: center; gap: 10px; color: #E6F0EC; font-size: 14.5px }
+  .kd-auth-aside li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #E2B866; flex-shrink: 0 }
+}
+
+/* Профил */
+.kdp-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start }
+.kdp-card { display: flex; flex-direction: column; align-items: center; text-align: center }
+.kdp-card .kd-ava { box-shadow: 0 0 0 5px var(--card), 0 0 0 6px var(--line) }
+.kdp-card h2 { font-size: 24px; margin-top: 16px !important }
+.kdp-card > p { color: var(--mut); margin-top: 4px !important; word-break: break-all }
+.kdp-method { margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--gs); color: var(--gd); font-size: 12.5px; font-weight: 600 }
+.kdp-links { align-self: stretch; display: flex; flex-direction: column; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line) }
+.kdp-links a { display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 12px; font-weight: 500; color: #3D4A45 }
+.kdp-links a:hover { background: var(--paper2); color: var(--gd) }
+.kdp-logout { align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; height: 44px; border: 0; border-radius: 12px; background: #FBEFE9; color: #A4461A; font: 600 14.5px var(--sans); cursor: pointer }
+.kdp-logout:hover { background: #F6E0D6 }
+.kdp-out { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 14px; background: #FBEFE9; color: #8A3A15; font-weight: 600; font-size: 14px }
+.kdp-out span { width: 100% }
+.kdp-main { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.kdp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }
+.kdp-stat { display: flex; flex-direction: column; gap: 2px; padding: 20px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); transition: transform .15s, box-shadow .15s }
+.kdp-stat:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px #CFDDD7, 0 18px 30px -22px rgba(26, 36, 32, .45) }
+.kdp-stat .kd-ico { color: var(--g2); margin-bottom: 10px }
+.kdp-stat b { font: 600 34px/1.1 var(--serif) }
+.kdp-stat span { color: var(--mut); font-size: 14px }
+.kdp-continue { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 20px 24px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.kdp-continue h3 { font-size: 22px; margin-top: 6px !important }
+.kdp-continue p { color: var(--mut); margin-top: 2px !important }
+.kdp-bar { position: relative; height: 6px; margin-top: 14px; margin-right: 50px; border-radius: 99px; background: var(--paper2) }
+.kdp-bar span { display: block; height: 100%; border-radius: inherit; background: var(--g2) }
+.kdp-bar em { position: absolute; right: -48px; top: -7px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--g) }
+.kdp-sub { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 28px; border-radius: 24px; background: var(--golds) }
+.kdp-sub h3 { font-size: 22px; margin-top: 6px !important }
+.kdp-sub p { color: #6B5A3F; margin-top: 4px !important }
+.kdp-sub.on { background: linear-gradient(150deg, #1E4A40, #173D35); color: #fff }
+.kdp-sub.on h3 { color: #fff !important }
+.kdp-sub.on p { color: #C7DED6 }
+.kdp-sub.on .kd-btn.ghost { color: #fff !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4) }
+.kds-plan, .kds-cta .sub-link { font-family: var(--sans) }
