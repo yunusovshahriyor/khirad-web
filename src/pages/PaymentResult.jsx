@@ -27,7 +27,7 @@ const PaymentResult = () => {
       try {
         const r = await getPaymentStatus(orderId)
         if (stop) return
-        if (r.status === 'succeeded' || r.status === 'canceled' || r.status === 'mismatch') { setState(r); return }
+        if (r.status === 'succeeded' || r.status === 'canceled' || r.status === 'mismatch' || r.status === 'refunded') { setState(r); return }
         setState({ ...r, status: 'pending' })
       } catch (err) {
         if (stop) return
@@ -58,7 +58,7 @@ const PaymentResult = () => {
       )}
       <div className={`pay-card pay-${s}`}>
         <div className="pay-icon" aria-hidden="true">
-          {s === 'succeeded' ? '✓' : s === 'canceled' || s === 'error' || s === 'mismatch' ? '!' : ''}
+          {s === 'succeeded' ? '✓' : s === 'refunded' ? '↩' : s === 'canceled' || s === 'error' || s === 'mismatch' ? '!' : ''}
         </div>
         {(s === 'checking' || s === 'pending') && (
           <>
@@ -77,6 +77,13 @@ const PaymentResult = () => {
             <button type="button" className="pay-btn" onClick={() => navigate(isBook ? `/book/${state.bookId}` : '/my-books', { replace: true })}>
               {isBook ? 'Кушодани китоб' : 'Ба китобҳои ман'}
             </button>
+          </>
+        )}
+        {s === 'refunded' && (
+          <>
+            <h1>Пул баргардонида шуд</h1>
+            <p>Маблағи ин пардохт ба корти шумо баргардонида шуд{isBook ? ', ва дастрасӣ ба китоб баста шуд' : ''}.</p>
+            <Link className="pay-btn" to="/">Ба саҳифаи асосӣ</Link>
           </>
         )}
         {s === 'canceled' && (

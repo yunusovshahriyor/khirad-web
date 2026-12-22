@@ -20,6 +20,7 @@
   animation: pay-spin 0.9s linear infinite;
 }
 .pay-succeeded .pay-icon { animation: pay-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.pay-refunded .pay-icon { background: #7a8781; }
 .pay-canceled .pay-icon, .pay-error .pay-icon, .pay-missing .pay-icon, .pay-mismatch .pay-icon, .pay-slow .pay-icon { background: #d9822b; }
 .pay-btn {
   display: inline-flex; align-items: center; justify-content: center;
