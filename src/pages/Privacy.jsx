@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { SELLER as S, OFFER_DATE } from '../lib/seller'
-import '../styles/Legal.css'
+import LegalShell from '../components/LegalShell'
 
 // Саҳифаи ҳуқуқӣ (бо русӣ). Маълумоти фурӯшанда: src/lib/seller.js
 const PH = <span className="legal-missing">[будет указано]</span>
 
 const Privacy = () => (
-  <div className="legal-page">
+  <LegalShell title="Сиёсати махфият">
     <article className="legal-doc" lang="ru">
       <h1>Политика конфиденциальности</h1>
       <p className="legal-subtitle">электронной библиотеки «Хирад»</p>
@@ -105,7 +105,7 @@ const Privacy = () => (
       <h2>10. Изменения Политики</h2>
       <p>Оператор вправе изменять Политику. Новая редакция вступает в силу с момента публикации на странице <Link to="/privacy">khirad.ru/privacy</Link>.</p>
     </article>
-  </div>
+  </LegalShell>
 )
 
 export default Privacy

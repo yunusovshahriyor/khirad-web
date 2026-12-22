@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
 import { SELLER as S, OFFER_DATE } from '../lib/seller'
-import '../styles/Legal.css'
+import LegalShell from '../components/LegalShell'
 
 // Публичная оферта (бо русӣ — барои ЮKassa ва банкҳо). Маълумоти фурӯшанда: src/lib/seller.js
 const PH = <span className="legal-missing">[будет указано]</span>
 
 const Oferta = () => (
-  <div className="legal-page">
+  <LegalShell title="Оферта">
     <article className="legal-doc" lang="ru">
       <h1>Публичная оферта</h1>
       <p className="legal-subtitle">о предоставлении доступа к электронной библиотеке «Хирад»</p>
@@ -90,7 +90,7 @@ const Oferta = () => (
         Telegram: <a href="https://t.me/shahriyor_yunusov" target="_blank" rel="noopener noreferrer">@shahriyor_yunusov</a><br />
         Сайт: <Link to="/">khirad.ru</Link></p>
     </article>
-  </div>
+  </LegalShell>
 )
 
 export default Oferta

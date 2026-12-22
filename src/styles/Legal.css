@@ -25,3 +25,47 @@
 .legal-table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .legal-table th, .legal-table td { border: 1px solid rgba(127, 127, 127, 0.3); padding: 8px 10px; text-align: left; vertical-align: top; }
 .legal-table th { background: rgba(127, 127, 127, 0.08); }
+
+/* ── Телефон: экрани барнома ── */
+.legal-m { min-height: 100vh; min-height: 100dvh; background: var(--mh-bg); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.legal-topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  background: rgba(245, 243, 238, 0.9);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+.legal-topbar h1 { flex: 1; margin: 0; text-align: center; font-size: 17px; font-weight: 750; color: var(--mh-ink); }
+.legal-topbar-spacer { width: 42px; flex: none; }
+.legal-m .legal-back {
+  width: 42px; height: 42px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--mh-surface); box-shadow: 0 0 0 1px var(--mh-line); color: var(--mh-ink);
+}
+.legal-back svg { width: 20px; height: 20px; }
+.legal-m-wrap { padding: 6px 12px 0; }
+.legal-m .legal-doc {
+  box-sizing: border-box;
+  padding: 22px 18px 18px;
+  border-radius: 22px;
+  background: var(--mh-surface);
+  box-shadow: 0 0 0 1px var(--mh-line);
+  font-size: 14.5px; line-height: 1.6; color: #2a3532;
+  overflow-wrap: anywhere;
+}
+.legal-m .legal-doc h1 { font-size: 22px; letter-spacing: -0.01em; color: var(--mh-ink); }
+.legal-m .legal-doc .legal-subtitle { font-size: 15px; font-weight: 600; color: var(--mh-muted); opacity: 1; line-height: 1.4; }
+.legal-m .legal-doc .legal-date {
+  display: inline-block; margin: 6px 0 18px; padding: 4px 10px; border-radius: 999px;
+  background: var(--mh-brand-soft); color: var(--mh-brand-deep); font-size: 12px; font-weight: 600; opacity: 1;
+}
+.legal-m .legal-doc h2 {
+  font-size: 16px; margin: 24px 0 8px; padding-top: 18px; color: var(--mh-ink);
+  border-top: 1px solid var(--mh-line);
+}
+.legal-m .legal-doc p { margin: 0 0 9px; }
+.legal-m .legal-doc ul { padding-left: 20px; }
+.legal-m .legal-doc a { color: var(--mh-brand); text-decoration: underline; text-underline-offset: 2px; }
+.legal-m .legal-table { font-size: 13px; }
+.legal-m .legal-table th, .legal-m .legal-table td { padding: 7px 8px; border-color: var(--mh-line); }
