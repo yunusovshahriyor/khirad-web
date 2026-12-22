@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { getPaymentStatus, lastPayment } from '../lib/payments'
+import useIsMobile from '../hooks/useIsMobile'
+import '../styles/MobileHome.css'
 import '../styles/PaymentResult.css'
 
 // Саҳифае ки ЮKassa баъд аз пардохт корбарро ба он бармегардонад: /payment?order=<id>
@@ -12,6 +14,7 @@ const MAX_WAIT_MS = 90000
 const PaymentResult = () => {
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const orderId = params.get('order') || lastPayment()?.orderId || ''
   const [state, setState] = useState({ status: 'checking' })
   const started = useRef(Date.now())
@@ -43,7 +46,16 @@ const PaymentResult = () => {
   const s = state.status
   const isBook = state.kind === 'book' && state.bookId
   return (
-    <div className="pay-page">
+    <div className={isMobile ? 'mobile-home pay-page pay-m' : 'pay-page'}>
+      {isMobile && (
+        <header className="pay-topbar">
+          <span className="pay-topbar-spacer" />
+          <h1>Натиҷаи пардохт</h1>
+          <button type="button" className="pay-close" aria-label="Пӯшидан" onClick={() => navigate('/', { replace: true })}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </header>
+      )}
       <div className={`pay-card pay-${s}`}>
         <div className="pay-icon" aria-hidden="true">
           {s === 'succeeded' ? '✓' : s === 'canceled' || s === 'error' || s === 'mismatch' ? '!' : ''}

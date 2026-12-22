@@ -33,7 +33,7 @@ const Layout = ({ children }) => {
   }, [location.pathname, location.search])
 
   // Саҳифаи асосӣ ва саҳифаи китоб дар мобил сарлавҳаи худашро доранд
-  const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register', '/subscription']
+  const APP_SCREENS = ['/', '/my-books', '/search', '/books', '/categories', '/authors', '/favorites', '/profile', '/contact', '/notifications', '/login', '/register', '/subscription', '/payment']
   const isAppHome = isMobile && (APP_SCREENS.includes(location.pathname) || (isBookDetailPage && !isBookReadPage))
   // Менюи поён танҳо дар 5 саҳифаи асосӣ (ҷадвалҳои худи меню) намоён аст.
   // Саҳифаҳои дохилӣ (китоб, рӯйхатҳо, категорияҳо, муаллифон, тамос, огоҳиномаҳо,
