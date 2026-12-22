@@ -927,9 +927,9 @@ const BookDetail = () => {
         ? { label: 'Гӯш кардан', icon: DIcon.head, onClick: handleMobileListen }
         : { label: 'Хондан', icon: DIcon.read, onClick: handleMobileRead }
     const secondary = []
-    if (!canOpen && hasPdf) secondary.push({ key: 'demo', label: 'Хондани порча ройгон', icon: DIcon.read, onClick: handleMobileRead })
+    if (!canOpen && hasPdf) secondary.push({ key: 'demo', label: 'Хондани порча ройгон', short: 'Порчаи ройгон', icon: DIcon.read, onClick: handleMobileRead })
     if (canOpen && isAudioBook && realTracks.length && hasPdf) secondary.push({ key: 'read', label: 'Хондан', icon: DIcon.read, onClick: handleMobileRead })
-    if (!canOpen && isAudioBook && realTracks.length) secondary.push({ key: 'listen', label: 'Гӯш кардани боби аввал', icon: DIcon.head, onClick: handleMobileListen })
+    if (!canOpen && isAudioBook && realTracks.length) secondary.push({ key: 'listen', label: 'Гӯш кардани боби аввал', short: 'Боби аввал', icon: DIcon.head, onClick: handleMobileListen })
 
     return (
       <div className="bdd">
@@ -993,22 +993,20 @@ const BookDetail = () => {
               {canOpen ? 'Китоб барои шумо пурра кушода аст' : `${isAudioBook && hasPdf ? 'Матн ва аудио' : isAudioBook ? 'Аудиокитоб' : 'Китоб'} — абадӣ дар ҳисоби шумо`}
             </p>
             <button type="button" className="bdd-btn" onClick={primary.onClick}>{primary.icon} {primary.label}</button>
-            {secondary.map((s) => (
-              <button key={s.key} type="button" className="bdd-btn ghost" onClick={s.onClick}>{s.icon} {s.label}</button>
-            ))}
-            {!canOpen && (
-              <>
-                <div className="bdd-or"><span>ё</span></div>
-                <Link to="/subscription" className="bdd-subrow">
-                  <div><b>Бо обуна хонед</b><small>Ҳамаи китобҳо ва аудиокитобҳо</small></div>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </>
+            {secondary.length > 0 && (
+              <div className={`bdd-sec n${secondary.length}`}>
+                {secondary.map((s) => (
+                  <button key={s.key} type="button" className="bdd-btn ghost" onClick={s.onClick} title={s.label}>{s.icon} {secondary.length > 1 && s.short ? s.short : s.label}</button>
+                ))}
+              </div>
             )}
-            <ul className="bdd-buy-l">
-              {!canOpen && <li>{DIcon.shield} МИР · Visa · Mastercard · СБП · Telegram</li>}
-              <li>{DIcon.device} Дар сайт ва барномаи Android</li>
-            </ul>
+            {!canOpen && (
+              <Link to="/subscription" className="bdd-subrow">
+                <span>ё <b>бо обуна</b> — ҳамаи китобҳо</span>
+                <i aria-hidden="true">→</i>
+              </Link>
+            )}
+            <p className="bdd-buy-l">{DIcon.shield}{canOpen ? 'Дар сайт ва барномаи Android' : 'Корт, СБП ё Telegram · сайт ва Android'}</p>
             <div className="bdd-ic">
               <button type="button" className={isFavorite ? 'on' : ''} onClick={handleFavorite} title={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо'}>
                 {DIcon.heart}<span>{isFavorite ? 'Писандида' : 'Писандидан'}</span>

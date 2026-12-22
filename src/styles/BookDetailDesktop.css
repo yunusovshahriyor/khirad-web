@@ -22,68 +22,68 @@
 .bdd-crumbs a:hover { color: var(--g) }
 .bdd-crumbs b { color: var(--ink); font-weight: 600; max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
-.bdd-top { display: grid; grid-template-columns: 340px minmax(0, 1fr) 330px; gap: 48px; align-items: start; margin-top: 26px }
+.bdd-top { display: grid; grid-template-columns: 300px minmax(0, 1fr) 310px; gap: 40px; align-items: start; margin-top: 20px }
 
 /* Муқова */
-.bdd-art { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 34px; position: sticky; top: 100px }
-.bdd-art-bg { position: absolute; top: 0; left: 0; right: 0; height: 450px; border-radius: 32px; overflow: hidden; background: linear-gradient(160deg, #E7DCC8, #D9CBB1) }
+.bdd-art { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 28px; position: sticky; top: 96px }
+.bdd-art-bg { position: absolute; top: 0; left: 0; right: 0; height: 380px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, #E7DCC8, #D9CBB1) }
 .bdd-art-blur { width: 100%; height: 100%; object-fit: cover; filter: blur(38px) saturate(1.2); opacity: .55; transform: scale(1.3) }
 .bdd-cv { position: relative; aspect-ratio: 2/3; border-radius: 4px 10px 10px 4px; overflow: hidden; background: linear-gradient(160deg, #D9E8E3, #B9D3CB); box-shadow: 0 18px 28px -16px rgba(26, 36, 32, .55), 0 0 0 1px rgba(26, 36, 32, .06) }
 .bdd-cv img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block }
 .bdd-cv::after { content: ''; position: absolute; z-index: 2; inset: 0 auto 0 0; width: 11px; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(255, 255, 255, .14) 55%, transparent) }
 .bdd-cv-ph { position: absolute; inset: 0; display: grid; place-items: center; font: 600 48px var(--serif); color: rgba(23, 61, 53, .45) }
-.bdd-main-cv { width: 262px; border-radius: 5px 14px 14px 5px; box-shadow: 0 40px 60px -24px rgba(26, 36, 32, .7); transform: rotate(-2deg); transition: transform .3s ease }
+.bdd-main-cv { width: 224px; border-radius: 5px 14px 14px 5px; box-shadow: 0 40px 60px -24px rgba(26, 36, 32, .7); transform: rotate(-2deg); transition: transform .3s ease }
 .bdd-main-cv:hover { transform: rotate(0) translateY(-4px) }
 .bdd-main-cv .bdd-cv-ph { font-size: 96px }
-.bdd-fmt { position: relative; display: flex; gap: 6px; margin-top: 40px; padding: 5px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
-.bdd-fmt span { display: flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--gd); background: var(--gs) }
+.bdd-fmt { position: relative; display: flex; gap: 6px; margin-top: 30px; padding: 0; box-shadow: none !important; background: none !important; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.bdd-fmt span { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--gd); background: var(--gs) }
 
 /* Мобайн */
-.bdd-main { padding-top: 22px; min-width: 0 }
-.bdd-h { font-size: clamp(38px, 3.6vw, 56px); line-height: 1.08; margin: 12px 0 12px !important; color: var(--ink) }
-.bdd-a { font-size: 18px; color: var(--mut) }
+.bdd-main { padding-top: 14px; min-width: 0 }
+.bdd-h { font-size: clamp(32px, 3vw, 44px); line-height: 1.1; margin: 8px 0 8px !important; color: var(--ink) }
+.bdd-a { font-size: 16px; color: var(--mut) }
 .bdd-a a { color: var(--g); font-weight: 600 }
 .bdd-a a:hover { text-decoration: underline }
-.bdd-facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 30px 0; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
-.bdd-facts div { padding: 16px 20px; border-left: 1px solid var(--line); min-width: 0 }
+.bdd-facts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 22px 0; border-radius: 16px; max-width: 560px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.bdd-facts div { padding: 11px 16px; border-left: 1px solid var(--line); min-width: 0 }
 .bdd-facts div:first-child { border-left: 0 }
-.bdd-facts b { display: flex; align-items: baseline; gap: 4px; font: 600 23px var(--serif); white-space: nowrap }
+.bdd-facts b { display: flex; align-items: baseline; gap: 4px; font: 600 19px var(--serif); white-space: nowrap }
 .bdd-facts b svg { width: 17px; height: 17px; color: var(--gold); align-self: center }
 .bdd-facts b small { font: 600 13px var(--sans); color: var(--mut); margin-right: 3px }
-.bdd-facts > div > small { color: var(--mut); font-size: 13px }
-.bdd-desc { font: 400 17.5px/1.75 var(--serif); color: #36403C; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden }
+.bdd-facts > div > small { color: var(--mut); font-size: 12px }
+.bdd-desc { font: 400 16px/1.7 var(--serif); color: #36403C; max-width: 620px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
 .bdd-desc.open { display: block }
-.bdd-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px }
-.bdd-tags a, .bdd-tags span { padding: 6px 13px; border-radius: 999px; background: var(--paper2); font-size: 13.5px; font-weight: 500; color: var(--ink) }
+.bdd-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px }
+.bdd-tags a, .bdd-tags span { padding: 5px 12px; border-radius: 999px; background: var(--paper2); font-size: 13px; font-weight: 500; color: var(--ink) }
 .bdd-tags a:hover { background: var(--gs); color: var(--gd) }
 
 /* Корти харид */
-.bdd-buy { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 10px; padding: 26px; border-radius: 26px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -36px rgba(26, 36, 32, .45) }
+.bdd-buy { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 9px; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -36px rgba(26, 36, 32, .45) }
 .bdd-price { display: flex; align-items: baseline; gap: 6px }
-.bdd-price b { font: 600 50px/1 var(--serif) }
-.bdd-price span { font-size: 18px; color: var(--mut); font-weight: 600 }
+.bdd-price b { font: 600 38px/1 var(--serif) }
+.bdd-price span { font-size: 15px; color: var(--mut); font-weight: 600 }
 .bdd-price s { font: 500 20px var(--serif); color: var(--mut); margin-right: 4px }
 .bdd-price em { margin-left: auto; align-self: center; padding: 4px 10px; border-radius: 999px; background: #FBE3D3; color: #A4461A; font: 700 13px var(--sans); font-style: normal }
-.bdd-owned { display: flex; align-items: center; gap: 10px; font: 600 24px var(--serif); color: var(--gd) }
+.bdd-owned { display: flex; align-items: center; gap: 10px; font: 600 21px var(--serif); color: var(--gd) }
 .bdd-owned svg { width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: var(--gs); color: var(--g) }
-.bdd-buy-s { color: var(--mut); font-size: 14px; margin-bottom: 8px !important }
-.bdd-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--g); color: #fff; font: 600 15.5px var(--sans); cursor: pointer; box-shadow: 0 12px 24px -14px rgba(23, 61, 53, .9); transition: background .15s, transform .15s }
+.bdd-buy-s { color: var(--mut); font-size: 13px; margin: -2px 0 6px !important }
+.bdd-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 46px; border: 0; border-radius: 13px; background: var(--g); color: #fff; font: 600 15px var(--sans); cursor: pointer; box-shadow: 0 12px 24px -14px rgba(23, 61, 53, .9); transition: background .15s, transform .15s }
 .bdd-btn:hover { background: var(--gd); transform: translateY(-1px) }
 .bdd-btn.ghost { background: transparent; color: var(--g); box-shadow: inset 0 0 0 1.5px #BFD6CD }
 .bdd-btn.ghost:hover { background: var(--gs) }
-.bdd-or { position: relative; text-align: center; color: var(--mut); font-size: 13px; margin: 4px 0 }
-.bdd-or::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line) }
-.bdd-or span { position: relative; padding: 0 12px; background: var(--card) }
-.bdd-subrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--golds); transition: background .15s }
+.bdd-sec { display: grid; gap: 8px }
+.bdd-sec.n2 { grid-template-columns: 1fr 1fr }
+.bdd-sec .bdd-btn { height: 42px; font-size: 13.5px; gap: 7px; padding: 0 8px; white-space: nowrap }
+.bdd-sec .bdd-btn svg { width: 16px; height: 16px }
+.bdd-subrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; padding: 11px 14px; border-radius: 13px; background: var(--golds); color: #5A3F26 !important; font-size: 14px; transition: background .15s }
 .bdd-subrow:hover { background: #F1DDBA }
-.bdd-subrow b { display: block; color: #4A3322; font-size: 15px }
-.bdd-subrow small { color: #7A6046; font-size: 13px }
-.bdd-subrow span { font-size: 20px; color: #94591A }
-.bdd-buy-l { list-style: none; display: grid; gap: 9px; margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut) }
-.bdd-buy-l li { display: flex; gap: 10px; align-items: center }
-.bdd-buy-l svg { color: var(--g) }
-.bdd-ic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px }
-.bdd-ic button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px; border: 0; border-radius: 12px; background: none; color: #4A5450; font: 500 12px var(--sans); cursor: pointer; transition: background .15s, color .15s }
+.bdd-subrow b { color: #4A3322 }
+.bdd-subrow i { font-style: normal; font-size: 17px; color: #94591A; transition: transform .15s }
+.bdd-subrow:hover i { transform: translateX(3px) }
+.bdd-buy-l { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 4px !important; font-size: 12.5px; color: var(--mut) }
+.bdd-buy-l svg { width: 15px !important; height: 15px !important; color: var(--g2) }
+.bdd-ic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line) }
+.bdd-ic button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: #4A5450; font: 500 12px var(--sans); cursor: pointer; transition: background .15s, color .15s }
 .bdd-ic button:hover { background: #F0ECE3; color: var(--ink) }
 .bdd-ic button.on { color: var(--g) }
 .bdd-ic button.on svg { fill: currentColor }
@@ -142,20 +142,23 @@
 .bdd-comments { max-width: 860px }
 
 @media (max-width: 1300px) {
-  .bdd-top { grid-template-columns: 280px minmax(0, 1fr) 300px; gap: 32px }
-  .bdd-main-cv { width: 220px }
-  .bdd-art-bg { height: 380px }
+  .bdd-top { grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 30px }
+  .bdd-main-cv { width: 196px }
+  .bdd-art-bg { height: 336px }
   .bdd-author { grid-template-columns: 96px minmax(0, 1fr) }
   .bdd-ava { width: 96px; height: 96px }
   .bdd-author-books { grid-column: 1 / -1 }
   .bdd-row { grid-auto-columns: calc((100% - 4 * 22px) / 5); gap: 22px }
 }
 @media (max-width: 1140px) {
-  .bdd-top { grid-template-columns: 240px minmax(0, 1fr) }
-  .bdd-buy { grid-column: 1 / -1; position: static }
-  .bdd-art { position: static }
+  .bdd-top { grid-template-columns: 230px minmax(0, 1fr); row-gap: 24px }
+  .bdd-art { position: relative; top: auto; grid-row: span 2 }
+  .bdd-main-cv { width: 184px }
+  .bdd-art-bg { height: 316px }
+  .bdd-fmt { flex-wrap: wrap; justify-content: center }
+  .bdd-buy { grid-column: 2; position: static; max-width: 440px }
   .bdd-tracks { grid-template-columns: 1fr }
 }
 @media (prefers-reduced-motion: reduce) { .bdd * { animation: none !important; transition: none !important } }
-.bdd-h.long { font-size: clamp(32px, 2.8vw, 42px) }
+.bdd-h.long { font-size: clamp(28px, 2.4vw, 36px) }
 @media (min-width: 1024px) { .tn-links a, .tn-links a:hover { text-decoration: none !important } }
