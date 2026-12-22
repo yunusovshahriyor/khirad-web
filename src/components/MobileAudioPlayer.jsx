@@ -6,15 +6,15 @@ import { auth } from '../firebase/config'
 import { saveCloudAudio } from '../lib/readingProgress'
 import { ensureAnalyser, getAnalyser } from '../audio/analyser'
 
-const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
-const SLEEP_OPTIONS = [
+export const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2]
+export const SLEEP_OPTIONS = [
   { value: 15, label: '15 дақиқа' },
   { value: 30, label: '30 дақиқа' },
   { value: 45, label: '45 дақиқа' },
   { value: 60, label: '1 соат' },
   { value: 'end', label: 'Охири боб' }
 ]
-const RATE_KEY = 'khirad-audio-rate'
+export const RATE_KEY = 'khirad-audio-rate'
 const POS_KEY = 'khirad-audio-positions'
 
 export const fmt = (s) => {
@@ -26,7 +26,7 @@ export const fmt = (s) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
 }
 
-const parseDuration = (str) => {
+export const parseDuration = (str) => {
   if (!str || typeof str !== 'string') return 0
   const parts = str.split(':').map(Number)
   if (parts.some(isNaN)) return 0
@@ -37,7 +37,7 @@ const parseDuration = (str) => {
 export const readSavedPosition = (bookId) => {
   try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}')[bookId] || null } catch { return null }
 }
-const savePosition = (book, trackId, time, duration, force = false) => {
+export const savePosition = (book, trackId, time, duration, force = false) => {
   const bookId = book?.id
   if (!bookId) return
   try {
