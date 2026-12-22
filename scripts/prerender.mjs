@@ -105,16 +105,14 @@ const page = (template, { route, title, desc, image, type = 'website', noindex, 
     .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(d)}" />`)
     .replace('</head>', `    ${head}\n  </head>`)
     // Матни саҳифа барои ботҳое, ки JavaScript иҷро намекунанд; React онро ҳангоми боршавӣ иваз мекунад
-    .replace('<div id="root"></div>', `<div id="root">${body || `<main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#15201d"><h1>${esc(title)}</h1><p>${esc(d)}</p></main>`}</div>`)
+    .replace('<!--seo-->', `<main class="boot-seo">${body || `<h1>${esc(title)}</h1><p>${esc(d)}</p>`}</main>`)
 }
 
-const bookBody = (b, desc) => `<main style="max-width:640px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#15201d">
-${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)}" width="160" style="border-radius:10px" />` : ''}
+const bookBody = (b, desc) => `${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)}" width="160" loading="lazy" />` : ''}
 <h1>${esc(b.title)}</h1>
 ${b.author ? `<p><b>Муаллиф:</b> ${esc(b.author)}</p>` : ''}
 <p>${esc(desc)}</p>
-<p><a href="/books">Ҳамаи китобҳо</a></p>
-</main>`
+<p><a href="/books">Ҳамаи китобҳо</a></p>`
 
 const write = async (route, html) => {
   // GitHub Pages /books-ро аз books.html медиҳад (бе редирект ва бо рамзи 200)
