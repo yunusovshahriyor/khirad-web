@@ -1435,93 +1435,102 @@ const BookDetail = () => {
               </button>
             </div>
 
-            <div className="purchase-popup-content">
-              {/* Маълумоти китоб */}
-              <div className="purchase-book-info">
-                <h3 className="purchase-book-title">{book?.title || 'Номи китоб'}</h3>
-                <p className="purchase-book-author">{book?.author || 'Муаллиф'}</p>
-              </div>
-
-              {/* Маълумоти нарх */}
-              {(() => {
-                const priceInfo = calculatePrice()
-                return (
-                  <div className="purchase-price-section">
-                    <div className="purchase-price-row">
-                      <span className="purchase-price-label">Нархи аслӣ:</span>
-                      <span className="purchase-price-value">{priceInfo.original.toFixed(2)} Сомонӣ</span>
-                    </div>
-                    {priceInfo.discount > 0 && (
-                      <div className="purchase-price-row purchase-discount-row">
-                        <span className="purchase-price-label">Тахфиф:</span>
-                        <span className="purchase-discount-badge">-{priceInfo.discount}% тахфиф</span>
+            {(() => {
+              const priceInfo = calculatePrice()
+              const smn = (n) => `${Number.isInteger(n) ? n : n.toFixed(2)} смн`
+              const card = cardPaymentEnabled()
+              return (
+                <div className="pp">
+                  {/* Китоб ва нарх */}
+                  <div className="pp-book">
+                    {book?.cover && <img className="pp-cover" src={book.cover} alt="" />}
+                    <div className="pp-book-text">
+                      <h3>{book?.title || 'Номи китоб'}</h3>
+                      {book?.author && <p>{book.author}</p>}
+                      <div className="pp-price">
+                        <b>{smn(priceInfo.final)}</b>
+                        <span className="pp-rub">{fmtRub(priceInfo.final)}</span>
+                        {priceInfo.discount > 0 && (
+                          <>
+                            <s>{smn(priceInfo.original)}</s>
+                            <span className="pp-badge">−{priceInfo.discount}%</span>
+                          </>
+                        )}
                       </div>
-                    )}
-                    <div className="purchase-price-row purchase-final-row">
-                      <span className="purchase-price-label">Маблағи пардохт:</span>
-                      <span className="purchase-final-price">{priceInfo.final.toFixed(2)} Сомонӣ · {fmtRub(priceInfo.final)}</span>
                     </div>
                   </div>
-                )
-              })()}
 
-              {pendingRequest && (
-                <div className="purchase-pending">
-                  <b>Дархости шумо интизори тасдиқ аст</b>
-                  <span>
-                    Пардохти шумо{pendingRequest.requestedAt ? ` аз ${pendingRequest.requestedAt.toLocaleDateString('ru-RU')}` : ''} санҷида мешавад.
-                    Пас аз тасдиқ китоб худ кушода мешавад ва бот ба шумо хабар медиҳад.
-                  </span>
+                  {pendingRequest && (
+                    <div className="purchase-pending">
+                      <b>Дархости шумо интизори тасдиқ аст</b>
+                      <span>
+                        Пардохти шумо{pendingRequest.requestedAt ? ` аз ${pendingRequest.requestedAt.toLocaleDateString('ru-RU')}` : ''} санҷида мешавад.
+                        Пас аз тасдиқ китоб худ кушода мешавад ва бот ба шумо хабар медиҳад.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Пардохт бо корт */}
+                  {card && (
+                    <button type="button" className="pp-primary" onClick={handleCardPay} disabled={cardBusy}>
+                      {cardBusy ? <span className="pp-spin" aria-hidden="true" /> : (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19M6.5 15h4" /></svg>
+                      )}
+                      <span>{cardBusy ? 'Кушода мешавад…' : `Пардохт бо корт · ${fmtRub(priceInfo.final)}`}</span>
+                    </button>
+                  )}
+                  {card && <p className="pp-methods">МИР · Visa · Mastercard · СБП — китоб фавран кушода мешавад</p>}
+
+                  {card && <div className="pp-or"><span>ё</span></div>}
+
+                  {/* Пардохт бо сомонӣ тавассути боти Telegram */}
+                  <button type="button" className={card ? 'pp-option' : 'pp-primary'} onClick={handleBuy}>
+                    {card ? (
+                      <>
+                        <span className="pp-option-icon tg" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 4.2 2.9 11.4c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.3-1.5zM8.3 14.1l9.4-5.9c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.3-2-4.5z" /></svg>
+                        </span>
+                        <span className="pp-option-text">
+                          <b>{pendingRequest ? 'Боз ба боти Telegram' : 'Бо сомонӣ тавассути Telegram'}</b>
+                          <span>Душанбе Сити, Алиф, Т-Банк, Сбербанк</span>
+                        </span>
+                        <span className="pp-option-arrow" aria-hidden="true">›</span>
+                      </>
+                    ) : (
+                      <span>{pendingRequest ? 'Боз ба бот' : 'Идома дар Telegram'}</span>
+                    )}
+                  </button>
+
+                  <details className="pp-how">
+                    <summary>Пардохт тавассути Telegram чӣ тавр мегузарад?</summary>
+                    <ol>
+                      <li>Боти <b>Хирад</b> кушода мешавад — «Start»-ро пахш кунед.</li>
+                      <li>Бот маълумоти пардохтро мефиристад.</li>
+                      <li>Пас аз пардохт «✅ Ман пардохт кардам»-ро пахш кунед.</li>
+                      <li>Пас аз тасдиқ китоб дар сайт ва барнома худ кушода мешавад.</li>
+                    </ol>
+                  </details>
+
+                  {/* Обуна ҳамчун роҳи дигар */}
+                  <button
+                    type="button"
+                    className="pp-option pp-sub"
+                    onClick={() => { handleClosePurchasePopup(); navigate('/subscription') }}
+                  >
+                    <span className="pp-option-icon sub" aria-hidden="true">★</span>
+                    <span className="pp-option-text">
+                      <b>Ё обуна шавед</b>
+                      <span>Ҳамаи китобҳои пулакӣ — аз 29 смн дар як моҳ</span>
+                    </span>
+                    <span className="pp-option-arrow" aria-hidden="true">›</span>
+                  </button>
+
+                  <p className="pp-legal">
+                    Бо идома додани харид шумо шартҳои <Link to="/oferta" onClick={handleClosePurchasePopup}>оферта</Link>-ро қабул мекунед.
+                  </p>
                 </div>
-              )}
-
-              {cardPaymentEnabled() && (
-                <button type="button" className="purchase-card-pay" onClick={handleCardPay} disabled={cardBusy}>
-                  <span className="purchase-card-pay-main">
-                    {cardBusy ? 'Саҳифаи пардохт кушода мешавад…' : `Пардохт бо корт · ${fmtRub(calculatePrice().final)}`}
-                  </span>
-                  <span className="purchase-card-pay-sub">МИР, Visa, Mastercard ё СБП — китоб фавран кушода мешавад</span>
-                </button>
-              )}
-
-              {/* Тарзи харид: тавассути боти Хирад дар Telegram (мисли барнома) */}
-              <div className="purchase-bot-steps">
-                <h4 className="purchase-payment-title">{cardPaymentEnabled() ? 'Ё бо сомонӣ тавассути Telegram' : 'Чӣ тавр харидан мумкин аст'}</h4>
-                <ol>
-                  <li>Боти <b>Хирад</b> дар Telegram кушода мешавад — «Start»-ро пахш кунед.</li>
-                  <li>Бот маълумоти пардохтро мефиристад: Душанбе Сити, Алиф, Т-Банк, Сбербанк.</li>
-                  <li>Пас аз пардохт дар бот «✅ Ман пардохт кардам»-ро пахш кунед.</li>
-                  <li>Пас аз тасдиқ китоб дар сайт ва барнома худ кушода мешавад.</li>
-                </ol>
-                <p className="purchase-legal-note">
-                  Бо идома додани харид шумо шартҳои <Link to="/oferta" onClick={handleClosePurchasePopup}>оферта</Link>-ро қабул мекунед.
-                </p>
-              </div>
-            </div>
-
-            {/* Обуна ҳамчун роҳи дигар */}
-            <button
-              type="button"
-              className="purchase-sub-offer"
-              onClick={() => { handleClosePurchasePopup(); navigate('/subscription') }}
-            >
-              <span className="purchase-sub-offer-icon">★</span>
-              <span className="purchase-sub-offer-text">
-                <b>Ё обуна шавед</b>
-                <span>Ҳамаи китобҳои пулакӣ — аз 29 смн дар як моҳ</span>
-              </span>
-              <span className="purchase-sub-offer-arrow">›</span>
-            </button>
-
-            {/* Тугмаҳо */}
-            <div className="purchase-popup-actions">
-              <button className="purchase-btn-cancel" onClick={handleClosePurchasePopup}>
-                Бекор кардан
-              </button>
-              <button className="purchase-btn-buy" onClick={handleBuy}>
-                {pendingRequest ? 'Боз ба бот' : 'Идома дар Telegram'}
-              </button>
-            </div>
+              )
+            })()}
           </div>
         </div>
       )}
