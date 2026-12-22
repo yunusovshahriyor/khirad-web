@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import '../styles/BookDetail.css'
 import '../styles/BookDetailMobile.css'
+import '../styles/BookDetailDesktop.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { bookTitle, setTitle } from '../lib/pageTitle'
 import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, removeFromWaitingPurchase, userHasBookAccess, getPendingBookRequest } from '../firebase/services/usersService'
@@ -877,6 +878,227 @@ const BookDetail = () => {
         </div>
       ))
 
+  // ── Саҳифаи китоб барои компютер («китобхонаи гарм»); версияи мобилӣ — mobileHero ──
+  const deadCover = (url) => !url || String(url).startsWith('/api/placeholder') || String(url).includes('firebasestorage.googleapis.com')
+  const dCover = (b, className = '') => (
+    <div className={`bdd-cv ${className}`}>
+      {!deadCover(b?.cover)
+        ? <img src={b.cover} alt={b.title || ''} loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+        : null}
+      <span className="bdd-cv-ph">{String(b?.title || '?').slice(0, 1)}</span>
+    </div>
+  )
+  const DIcon = {
+    read: <svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" /></svg>,
+    head: <svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2" /><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z" /></svg>,
+    bag: <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>,
+    play: <svg viewBox="0 0 24 24" className="fill"><path d="M8 5v14l11-7z" /></svg>,
+    pause: <svg viewBox="0 0 24 24" className="fill"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>,
+    lock: <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
+    heart: <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" /></svg>,
+    mark: <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>,
+    share: <svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><path d="m16 6-4-4-4 4" /><path d="M12 2v13" /></svg>,
+    shield: <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg>,
+    device: <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M11 18h2" /></svg>,
+    check: <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg>,
+    star: <svg viewBox="0 0 24 24" className="fill"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /></svg>
+  }
+  const desktopPage = !isMobile && (() => {
+    const cats = bookCategories(book)
+    const coverFirst = (list) => [...list].sort((x, y) => deadCover(x.cover) - deadCover(y.cover))
+    const realTracks = Array.isArray(book.audioTracks) ? book.audioTracks : []
+    const price = getPriceInfo(book)
+    const pages = book.pages || book.pageCount
+    const authorName = author?.name || book.author || ''
+    const authorImage = author ? (author.image || author.imageUrl || '') : ''
+    const authorInfo = String(author?.info || author?.bio || '').trim()
+    const initials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+    const facts = [
+      Number(book.rating) > 0 && { v: <>{DIcon.star}{Number(book.rating).toFixed(1)}</>, l: 'баҳо' },
+      isAudioBook && shownDuration && { v: renderDuration(shownDuration), l: 'давомнокӣ' },
+      realTracks.length > 0 && { v: realTracks.length, l: 'боб' },
+      pages && { v: pages, l: 'саҳифа' },
+      { v: Number(book.reads) || 0, l: 'мутолиа' },
+      (book.year || book.publishedYear) && { v: book.year || book.publishedYear, l: 'соли табъ' }
+    ].filter(Boolean).slice(0, 4)
+    const primary = !canOpen
+      ? { label: pendingRequest ? 'Интизори тасдиқ' : 'Харидан', icon: DIcon.bag, onClick: handleBuyClick }
+      : isAudioBook && realTracks.length
+        ? { label: 'Гӯш кардан', icon: DIcon.head, onClick: handleMobileListen }
+        : { label: 'Хондан', icon: DIcon.read, onClick: handleMobileRead }
+    const secondary = []
+    if (!canOpen && hasPdf) secondary.push({ key: 'demo', label: 'Хондани порча ройгон', icon: DIcon.read, onClick: handleMobileRead })
+    if (canOpen && isAudioBook && realTracks.length && hasPdf) secondary.push({ key: 'read', label: 'Хондан', icon: DIcon.read, onClick: handleMobileRead })
+    if (!canOpen && isAudioBook && realTracks.length) secondary.push({ key: 'listen', label: 'Гӯш кардани боби аввал', icon: DIcon.head, onClick: handleMobileListen })
+
+    return (
+      <div className="bdd">
+        <nav className="bdd-crumbs" aria-label="Роҳ">
+          <Link to="/">Асосӣ</Link><span>›</span>
+          {cats[0] && <><Link to={`/books?category=${encodeURIComponent(cats[0])}`}>{cats[0]}</Link><span>›</span></>}
+          <b>{book.title}</b>
+        </nav>
+
+        <section className="bdd-top">
+          <div className="bdd-art">
+            <div className="bdd-art-bg">
+              {!deadCover(book.cover) && <img className="bdd-art-blur" src={book.cover} alt="" aria-hidden="true" />}
+            </div>
+            {dCover(book, 'bdd-main-cv')}
+            <div className="bdd-fmt">
+              {(hasPdf || !isAudioBook) && <span>{DIcon.read} Матн</span>}
+              {isAudioBook && <span>{DIcon.head} Аудио{shownDuration ? ` · ${shownDuration}` : ''}</span>}
+            </div>
+          </div>
+
+          <div className="bdd-main">
+            {cats.length > 0 && <span className="bdd-eyebrow">{cats.join(' · ')}</span>}
+            <h1 className={`bdd-h ${String(book.title || '').length > 34 ? 'long' : ''}`}>{book.title}</h1>
+            <p className="bdd-a">
+              {book.author ? <Link to={`/books?author=${encodeURIComponent(book.author)}`}>{book.author}</Link> : 'Муаллиф номаълум'}
+              {(book.narrator || book.voiceRecorder) && <span> · Сапти овоз: {book.narrator || book.voiceRecorder}</span>}
+            </p>
+            <div className="bdd-facts">
+              {facts.map((f, i) => <div key={i}><b>{f.v}</b><small>{f.l}</small></div>)}
+            </div>
+            {book.description && (
+              <div className="bdd-desc-wrap">
+                <p className={`bdd-desc ${isDescriptionExpanded ? 'open' : ''}`}>{book.description}</p>
+                {shouldShowDescriptionToggle && (
+                  <button type="button" className="bdd-link" onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}>
+                    {isDescriptionExpanded ? 'Камтар' : 'Бештар хондан'}
+                  </button>
+                )}
+              </div>
+            )}
+            {(book.publisher || cats.length > 0) && (
+              <div className="bdd-tags">
+                {cats.map((c) => <Link key={c} to={`/books?category=${encodeURIComponent(c)}`}>{c}</Link>)}
+                {book.publisher && <span>Ношир: {book.publisher}</span>}
+              </div>
+            )}
+          </div>
+
+          <aside className="bdd-buy">
+            {canOpen ? (
+              <div className="bdd-owned">{DIcon.check} {isFreeBook ? 'Китоби ройгон' : 'Дар ҳисоби шумо'}</div>
+            ) : (
+              <div className="bdd-price">
+                {price.onSale && <s>{price.original}</s>}
+                <b>{price.final}</b><span>смн</span>
+                {price.onSale && price.discount > 0 && <em>−{price.discount}%</em>}
+              </div>
+            )}
+            <p className="bdd-buy-s">
+              {canOpen ? 'Китоб барои шумо пурра кушода аст' : `${isAudioBook && hasPdf ? 'Матн ва аудио' : isAudioBook ? 'Аудиокитоб' : 'Китоб'} — абадӣ дар ҳисоби шумо`}
+            </p>
+            <button type="button" className="bdd-btn" onClick={primary.onClick}>{primary.icon} {primary.label}</button>
+            {secondary.map((s) => (
+              <button key={s.key} type="button" className="bdd-btn ghost" onClick={s.onClick}>{s.icon} {s.label}</button>
+            ))}
+            {!canOpen && (
+              <>
+                <div className="bdd-or"><span>ё</span></div>
+                <Link to="/subscription" className="bdd-subrow">
+                  <div><b>Бо обуна хонед</b><small>Ҳамаи китобҳо ва аудиокитобҳо</small></div>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </>
+            )}
+            <ul className="bdd-buy-l">
+              {!canOpen && <li>{DIcon.shield} МИР · Visa · Mastercard · СБП · Telegram</li>}
+              <li>{DIcon.device} Дар сайт ва барномаи Android</li>
+            </ul>
+            <div className="bdd-ic">
+              <button type="button" className={isFavorite ? 'on' : ''} onClick={handleFavorite} title={isFavorite ? 'Аз писандидаҳо нест кардан' : 'Ба писандидаҳо'}>
+                {DIcon.heart}<span>{isFavorite ? 'Писандида' : 'Писандидан'}</span>
+              </button>
+              <button type="button" className={isBookmarked ? 'on' : ''} onClick={handleBookmark} title={isBookmarked ? 'Аз нигоҳдоштаҳо нест кардан' : 'Нигоҳ доштан'}>
+                {DIcon.mark}<span>{isBookmarked ? 'Нигоҳдошта' : 'Нигоҳ доштан'}</span>
+              </button>
+              <button type="button" onClick={handleShare} title="Фиристодан">{DIcon.share}<span>Фиристодан</span></button>
+            </div>
+          </aside>
+        </section>
+
+        {isAudioBook && realTracks.length > 0 && (
+          <section className="bdd-block">
+            <div className="bdd-sh"><div><span className="bdd-eyebrow">Аудиокитоб</span><h2>Бобҳо</h2></div><small>{realTracks.length} боб{shownDuration ? ` · ${shownDuration}` : ''}</small></div>
+            <ol className="bdd-tracks">
+              {realTracks.map((track, i) => {
+                const isCur = currentTrack && String(currentTrack.id) === String(track.id)
+                const playingNow = isCur && isPlaying
+                const unlocked = isTrackUnlocked(track)
+                return (
+                  <li key={track.id ?? i}>
+                    <button type="button" className={`bdd-track ${isCur ? 'cur' : ''} ${unlocked ? '' : 'locked'}`} onClick={() => handlePlayTrack(track)}>
+                      <span className="bdd-tr-n">{playingNow ? <i className="bdd-eq"><u /><u /><u /></i> : String(i + 1).padStart(2, '0')}</span>
+                      <span className="bdd-tr-t"><b>{track.title || `Боби ${i + 1}`}</b>{track.subtitle && <small>{track.subtitle}</small>}</span>
+                      <span className="bdd-tr-d">{track.duration}</span>
+                      <span className="bdd-tr-p">{!unlocked ? DIcon.lock : playingNow ? DIcon.pause : DIcon.play}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        )}
+
+        {author && (
+          <section className="bdd-block">
+            <div className="bdd-author">
+              <Link to={`/books?author=${encodeURIComponent(authorName)}`} className="bdd-ava">
+                <span>{initials}</span>
+                {authorImage && !deadCover(authorImage) && <img src={authorImage} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
+              </Link>
+              <div className="bdd-author-b">
+                <span className="bdd-eyebrow">Муаллиф</span>
+                <h3><Link to={`/books?author=${encodeURIComponent(authorName)}`}>{authorName}</Link></h3>
+                <small>{authorBooks.length + 1} китоб дар Хирад</small>
+                {authorInfo && (
+                  <>
+                    <p className={`bdd-author-info ${isAuthorInfoExpanded ? 'open' : ''}`}>{authorInfo}</p>
+                    {authorInfo.length > 320 && (
+                      <button type="button" className="bdd-link" onClick={() => setIsAuthorInfoExpanded(!isAuthorInfoExpanded)}>
+                        {isAuthorInfoExpanded ? 'Камтар' : 'Бештар хондан'}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+              {authorBooks.length > 0 && (
+                <div className="bdd-author-books">
+                  {coverFirst(authorBooks).slice(0, 4).map((b) => (
+                    <Link key={b.id} to={`/book/${b.id}`} title={b.title}>{dCover(b)}</Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {similarBooks.length > 0 && (
+          <section className="bdd-block">
+            <div className="bdd-sh"><div><span className="bdd-eyebrow">{cats[0] || 'Тавсия'}</span><h2>Агар ин китоб маъқул шуд</h2></div>
+              {cats[0] && <Link to={`/books?category=${encodeURIComponent(cats[0])}`} className="bdd-more">Ҳама →</Link>}</div>
+            <div className="bdd-row">
+              {coverFirst(similarBooks).slice(0, 12).map((b) => (
+                <Link key={b.id} to={`/book/${b.id}`} className="bdd-card">
+                  {dCover(b)}
+                  <h4>{b.title}</h4>
+                  {b.author && <p>{b.author}</p>}
+                  <span className={`bdd-pr ${isBookFree(b) ? 'free' : ''}`}>{isBookFree(b) ? 'Ройгон' : `${getPriceInfo(b).final} смн`}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="bdd-block bdd-comments">{commentsSection}</section>
+      </div>
+    )
+  })()
+
   return (
     <div className={`book-detail-page ${isMobile ? 'bdm' : ''}`}>
       <SignInSheet
@@ -888,111 +1110,9 @@ const BookDetail = () => {
       />
       <Toast toast={toast} />
       {isMobile && mobileHero}
-      {!isMobile && (
-      <div className="book-detail-main-section">
-        <div className="book-detail-left">
-          <h1 className="book-detail-title">{book.title}</h1>
-          <p className="book-detail-author">
-            Муаллиф:{' '}
-            {book.author ? (
-              <Link 
-                to={`/books?author=${encodeURIComponent(book.author)}`}
-                className="book-detail-author-link"
-              >
-                {book.author}
-              </Link>
-            ) : (
-              'Номаълум'
-            )}
-            {(book.voiceRecorder || book.voiceRecorder === '') && (
-              <span className="book-detail-voice-recorder"> | Сапти овоз: {book.voiceRecorder || 'Номаълум'}</span>
-            )}
-          </p>
-          {book.narrator && (
-            <p className="book-detail-narrator">Сапти овоз: {book.narrator}</p>
-          )}
-          <div className="book-detail-rating-duration">
-            <div className="book-detail-rating">
-              <span className="book-detail-stars">{renderStars(book.rating)}</span>
-              <span className="book-detail-rating-value">{book.rating?.toFixed(1) || '0.0'}</span>
-            </div>
-            {shownDuration && (
-              <span className="book-detail-duration">{shownDuration}</span>
-            )}
-          </div>
-          <div className="book-description-wrapper">
-            <p className={`book-detail-synopsis ${isDescriptionExpanded ? 'expanded' : ''}`}>
-              {book.description}
-              {shouldShowDescriptionToggle && (
-                <span className="description-toggle-wrapper">
-                  {' '}
-                  <button 
-                    className="description-toggle-btn"
-                    onClick={() => setIsDescriptionExpanded(!isDescriptionExpanded)}>
-                    {isDescriptionExpanded ? 'Камтар' : 'Бештар'}
-                  </button>
-                </span>
-              )}
-            </p>
-          </div>
-          <div className="book-detail-actions">
-            <button className="btn-buy" onClick={handleBuyClick}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="9" cy="21" r="1"></circle>
-                <circle cx="20" cy="21" r="1"></circle>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-              </svg>
-              {pendingRequest ? 'Интизори тасдиқ' : 'Харидан'}
-            </button>
-            <button 
-              className="btn-read"
-              onClick={handleBuyClick}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
-              Хондан
-            </button>
-            <div className="book-detail-icon-actions">
-              <button 
-                className={`icon-btn icon-favorite ${isFavorite ? 'active' : ''}`} 
-                title={isFavorite ? "Аз писанддидаҳо нест кардан" : "Ба писанддидаҳо илова кардан"}
-                onClick={handleFavorite}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
-              <button 
-                className={`icon-btn icon-bookmark ${isBookmarked ? 'active' : ''}`} 
-                title={isBookmarked ? "Аз нигоҳдоштаҳо нест кардан" : "Ба нигоҳдоштаҳо илова кардан"}
-                onClick={handleBookmark}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill={isBookmarked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </button>
-              <button className="icon-btn icon-share" title="Share" onClick={handleShare}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div className="book-detail-right">
-          <div className="book-cover-3d">
-            <img src={book.cover} alt={book.title} />
-          </div>
-        </div>
-      </div>
-      )}
+      {desktopPage}
 
+      {isMobile && (
       <div className="book-detail-content">
 
         <div className={`book-tabs ${!isAudioBook ? 'single' : ''}`}>
@@ -1159,7 +1279,7 @@ const BookDetail = () => {
         )}
       </div>
 
-      {!isMobile && similarSection}
+      )}
 
       {/* Блоки нависанда — телефон */}
       {author && isMobile && (!isAudioBook || activeTab === 'info') && (() => {
@@ -1231,99 +1351,6 @@ const BookDetail = () => {
       {isMobile && (!isAudioBook || activeTab === 'info') && similarSection}
       {isMobile && (!isAudioBook || activeTab === 'info') && commentsSection}
 
-      {/* Блоки нависанда — компютер */}
-      {author && !isMobile && (
-        <div className="author-section">
-          <h2 className="author-section-header">Нависанда:</h2>
-          <div className="author-section-wrapper">
-            <div className="author-section-content">
-              <div className="author-section-image-wrapper">
-                {author.image || author.imageUrl ? (
-                  <img 
-                    src={author.image || author.imageUrl} 
-                    alt={author.name || book?.author} 
-                    className="author-section-image"
-                  />
-                ) : (
-                  <div className="author-section-placeholder">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                  </div>
-                )}
-              </div>
-              <div className="author-section-details">
-                <h2 className="author-section-name">{author.name || book?.author}</h2>
-                {authorBooks.length > 0 && (
-                  <p className="author-section-books-count">
-                    {authorBooks.length} {authorBooks.length === 1 ? 'китоб' : 'китоб'}
-                  </p>
-                )}
-                {(author.info || author.bio) && (() => {
-                  const authorInfo = author.info || author.bio || ''
-                  const infoLines = authorInfo
-                    .split(/\r?\n/)
-                    .filter((line) => line.trim().length > 0)
-                  const approximateCharsPerLine = 80
-                  const shouldShowToggle =
-                    infoLines.length > 5 ||
-                    authorInfo.length > 5 * approximateCharsPerLine
-                  
-                  return (
-                    <div className="author-section-info-wrapper">
-                      <p className={`author-section-info ${!isAuthorInfoExpanded ? '' : 'expanded'}`}>
-                        {authorInfo}
-                        {shouldShowToggle && (
-                          <span className="author-section-toggle-wrapper">
-                            {' '}
-                            <button 
-                              className="author-section-toggle-btn"
-                              onClick={() => setIsAuthorInfoExpanded(!isAuthorInfoExpanded)}
-                            >
-                              {isAuthorInfoExpanded ? 'Камтар' : 'Бештар'}
-                            </button>
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  )
-                })()}
-              </div>
-            </div>
-            
-            {/* Китобҳои нависанда дар дохили блок */}
-            {authorBooks.length > 0 && (
-              <div className="author-books-section">
-                <div className="author-books-grid">
-                  {authorBooks.map((authorBook) => (
-                    <Link key={authorBook.id} to={`/book/${authorBook.id}`} className="author-book-card">
-                      <div className="author-book-cover">
-                        {authorBook.cover && authorBook.cover !== '/api/placeholder/150/200' ? (
-                          <img src={authorBook.cover} alt={authorBook.title} />
-                        ) : (
-                          <div className="author-book-placeholder">
-                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5">
-                              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                            </svg>
-                          </div>
-                        )}
-                      </div>
-                      {isMobile && <span className="bdm-mini-title">{authorBook.title}</span>}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Шарҳҳо — компютер */}
-      {!isMobile && commentsSection}
 
       {/* Попапи Share */}
       {showSharePopup && (
