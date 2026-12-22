@@ -37,6 +37,7 @@ const BookDetail = () => {
   const [authorBooks, setAuthorBooks] = useState([])
   const [isAuthorInfoExpanded, setIsAuthorInfoExpanded] = useState(false)
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false)
+  const [tracksOpen, setTracksOpen] = useState(false)
   // Плеери умумии сайт: аудио ҳангоми гузаштан ба саҳифаҳои дигар қатъ намешавад
   const player = useAudioPlayer()
   const isThisBookPlaying = player.book && String(player.book.id) === String(id)
@@ -1018,28 +1019,70 @@ const BookDetail = () => {
           </aside>
         </section>
 
-        {isAudioBook && realTracks.length > 0 && (
-          <section className="bdd-block">
-            <div className="bdd-sh"><div><span className="bdd-eyebrow">Аудиокитоб</span><h2>Бобҳо</h2></div><small>{realTracks.length} боб{shownDuration ? ` · ${shownDuration}` : ''}</small></div>
-            <ol className="bdd-tracks">
-              {realTracks.map((track, i) => {
-                const isCur = currentTrack && String(currentTrack.id) === String(track.id)
-                const playingNow = isCur && isPlaying
-                const unlocked = isTrackUnlocked(track)
-                return (
-                  <li key={track.id ?? i}>
-                    <button type="button" className={`bdd-track ${isCur ? 'cur' : ''} ${unlocked ? '' : 'locked'}`} onClick={() => handlePlayTrack(track)}>
-                      <span className="bdd-tr-n">{playingNow ? <i className="bdd-eq"><u /><u /><u /></i> : String(i + 1).padStart(2, '0')}</span>
-                      <span className="bdd-tr-t"><b>{track.title || `Боби ${i + 1}`}</b>{track.subtitle && <small>{track.subtitle}</small>}</span>
-                      <span className="bdd-tr-d">{track.duration}</span>
-                      <span className="bdd-tr-p">{!unlocked ? DIcon.lock : playingNow ? DIcon.pause : DIcon.play}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-          </section>
-        )}
+        {isAudioBook && realTracks.length > 0 && (() => {
+          const openCount = realTracks.filter(isTrackUnlocked).length
+          const lockedCount = realTracks.length - openCount
+          const firstLocked = realTracks.findIndex((t) => !isTrackUnlocked(t))
+          const curIdx = currentTrack ? realTracks.findIndex((t) => String(t.id) === String(currentTrack.id)) : -1
+          const LIMIT = 8
+          const showAll = tracksOpen || realTracks.length <= LIMIT + 2 || curIdx >= LIMIT
+          const list = showAll ? realTracks : realTracks.slice(0, LIMIT)
+          const pct = player.duration > 0 ? Math.min(100, (player.currentTime / player.duration) * 100) : 0
+          const mainTrack = curIdx >= 0 ? realTracks[curIdx] : realTracks.find(isTrackUnlocked)
+          return (
+            <section className="bdd-block bdd-ch">
+              <aside className="bdd-ch-side">
+                <span className={`bdd-ch-ic ${isPlaying ? 'on' : ''}`}>{DIcon.head}<i /><i /></span>
+                <span className="bdd-eyebrow">Аудиокитоб</span>
+                <h2>Бобҳо</h2>
+                <p className="bdd-ch-sum">{realTracks.length} боб{shownDuration ? ` · ${shownDuration}` : ''}</p>
+                {book.narrator && <p className="bdd-ch-nar">Бо овози <b>{book.narrator}</b></p>}
+                {lockedCount > 0 && openCount > 0 && <span className="bdd-ch-free">{DIcon.check} {openCount} боб ройгон</span>}
+                {mainTrack && (
+                  <button type="button" className="bdd-btn" onClick={() => handlePlayTrack(mainTrack)}>
+                    {isPlaying ? DIcon.pause : DIcon.play}
+                    {isPlaying ? 'Таваққуф' : curIdx >= 0 ? 'Идома додан' : 'Гӯш кардан'}
+                  </button>
+                )}
+                {lockedCount > 0 && !canOpen && (
+                  <div className="bdd-ch-lock">
+                    <p>{lockedCount} боби дигар пас аз харид кушода мешаванд</p>
+                    <button type="button" className="bdd-link" onClick={primary.onClick}>{primary.label}{price?.final ? ` · ${price.final} смн` : ''} →</button>
+                  </div>
+                )}
+              </aside>
+              <div className="bdd-ch-list">
+                <ol>
+                  {list.map((track, i) => {
+                    const isCur = i === curIdx
+                    const playingNow = isCur && isPlaying
+                    const unlocked = isTrackUnlocked(track)
+                    return (
+                      <li key={track.id ?? i}>
+                        {i === firstLocked && openCount > 0 && <div className="bdd-ch-div">{DIcon.lock}<span>Пас аз харид · {lockedCount} боб</span></div>}
+                        <button type="button" className={`bdd-row2 ${isCur ? 'cur' : ''} ${playingNow ? 'playing' : ''} ${unlocked ? '' : 'locked'}`}
+                          onClick={() => handlePlayTrack(track)} title={unlocked ? (playingNow ? 'Таваққуф' : 'Гӯш кардан') : 'Пас аз харид дастрас мешавад'}>
+                          <span className="bdd-r-n">
+                            <em>{String(i + 1).padStart(2, '0')}</em>
+                            <span className="bdd-r-ic">{!unlocked ? DIcon.lock : playingNow ? <i className="bdd-eq"><u /><u /><u /></i> : DIcon.play}</span>
+                          </span>
+                          <span className="bdd-r-t"><b>{track.title || `Боби ${i + 1}`}</b>{track.subtitle && <small>{track.subtitle}</small>}</span>
+                          <span className="bdd-r-d">{track.duration}</span>
+                          {isCur && <span className="bdd-r-pr" style={{ width: `${pct}%` }} />}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+                {!showAll && (
+                  <button type="button" className="bdd-ch-more" onClick={() => setTracksOpen(true)}>
+                    Ҳамаи {realTracks.length} бобро нишон додан <span>+{realTracks.length - LIMIT}</span>
+                  </button>
+                )}
+              </div>
+            </section>
+          )
+        })()}
 
         {author && (
           <section className="bdd-block">

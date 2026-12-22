@@ -162,3 +162,57 @@
 @media (prefers-reduced-motion: reduce) { .bdd * { animation: none !important; transition: none !important } }
 .bdd-h.long { font-size: clamp(28px, 2.4vw, 36px) }
 @media (min-width: 1024px) { .tn-links a, .tn-links a:hover { text-decoration: none !important } }
+
+/* Бобҳо (тарҳи нав) */
+.bdd-ch { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: start }
+.bdd-ch-side { display: flex; flex-direction: column; align-items: flex-start; padding: 26px; border-radius: 24px; background: linear-gradient(165deg, #E4EFEA, #D3E5DE) }
+.bdd-ch-ic { position: relative; width: 54px; height: 54px; margin-bottom: 16px; border-radius: 16px; display: grid; place-items: center; background: var(--g); color: #fff; box-shadow: 0 12px 22px -12px rgba(23, 61, 53, .8) }
+.bdd-ch-ic svg { width: 26px; height: 26px }
+.bdd-ch-ic i { position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--g2); opacity: 0 }
+.bdd-ch-ic.on i { animation: bdd-ring 2.4s ease-out infinite }
+.bdd-ch-ic.on i + i { animation-delay: 1.2s }
+@keyframes bdd-ring { 0% { opacity: .6; transform: scale(1) } 100% { opacity: 0; transform: scale(1.55) } }
+.bdd-ch-side h2 { font-size: 30px; margin-top: 4px !important }
+.bdd-ch-sum { margin-top: 6px !important; color: #3D4A45; font-weight: 600 }
+.bdd-ch-nar { margin-top: 4px !important; color: var(--mut); font-size: 14px }
+.bdd-ch-nar b { color: #3D4A45; font-weight: 600 }
+.bdd-ch-free { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 5px 11px; border-radius: 999px; background: rgba(255, 252, 246, .8); color: var(--gd); font-size: 13px; font-weight: 600 }
+.bdd-ch-free svg { width: 14px; height: 14px }
+.bdd-ch-side .bdd-btn { margin-top: 20px }
+.bdd-ch-side .bdd-btn svg { width: 17px; height: 17px }
+.bdd-ch-lock { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(47, 106, 93, .18); width: 100% }
+.bdd-ch-lock p { color: #4A5651; font-size: 13.5px; line-height: 1.5 }
+.bdd-ch-lock .bdd-link { margin-top: 6px }
+
+.bdd-ch-list { padding: 8px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
+.bdd-ch-list ol { list-style: none; margin: 0; padding: 0 }
+.bdd-row2 { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 18px 12px 12px; border: 0; border-radius: 14px; background: none; text-align: left; font-family: var(--sans); color: var(--ink); cursor: pointer; overflow: hidden; transition: background .15s }
+.bdd-ch-list li + li .bdd-row2::before { content: ''; position: absolute; top: 0; left: 70px; right: 18px; border-top: 1px solid #EFE8DB }
+.bdd-row2:hover { background: #F6F1E7 }
+.bdd-row2:hover::before, .bdd-row2:hover + *::before, .bdd-row2.cur::before { opacity: 0 }
+.bdd-r-n { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center }
+.bdd-r-n em { font: 600 15px var(--serif); font-style: normal; color: var(--mut); transition: opacity .15s, transform .15s }
+.bdd-r-ic { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: #fff; opacity: 0; transform: scale(.7); transition: opacity .18s, transform .18s }
+.bdd-r-ic svg { width: 15px; height: 15px }
+.bdd-row2:hover .bdd-r-n em, .bdd-row2.cur .bdd-r-n em { opacity: 0; transform: scale(.7) }
+.bdd-row2:hover .bdd-r-ic, .bdd-row2.cur .bdd-r-ic { opacity: 1; transform: none }
+.bdd-row2.locked .bdd-r-ic { background: var(--golds); color: #94591A }
+.bdd-row2.playing .bdd-r-ic { background: var(--gs) }
+.bdd-row2.playing .bdd-eq u { background: var(--g) }
+.bdd-r-t { min-width: 0 }
+.bdd-r-t b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bdd-r-t small { display: block; margin-top: 2px; font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bdd-row2.locked .bdd-r-t b { color: #5E6763; font-weight: 500 }
+.bdd-row2.locked .bdd-r-t small { color: #9AA29E }
+.bdd-r-d { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums }
+.bdd-row2.cur { background: var(--gs) }
+.bdd-row2.cur .bdd-r-t b { color: var(--gd) }
+.bdd-r-pr { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--g2); border-radius: 0 3px 3px 0; transition: width .5s linear }
+.bdd-ch-div { display: flex; align-items: center; gap: 8px; margin: 10px 12px 4px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94591A }
+.bdd-ch-div svg { width: 14px; height: 14px }
+.bdd-ch-more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 4px; padding: 13px; border: 0; border-top: 1px solid #EFE8DB; border-radius: 0 0 16px 16px; background: none; color: var(--g); font: 600 14.5px var(--sans); cursor: pointer }
+.bdd-ch-more:hover { background: #F6F1E7 }
+.bdd-ch-more span { padding: 2px 8px; border-radius: 999px; background: var(--gs); font-size: 12.5px }
+.bdd-ch-list li { animation: bdd-li .3s ease both }
+@keyframes bdd-li { from { opacity: 0; transform: translateY(4px) } }
+@media (max-width: 1140px) { .bdd-ch { grid-template-columns: 1fr } .bdd-ch-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 14px } .bdd-ch-ic { margin: 0 } .bdd-ch-side .bdd-btn { width: auto; padding: 0 22px; margin: 0 0 0 auto } .bdd-ch-lock { border: 0; padding: 0; margin: 0 } }
