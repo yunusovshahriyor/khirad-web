@@ -9,6 +9,7 @@ import { openTelegram } from '../lib/telegram'
 import { cardPaymentEnabled, startCardPayment } from '../lib/payments'
 import '../styles/MobileHome.css'
 import '../styles/Subscription.css'
+import { PLANS } from '../lib/plans'
 
 // Обуна: ҳамон тарифҳо ва ҳамон роҳи пардохт, ки дар барномаи Android
 // (боти Telegram дархости обунаро месозад, админ онро дар панел тасдиқ мекунад)
@@ -16,12 +17,7 @@ import '../styles/Subscription.css'
 const BOT = 'khirad_auth_bot'
 const SUPPORT = 'shahriyor_yunusov'
 
-export const PLANS = [
-  { id: '1m', months: 1, title: '1 моҳ', price: 39, perMonth: 39 },
-  { id: '3m', months: 3, title: '3 моҳ', price: 99, original: 117, perMonth: 33, badge: 'Сарфа 18 смн' },
-  { id: '6m', months: 6, title: '6 моҳ', price: 189, original: 234, perMonth: 31.5, badge: 'Сарфа 45 смн', note: '+1 моҳи ройгон дар боло' },
-  { id: '12m', months: 12, title: '12 моҳ', price: 349, original: 468, perMonth: 29, badge: '⭐ Беҳтарин арзиш', note: '+3 моҳи ройгон дар боло', best: true }
-]
+export { PLANS }
 
 const PERKS = [
   'Ҳамаи китобҳои пулакӣ — бе харидани ҳар кадом алоҳида',
