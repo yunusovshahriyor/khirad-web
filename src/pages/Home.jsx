@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import '../styles/Home.css'
+import '../styles/DesktopHome.css'
+import { isFreeBook } from '../lib/pricing'
 import MobileHome from './MobileHome'
 import useIsMobile from '../hooks/useIsMobile'
 import { getAllBooks, getBookById } from '../firebase/services/booksService'
@@ -228,185 +230,121 @@ const DesktopHome = () => {
     )
   }
 
+  const hasCover = (b) => b?.cover && b.cover !== '/api/placeholder/120/180'
+  const isAudio = (b) => Array.isArray(b?.audioTracks) && b.audioTracks.length > 0
+  const audioCount = allBooks.filter(isAudio).length
+  // Китобҳои қаҳрамон: аввал баннерҳо, вагарна китобҳои бештар хондашуда бо муқова
+  const heroBooks = (bannerBooks.length ? bannerBooks : [...allBooks].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)))
+    .filter(hasCover).slice(0, 5)
+  const hi = heroBooks.length ? currentBannerIndex % heroBooks.length : 0
+  const featured = heroBooks[hi]
+  const fan = heroBooks.length ? [0, 1, 2].map((k) => heroBooks[(hi + k) % heroBooks.length]).filter(Boolean) : []
+  const shelves = categories
+    .map((c) => ({ name: c.name || c.categoryName || '', books: categoryBooksMap[c.name || c.categoryName || ''] || [] }))
+    .filter((c) => c.name && c.books.length)
+
+  const BookCard = ({ book }) => {
+    const free = isFreeBook(book)
+    return (
+      <Link to={`/book/${book.id}`} className="dh-card">
+        <div className="dh-cover">
+          {hasCover(book) ? <img src={book.cover} alt={book.title} loading="lazy" /> : (
+            <div className="dh-cover-ph"><span>{(book.title || '?').slice(0, 1)}</span></div>
+          )}
+          {isAudio(book) && (
+            <span className="dh-badge-audio" title="Аудиокитоб">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2" /><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z" /></svg>
+            </span>
+          )}
+        </div>
+        <div className="dh-card-body">
+          <h3>{book.title || 'Номи китоб'}</h3>
+          {book.author && <p>{book.author}</p>}
+          <span className={`dh-price ${free ? 'free' : ''}`}>{free ? 'Ройгон' : `${book.price} смн`}</span>
+        </div>
+      </Link>
+    )
+  }
+
   if (loading) {
     return (
-      <div className="home-container">
-        <div className="loading">Дар ҳоли боргирӣ...</div>
+      <div className="dh">
+        <div className="dh-hero dh-skel" />
+        {[0, 1].map((i) => (
+          <div key={i} className="dh-shelf">
+            <div className="dh-skel dh-skel-title" />
+            <div className="dh-row">{[0, 1, 2, 3, 4, 5].map((k) => <div key={k} className="dh-skel dh-skel-card" />)}</div>
+          </div>
+        ))}
       </div>
     )
   }
 
   return (
-    <div className="home-container">
-      <div className="home-main">
-        {/* Welcome Banner */}
-        {bannerBooks.length > 0 ? (
-          <div className="banner-slider-container">
-            <Link
-              to={`/book/${bannerBooks[currentBannerIndex]?.id || ''}`}
-              className="welcome-banner"
-            >
-            <div className="banner-content">
-                <div className="banner-greeting banner-text-slide">
-                  {bannerBooks[currentBannerIndex]?.title || 'Номи китоб'}
-                </div>
-                <p className="banner-description banner-text-slide">
-                  {bannerBooks[currentBannerIndex]?.description || bannerBooks[currentBannerIndex]?.author || 'Маълумоти китоб'}
-              </p>
-              <button className="learn-more-btn">Маълумоти бештар</button>
-            </div>
-            <div className="banner-illustrations">
-                {bannerBooks[currentBannerIndex]?.cover && bannerBooks[currentBannerIndex]?.cover !== '/api/placeholder/120/180' ? (
-                  <img 
-                    src={bannerBooks[currentBannerIndex].cover} 
-                    alt={bannerBooks[currentBannerIndex].title} 
-                    className="banner-book-image banner-image-slide"
-                    key={`main-${currentBannerIndex}`}
-                  />
-              ) : (
-                  <div className="banner-book-placeholder banner-image-slide">
-                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                  </svg>
-                </div>
-              )}
-                {/* Китобҳои навбатӣ барои намоиш додан */}
-                {(() => {
-                  const nextIndex = (currentBannerIndex + 1) % bannerBooks.length
-                  const nextBook = bannerBooks[nextIndex]
-                  return nextBook && nextBook.cover && nextBook.cover !== '/api/placeholder/120/180' ? (
-                    <img 
-                      src={nextBook.cover} 
-                      alt={nextBook.title} 
-                      className="banner-book-image banner-book-image-second banner-image-slide"
-                      key={`second-${nextIndex}`}
-                    />
-                  ) : nextBook ? (
-                    <div className="banner-book-placeholder banner-image-slide">
-                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                  </svg>
-                </div>
-                  ) : null
-                })()}
-                {(() => {
-                  const thirdIndex = (currentBannerIndex + 2) % bannerBooks.length
-                  const thirdBook = bannerBooks[thirdIndex]
-                  return thirdBook && thirdBook.cover && thirdBook.cover !== '/api/placeholder/120/180' ? (
-                    <img 
-                      src={thirdBook.cover} 
-                      alt={thirdBook.title} 
-                      className="banner-book-image banner-book-image-third banner-image-slide"
-                      key={`third-${thirdIndex}`}
-                    />
-                  ) : thirdBook ? (
-                    <div className="banner-book-placeholder banner-image-slide">
-                  <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                  </svg>
-                </div>
-                  ) : null
-                })()}
-              </div>
-              {/* Индикаторҳои нуқта дохили баннер */}
-              {bannerBooks.length > 1 && (
-                <div className="banner-dots">
-                  {bannerBooks.map((_, index) => (
-                    <button
-                      key={index}
-                      className={`banner-dot ${index === currentBannerIndex ? 'active' : ''}`}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        setCurrentBannerIndex(index)
-                      }}
-                      aria-label={`Баннери ${index + 1}`}
-                    />
-                  ))}
-            </div>
-              )}
-          </Link>
+    <div className="dh">
+      {/* Қаҳрамон */}
+      <section className="dh-hero">
+        <div className="dh-hero-text">
+          <span className="dh-kicker">Китобхонаи рақамии тоҷикӣ</span>
+          <h1>Хонед ва гӯш кунед —<br />ҳар ҷо ва ҳар вақт</h1>
+          <p>
+            {allBooks.length ? `${allBooks.length} китоб` : 'Китобҳо'}{audioCount ? ` ва ${audioCount} аудиокитоб` : ''} бо забони тоҷикӣ:
+            адабиёти классикӣ, рушди шахсият, китобҳои кӯдакон ва бисёр дигар.
+          </p>
+          <div className="dh-hero-actions">
+            <Link to="/books" className="dh-btn primary">Ҳамаи китобҳо</Link>
+            {audioCount > 0 && <Link to="/books?format=audio" className="dh-btn ghost">Аудиокитобҳо</Link>}
+            <Link to="/subscription" className="dh-btn link">Обуна ›</Link>
           </div>
-        ) : (
-          <div className="welcome-banner">
-            <div className="banner-content">
-              <div className="banner-greeting">Hi, Irham Muhammad Shidiq.</div>
-              <p className="banner-description">
-                The library serves as a welcoming home for knowledge seekers and avid readers alike.
-              </p>
-              <button className="learn-more-btn">Learn more</button>
+        </div>
+        {featured && (
+          <div className="dh-hero-art">
+            <Link to={`/book/${featured.id}`} className="dh-fan" aria-label={featured.title}>
+              {fan.slice().reverse().map((b, i, arr) => (
+                <img key={`${b.id}-${hi}`} src={b.cover} alt="" className={`dh-fan-${arr.length - 1 - i}`} />
+              ))}
+            </Link>
+            <div className="dh-hero-caption">
+              <b>{featured.title}</b>
+              {featured.author && <span>{featured.author}</span>}
             </div>
-            <div className="banner-illustrations">
-              <div className="illustration-stack">
-                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-              </div>
-              <div className="illustration-shelf">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#48877A" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                  <line x1="3" y1="9" x2="21" y2="9"></line>
-                </svg>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Categories Sections */}
-        {categories.map((category) => {
-          const categoryName = category.name || category.categoryName || ''
-          const categoryBooks = categoryBooksMap[categoryName] || []
-          
-          if (categoryBooks.length === 0) return null
-          
-          return (
-            <div key={category.id || categoryName} className="books-section">
-              <div className="section-header">
-                <h2 className="section-title">{categoryName}</h2>
-                <Link to={`/books?category=${encodeURIComponent(categoryName)}`} className="view-all-link">Ҳама...</Link>
-              </div>
-              <div className="books-grid">
-                {categoryBooks.map((book) => (
-                  <Link key={book.id} to={`/book/${book.id}`} className="book-card-popular">
-                    <div className="book-cover-wrapper">
-                      {book.cover && book.cover !== '/api/placeholder/120/180' ? (
-                        <img src={book.cover} alt={book.title} className="book-cover-image" />
-                      ) : (
-                      <div className="book-placeholder">
-                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5">
-                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                        </svg>
-                        </div>
-                      )}
-                      <div className="book-rating-overlay">
-                        <div className="book-rating-stars">
-                          {renderStars(book.rating)}
-                        </div>
-                        <span className="book-rating-value">{book.rating?.toFixed(1) || '0.0'}</span>
-                      </div>
-                    </div>
-                    <div className="book-info">
-                      <h3 className="book-title">{book.title || 'Номи китоб'}</h3>
-                      <p className="book-author">{book.author || 'Муаллиф'}</p>
-                      {book.price && (
-                        <div className="book-price">
-                          <span className="book-price-value">{book.price}</span>
-                          <span className="book-price-currency">смн</span>
-                        </div>
-                      )}
-                    </div>
-                  </Link>
+            {heroBooks.length > 1 && (
+              <div className="dh-dots">
+                {heroBooks.map((b, i) => (
+                  <button key={b.id} type="button" className={i === hi ? 'on' : ''} onClick={() => setCurrentBannerIndex(i)} aria-label={`Китоби ${i + 1}`} />
                 ))}
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Дастаҳо */}
+      {shelves.length > 1 && (
+        <nav className="dh-chips" aria-label="Дастаҳо">
+          {shelves.map((c) => (
+            <a key={c.name} href={`#shelf-${encodeURIComponent(c.name)}`} onClick={(e) => {
+              e.preventDefault()
+              document.getElementById(`shelf-${c.name}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }}>{c.name}<small>{c.books.length}</small></a>
+          ))}
+        </nav>
+      )}
+
+      {error && <p className="dh-error">{error}</p>}
+
+      {/* Рафҳои китоб */}
+      {shelves.map((c) => (
+        <section key={c.name} id={`shelf-${c.name}`} className="dh-shelf">
+          <div className="dh-shelf-head">
+            <h2>{c.name}</h2>
+            <Link to={`/books?category=${encodeURIComponent(c.name)}`}>Ҳама {c.books.length} ›</Link>
+          </div>
+          <div className="dh-row">
+            {c.books.map((book) => <BookCard key={book.id} book={book} />)}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

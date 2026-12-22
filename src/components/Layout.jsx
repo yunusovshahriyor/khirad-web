@@ -13,6 +13,7 @@ import { routeTitle, setTitle } from '../lib/pageTitle'
 import useIsMobile from '../hooks/useIsMobile'
 import GlobalAudioPlayer from './GlobalAudioPlayer'
 import '../styles/Layout.css'
+import '../styles/DesktopTheme.css'
 
 const Layout = ({ children }) => {
   // Профили кушода (ном ва акс барои шарҳҳо) бо Users ҳамоҳанг мешавад

@@ -11,7 +11,6 @@ import StoriesViewer from './StoriesViewer'
 import '../styles/Header.css'
 
 const Header = () => {
-  const [isDarkMode, setIsDarkMode] = useState(false)
   const [user, setUser] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
@@ -491,14 +490,7 @@ const Header = () => {
       </div>
 
       <div className="header-actions">
-        <button 
-          className="theme-toggle"
-          onClick={() => setIsDarkMode(!isDarkMode)}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+        {/* Тугмаи мавзӯи торик ҳанӯз кор намекард — пинҳон шуд */}
         <button 
           className="profile-button"
           onClick={handleProfileClick}
