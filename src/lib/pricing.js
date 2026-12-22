@@ -4,9 +4,6 @@
 // salePrice (кӯҳна), saleStartDate / saleEndDate (миллисекунд, ҳамчун матн).
 
 // Қурби рубл барои пардохт тавассути ЮKassa (ЮKassa танҳо рубл қабул мекунад)
-export const RUB_PER_SMN = 9
-export const toRub = (smn) => Math.round((Number(smn) || 0) * RUB_PER_SMN)
-export const fmtRub = (smn) => `${toRub(smn).toLocaleString('ru-RU')}\u00a0₽`
 
 const toNumber = (v) => {
   const n = Number.parseFloat(String(v ?? '').trim())

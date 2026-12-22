@@ -8,6 +8,6 @@ export const SELLER = {
   telegram: 'shahriyor_yunusov'
 }
 
-export const OFFER_DATE = '18 декабря 2026 г.'
+export const OFFER_DATE = '22 декабря 2026 г.'
 
 export const sellerReady = () => Boolean(SELLER.name && SELLER.inn)

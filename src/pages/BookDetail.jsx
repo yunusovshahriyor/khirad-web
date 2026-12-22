@@ -6,7 +6,7 @@ import '../styles/BookDetailMobile.css'
 import { getBookById, getAllBooks, incrementBookFavorite, decrementBookFavorite, incrementBookBookmark, decrementBookBookmark } from '../firebase/services/booksService'
 import { bookTitle, setTitle } from '../lib/pageTitle'
 import { addToFavorites, removeFromFavorites, addToBookmarks, removeFromBookmarks, getUserById, removeFromWaitingPurchase, userHasBookAccess, getPendingBookRequest } from '../firebase/services/usersService'
-import { isFreeBook as isBookFree, getPriceInfo, fmtRub } from '../lib/pricing'
+import { isFreeBook as isBookFree, getPriceInfo } from '../lib/pricing'
 import '../styles/Legal.css'
 import { getAuthorByName } from '../firebase/services/authorsService'
 import useIsMobile from '../hooks/useIsMobile'
@@ -796,7 +796,7 @@ const BookDetail = () => {
         if (isAudioBook && canOpen) buttons.push({ key: 'listen', label: 'Гӯш кардан', icon: listenIcon, onClick: handleMobileListen })
         if (hasPdf) buttons.push({ key: 'read', label: 'Хондан', icon: readIcon, onClick: handleMobileRead })
         if (!canOpen) buttons.push({ key: 'buy', label: pendingRequest ? 'Интизори тасдиқ' : (
-          <span className="bdm-buy-label"><b>Харидан</b><small>{bookPrice} смн · {fmtRub(bookPrice)}</small></span>
+          <span className="bdm-buy-label"><b>Харидан</b><small>{bookPrice} смн</small></span>
         ), onClick: handleBuyClick, buy: true })
         // Тугмаи «Харидан» ҳамеша асосӣ (сабз) аст; агар набошад, тугмаи аввал
         const primaryKey = buttons.find((b) => b.buy)?.key || buttons[0]?.key
@@ -1100,7 +1100,7 @@ const BookDetail = () => {
                     {(() => {
                       const p = getPriceInfo(book)
                       if (isBookFree(book)) return 'Ройгон'
-                      return p.onSale ? <><s style={{ opacity: 0.55, marginRight: 6 }}>{p.original}</s>{p.final} сомонӣ · {fmtRub(p.final)}</> : `${p.final} сомонӣ · ${fmtRub(p.final)}`
+                      return p.onSale ? <><s style={{ opacity: 0.55, marginRight: 6 }}>{p.original}</s>{p.final} сомонӣ</> : `${p.final} сомонӣ`
                     })()}
                   </span>
             </div>
@@ -1449,7 +1449,6 @@ const BookDetail = () => {
                       {book?.author && <p>{book.author}</p>}
                       <div className="pp-price">
                         <b>{smn(priceInfo.final)}</b>
-                        <span className="pp-rub">{fmtRub(priceInfo.final)}</span>
                         {priceInfo.discount > 0 && (
                           <>
                             <s>{smn(priceInfo.original)}</s>
@@ -1476,10 +1475,10 @@ const BookDetail = () => {
                       {cardBusy ? <span className="pp-spin" aria-hidden="true" /> : (
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19M6.5 15h4" /></svg>
                       )}
-                      <span>{cardBusy ? 'Кушода мешавад…' : `Пардохт бо корт · ${fmtRub(priceInfo.final)}`}</span>
+                      <span>{cardBusy ? 'Кушода мешавад…' : 'Пардохт бо корт'}</span>
                     </button>
                   )}
-                  {card && <p className="pp-methods">МИР · Visa · Mastercard · СБП — китоб фавран кушода мешавад</p>}
+                  {card && <p className="pp-methods">МИР · Visa · Mastercard · СБП — дар рубл бо қурби имрӯзаи ЦБ РФ</p>}
 
                   {card && <div className="pp-or"><span>ё</span></div>}
 

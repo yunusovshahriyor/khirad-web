@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { fmtRub } from '../lib/pricing'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { getSubscription } from '../firebase/services/usersService'
@@ -179,14 +178,13 @@ const Subscription = () => {
                   <span className="sub-plan-price">
                     {p.original && <s>{p.original}</s>}
                     <b>{p.price}</b> смн
-                    <small className="sub-plan-rub">{fmtRub(p.price)}</small>
                   </span>
                 </button>
               ))}
             </div>
 
             <button type="button" className="sub-btn sub-cta" onClick={onContinue}>
-              Обуна шудан · {plan.price} смн · {fmtRub(plan.price)}
+              Обуна шудан · {plan.price} смн
             </button>
             <p className="sub-fine">
               {cardPaymentEnabled()
@@ -205,10 +203,10 @@ const Subscription = () => {
             <h3>Тасдиқи обуна</h3>
             {cardPaymentEnabled() ? (
               <>
-                <p>Тарифи «{confirming.title}» — {confirming.price} смн ({fmtRub(confirming.price)}). Тарзи пардохтро интихоб кунед:</p>
+                <p>Тарифи «{confirming.title}» — {confirming.price} смн. Тарзи пардохтро интихоб кунед:</p>
                 <div className="sub-pay-options">
                   <button type="button" className="sub-btn" onClick={onCardPay} disabled={cardBusy}>
-                    {cardBusy ? 'Кушода мешавад…' : `Бо корт · ${fmtRub(confirming.price)}`}
+                    {cardBusy ? 'Кушода мешавад…' : 'Бо корт (дар рубл, бо қурби имрӯза)'}
                   </button>
                   <button type="button" className="sub-btn ghost" onClick={onConfirm} disabled={cardBusy}>
                     Бо сомонӣ · Telegram
@@ -220,7 +218,7 @@ const Subscription = () => {
             ) : (
               <>
                 <p>
-                  Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн ({fmtRub(confirming.price)}) интихоб кардед.
+                  Шумо тарифи «{confirming.title}»-ро ба маблағи {confirming.price} смн интихоб кардед.
                   Пас аз тасдиқ, барои пардохт бо админ дар Telegram тамос мегиред. Идома медиҳед?
                 </p>
                 <div className="sub-dialog-actions">
