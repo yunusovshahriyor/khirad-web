@@ -70,7 +70,8 @@ const Layout = ({ children }) => {
   return (
     <div className="layout">
       {isMobile && !isBookReadPage && <PullToRefresh onRefresh={handleRefresh} />}
-      {!isBookReadPage && <Sidebar />}
+      {/* Дар компютер менюи болоӣ (Header) ҷои менюи паҳлӯро гирифт */}
+      {!isBookReadPage && isMobile && <Sidebar />}
       <div className={`layout-main ${isBookDetailPage ? 'sidebar-collapsed' : ''} ${isBookReadPage ? 'full-width' : ''} ${isAppHome ? 'app-home' : ''} ${hideNavOnMobile ? 'no-nav' : ''}`}>
         {!isBookReadPage && !isAppHome && <Header />}
         <div className="layout-content" key={refreshKey}>

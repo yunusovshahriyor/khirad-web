@@ -8,7 +8,32 @@ import { getAllAuthors } from '../firebase/services/authorsService'
 import { getUserById } from '../firebase/services/usersService'
 import { getAllStories } from '../firebase/services/storiesService'
 import StoriesViewer from './StoriesViewer'
+import useIsMobile from '../hooks/useIsMobile'
+import useUnreadNotifications from '../hooks/useUnreadNotifications'
+import logoImage from '../assats/logo.png'
+import '@fontsource-variable/literata/index.css'
 import '../styles/Header.css'
+
+// Менюи болоии компютер (дар телефон намоиш дода намешавад)
+const NAV_LINKS = [
+  { to: '/', label: 'Асосӣ', match: (p, q) => p === '/' },
+  { to: '/books', label: 'Китобҳо', match: (p, q) => (p === '/books' && q.get('format') !== 'audio') || p.startsWith('/book/') },
+  { to: '/books?format=audio', label: 'Аудиокитобҳо', match: (p, q) => p === '/books' && q.get('format') === 'audio' },
+  { to: '/categories', label: 'Дастаҳо', match: (p) => p === '/categories' },
+  { to: '/authors', label: 'Муаллифон', match: (p) => p === '/authors' }
+]
+const MENU_ICONS = {
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" />,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></>,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  bookmark: <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />,
+  books: <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" />,
+  mail: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></>,
+  star: <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" />
+}
+const MIcon = ({ name }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{MENU_ICONS[name]}</svg>
+)
 
 const Header = () => {
   const [user, setUser] = useState(null)
@@ -32,6 +57,19 @@ const Header = () => {
   const isBookDetailPage = location.pathname.startsWith('/book/')
   const isBookReadPage = location.pathname.includes('/read')
   const searchRef = useRef(null)
+  const isMobile = useIsMobile()
+  const unread = useUnreadNotifications()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef(null)
+  useEffect(() => { setMenuOpen(false) }, [location.pathname, location.search])
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [menuOpen])
 
   // Муайян кардани placeholder-и ҷустуҷӯ
   const getSearchPlaceholder = () => {
@@ -63,7 +101,7 @@ const Header = () => {
     if (location.pathname === '/books') {
       return 'Ҷустуҷӯи китобҳо...'
     }
-    return 'Ҷустуҷӯ...'
+    return isMobile ? 'Ҷустуҷӯ...' : 'Китоб, муаллиф ё мавзӯъ…'
   }
 
   // Функсия барои ҳисоб кардани шумораи китобҳо дар категория
@@ -318,7 +356,20 @@ const Header = () => {
   }
 
   return (
-    <header className={`header ${isBookDetailPage ? 'sidebar-collapsed' : ''}`}>
+    <header className={`header ${isBookDetailPage ? 'sidebar-collapsed' : ''} ${!isMobile ? 'header-top' : ''}`}>
+      {!isMobile && (
+        <>
+          <Link to="/" className="tn-logo" aria-label="Хирад — саҳифаи асосӣ">
+            <img src={logoImage} alt="" />
+            <span>Хирад</span>
+          </Link>
+          <nav className="tn-links" aria-label="Менюи асосӣ">
+            {NAV_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} className={l.match(location.pathname, searchParams) ? 'on' : ''}>{l.label}</Link>
+            ))}
+          </nav>
+        </>
+      )}
       <div className="header-left-section">
       <div className="header-search-wrapper" ref={searchRef}>
         <div className="header-search">
@@ -456,8 +507,8 @@ const Header = () => {
         )}
       </div>
 
-      {/* Stories Section */}
-      {!isBookReadPage && allStories.length > 0 && (
+      {/* Stories Section (дар компютер дар саҳифаи асосӣ нишон дода мешавад) */}
+      {isMobile && !isBookReadPage && allStories.length > 0 && (
         <div className="header-stories">
           <div className="stories-container">
               {allStories.map((story, index) => (
@@ -491,16 +542,52 @@ const Header = () => {
 
       <div className="header-actions">
         {/* Тугмаи мавзӯи торик ҳанӯз кор намекард — пинҳон шуд */}
-        <button 
-          className="profile-button"
-          onClick={handleProfileClick}
-          title={user ? 'Профил' : 'Воридшавӣ'}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-        </button>
+        {isMobile ? (
+          <button
+            className="profile-button"
+            onClick={handleProfileClick}
+            title={user ? 'Профил' : 'Воридшавӣ'}
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+        ) : (
+          <>
+            <Link to="/favorites" className={`tn-icon ${location.pathname === '/favorites' ? 'on' : ''}`} title="Писандидаҳо" aria-label="Писандидаҳо"><MIcon name="heart" /></Link>
+            <Link to="/notifications" className={`tn-icon ${location.pathname === '/notifications' ? 'on' : ''}`} title="Огоҳиномаҳо" aria-label={unread > 0 ? `Огоҳиномаҳо: ${unread} нав` : 'Огоҳиномаҳо'}>
+              <MIcon name="bell" />
+              {unread > 0 && <span className="tn-badge">{unread > 9 ? '9+' : unread}</span>}
+            </Link>
+            <div className="tn-menu" ref={menuRef}>
+              <button type="button" className={`tn-icon ${menuOpen ? 'on' : ''}`} onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen} title={user ? 'Ҳисоби ман' : 'Воридшавӣ'}>
+                {user?.photoURL ? <img src={user.photoURL} alt="" referrerPolicy="no-referrer" /> : <MIcon name="user" />}
+              </button>
+              {menuOpen && (
+                <div className="tn-drop" role="menu">
+                  {user ? (
+                    <Link to="/profile" className="tn-drop-head">
+                      <b>{user.displayName || 'Ҳисоби ман'}</b>
+                      <small>Профил ва танзимот</small>
+                    </Link>
+                  ) : (
+                    <Link to="/login" className="tn-drop-head">
+                      <b>Воридшавӣ</b>
+                      <small>Барои харид ва ҳамоҳангсозӣ</small>
+                    </Link>
+                  )}
+                  <Link to="/my-books" role="menuitem"><MIcon name="books" /> Китобҳои ман</Link>
+                  <Link to="/favorites" role="menuitem"><MIcon name="heart" /> Писандидаҳо</Link>
+                  <Link to="/bookmarks" role="menuitem"><MIcon name="bookmark" /> Нигоҳдоштаҳо</Link>
+                  <Link to="/subscription" role="menuitem"><MIcon name="star" /> Обуна</Link>
+                  <Link to="/contact" role="menuitem"><MIcon name="mail" /> Тамос</Link>
+                </div>
+              )}
+            </div>
+            <Link to="/subscription" className="tn-sub">Обуна</Link>
+          </>
+        )}
       </div>
 
       {/* Stories Viewer Modal */}

@@ -22,23 +22,18 @@ const DesktopCategories = () => {
           getAllBooks().catch(() => [])
         ])
         
-        setCategories(categoriesData || [])
-        
-        // Ҳисоб кардани шумораи китобҳо барои ҳар як категория
-        const countMap = {}
-        if (categoriesData && booksData) {
-          categoriesData.forEach(category => {
-            const categoryName = category.name || category.categoryName || ''
-            if (categoryName) {
-              const count = booksData.filter(book => {
-                const bookCategory = book.category || book.categoryName || ''
-                return bookCategory === categoryName || bookCategory.trim() === categoryName.trim()
-              }).length
-              countMap[categoryName] = count
-            }
-          })
+        // Номҳо аз база ва аз худи китобҳо (мисли версияи мобилӣ); танҳо дастаҳое, ки китоб доранд
+        const books = booksData || []
+        const catsOf = (book) => {
+          const raw = book.category ?? book.categoryName ?? ''
+          return (Array.isArray(raw) ? raw : [raw]).filter(Boolean).map((c) => String(c).trim())
         }
-        
+        const countMap = {}
+        books.forEach((book) => catsOf(book).forEach((c) => { countMap[c] = (countMap[c] || 0) + 1 }))
+        const order = (categoriesData || []).map((c) => String(c.name || c.categoryName || '').trim()).filter(Boolean)
+        const names = [...new Set([...order, ...Object.keys(countMap).sort((x, y) => countMap[y] - countMap[x])])]
+        setCategories(names.filter((n) => countMap[n] > 0).map((name) => ({ id: name, name })))
+
         setBooksCountMap(countMap)
       } catch (error) {
         console.error('Хатогии гирифтани маълумот:', error)

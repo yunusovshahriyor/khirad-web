@@ -9,6 +9,8 @@ import { getAllBooks, getBookById } from '../firebase/services/booksService'
 import { getAllCategories } from '../firebase/services/categoriesService'
 import { getAllBanners } from '../firebase/services/bannersService'
 import { getAllAuthors } from '../firebase/services/authorsService'
+import { getAllStories } from '../firebase/services/storiesService'
+import StoriesViewer from '../components/StoriesViewer'
 import { isFreeBook, getPriceInfo } from '../lib/pricing'
 import { PLANS } from '../lib/plans'
 import { openTelegram } from '../lib/telegram'
@@ -180,6 +182,25 @@ const DesktopHome = () => {
   const [failed, setFailed] = useState(false)
   const [history, setHistory] = useState(() => readingHistory())
   const [heroIndex, setHeroIndex] = useState(0)
+  const [stories, setStories] = useState([])
+  const [storyIndex, setStoryIndex] = useState(null)
+  const [viewedStories, setViewedStories] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('khirad-viewed-stories') || '[]')) } catch { return new Set() }
+  })
+  const markStoryViewed = (id) => {
+    setViewedStories((prev) => {
+      const next = new Set(prev)
+      next.add(id)
+      try { localStorage.setItem('khirad-viewed-stories', JSON.stringify([...next])) } catch { /* холӣ */ }
+      return next
+    })
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    getAllStories().then((list) => { if (!cancelled && Array.isArray(list)) setStories(list) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -311,6 +332,7 @@ const DesktopHome = () => {
             <span>Маъмул:</span>
             {topCats.slice(0, 3).map((c) => <Link key={c.name} to={`/books?category=${encodeURIComponent(c.name)}`}>{c.name}</Link>)}
             {audioAll.length > 0 && <Link to="/books?format=audio">Аудиокитобҳо</Link>}
+            {freeAll.length > 0 && <Link to="/books?format=free">Ройгон</Link>}
           </div>
         </div>
         {fan.length > 0 && (
@@ -346,6 +368,20 @@ const DesktopHome = () => {
       </section>
 
       {failed && <p className="dh-error">Китобҳо бор нашуданд. Пайвасти интернетро санҷед ва саҳифаро нав кунед.</p>}
+
+      {stories.length > 0 && (
+        <section className="dh-stories" aria-label="Навигариҳо">
+          <span className="dh-eyebrow">Навигариҳо</span>
+          <div className="dh-stories-row">
+            {stories.map((st, i) => (
+              <button key={st.id} type="button" className={`dh-story ${viewedStories.has(st.id) ? 'seen' : ''}`} onClick={() => setStoryIndex(i)}>
+                <span className="dh-story-ring"><span>{st.image ? <img src={st.image} alt="" loading="lazy" /> : I.book}</span></span>
+                <small>{st.title || 'Навигарӣ'}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {continueItem && <ContinueCard item={continueItem} />}
 
@@ -386,7 +422,7 @@ const DesktopHome = () => {
         </section>
       )}
 
-      <Shelf eyebrow="Барои ҳама дастрас" title="Китобҳои ройгон" to={null} books={freeAll.slice(0, 14)} />
+      <Shelf eyebrow="Барои ҳама дастрас" title="Китобҳои ройгон" to="/books?format=free" more={`Ҳама ${freeAll.length}`} books={freeAll.slice(0, 14)} />
 
       {/* ── Аудиокитобҳо ── */}
       {mainAudio && (
@@ -477,6 +513,15 @@ const DesktopHome = () => {
           </div>
         </div>
       </section>
+      {storyIndex !== null && stories.length > 0 && (
+        <StoriesViewer
+          stories={stories}
+          currentStoryIndex={storyIndex}
+          onClose={() => setStoryIndex(null)}
+          onStoryViewed={markStoryViewed}
+          onStoryChange={setStoryIndex}
+        />
+      )}
     </div>
   )
 }
