@@ -27,6 +27,7 @@ const STATIC = [
   // Саҳифаҳои шахсӣ: 200 бошанд, аммо дар ҷустуҷӯ нишон дода нашаванд
   { route: '/my-books', title: routeTitle('/my-books'), noindex: true },
   { route: '/payment', title: routeTitle('/payment'), noindex: true },
+  { route: '/app-login', title: routeTitle('/app-login'), noindex: true },
   { route: '/favorites', title: routeTitle('/favorites'), noindex: true },
   { route: '/bookmarks', title: routeTitle('/bookmarks'), noindex: true },
   { route: '/profile', title: routeTitle('/profile'), noindex: true },

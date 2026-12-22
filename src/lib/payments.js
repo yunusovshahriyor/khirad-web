@@ -40,3 +40,20 @@ export const getPaymentStatus = (orderId) => call('status', { query: { order: or
 export const lastPayment = () => {
   try { return JSON.parse(sessionStorage.getItem(LAST_KEY) || 'null') } catch { return null }
 }
+
+// Воридшавӣ аз барнома: рамзи якдафъаинаро ба Firebase custom token иваз мекунад (бе токен)
+export const redeemAppLogin = async (code) => {
+  let res
+  try {
+    res = await fetch(`${PAY_API}?action=redeem`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    })
+  } catch {
+    throw new Error('Пайваст нашуд. Интернетро санҷед ва боз кӯшиш кунед.')
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || !data.token) throw new Error(data.error || `Хатогӣ (${res.status}). Каме баъд боз кӯшиш кунед.`)
+  return data.token
+}
