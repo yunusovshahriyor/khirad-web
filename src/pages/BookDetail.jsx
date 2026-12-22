@@ -346,8 +346,48 @@ const BookDetail = () => {
   if (loading) {
     return (
       <div className="book-detail-page">
-        <div style={{ padding: '2rem', textAlign: 'center' }}>
-          <p>Дар ҳоли боргирӣ...</p>
+        <div className="bdd bdd-loading" aria-busy="true" aria-label="Китоб бор мешавад">
+          <div className="bdd-crumbs"><span className="bdd-sk" style={{ width: 52 }} /><span className="bdd-sk" style={{ width: 110 }} /><span className="bdd-sk" style={{ width: 160 }} /></div>
+          <section className="bdd-top">
+            <div className="bdd-art">
+              <div className="bdd-art-bg bdd-sk-bg" />
+              <div className="bdd-cv bdd-main-cv bdd-sk-cv"><span className="bdd-sk-book" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} />)}</span></div>
+              <div className="bdd-fmt"><span className="bdd-sk" style={{ width: 70, height: 30, borderRadius: 999 }} /><span className="bdd-sk" style={{ width: 150, height: 30, borderRadius: 999 }} /></div>
+            </div>
+            <div className="bdd-main">
+              <span className="bdd-sk" style={{ width: '72%', height: 42, borderRadius: 12 }} />
+              <span className="bdd-sk" style={{ width: '38%', height: 42, borderRadius: 12, marginTop: 10 }} />
+              <span className="bdd-sk" style={{ width: 150, height: 16, marginTop: 14 }} />
+              <div className="bdd-sk bdd-sk-facts" />
+              {[100, 97, 99, 94, 60].map((w, i) => <span key={i} className="bdd-sk" style={{ width: `${w}%`, height: 14, marginTop: i ? 14 : 0 }} />)}
+              <div style={{ display: 'flex', gap: 6, marginTop: 22 }}><span className="bdd-sk" style={{ width: 110, height: 28, borderRadius: 999 }} /><span className="bdd-sk" style={{ width: 160, height: 28, borderRadius: 999 }} /></div>
+            </div>
+            <aside className="bdd-buy">
+              <span className="bdd-sk" style={{ width: 90, height: 38, borderRadius: 10 }} />
+              <span className="bdd-sk" style={{ width: '70%', height: 13 }} />
+              <span className="bdd-sk" style={{ height: 46, borderRadius: 13, marginTop: 6 }} />
+              <span className="bdd-sk" style={{ height: 42, borderRadius: 13 }} />
+              <span className="bdd-sk" style={{ height: 42, borderRadius: 13 }} />
+              <span className="bdd-sk" style={{ width: '60%', height: 12, margin: '6px auto 0' }} />
+            </aside>
+          </section>
+          <p className="bdd-loading-note"><span className="bdd-dots"><i /><i /><i /></span>Китоб аз рафи китобхона гирифта мешавад…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error && !isMobile) {
+    return (
+      <div className="book-detail-page">
+        <div className="bdd bdd-error">
+          <span className="bdd-err-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" /></svg></span>
+          <h1>Китоб ёфт нашуд</h1>
+          <p>{error === 'Китоб ёфт нашуд' ? 'Шояд пайванд нодуруст аст ё китоб аз китобхона гирифта шудааст.' : error}</p>
+          <div>
+            <button type="button" className="bdd-btn" onClick={() => window.location.reload()}>Аз нав кӯшиш кардан</button>
+            <button type="button" className="bdd-btn ghost" onClick={() => navigate('/books')}>Ба ҳамаи китобҳо</button>
+          </div>
         </div>
       </div>
     )
