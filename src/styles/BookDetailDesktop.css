@@ -25,7 +25,7 @@
 .bdd-top { display: grid; grid-template-columns: 300px minmax(0, 1fr) 310px; gap: 40px; align-items: start; margin-top: 20px }
 
 /* Муқова */
-.bdd-art { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 28px; position: sticky; top: 96px }
+.bdd-art { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 28px }
 .bdd-art-bg { position: absolute; top: 0; left: 0; right: 0; height: 380px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, #E7DCC8, #D9CBB1) }
 .bdd-art-blur { width: 100%; height: 100%; object-fit: cover; filter: blur(38px) saturate(1.2); opacity: .55; transform: scale(1.3) }
 .bdd-cv { position: relative; aspect-ratio: 2/3; border-radius: 4px 10px 10px 4px; overflow: hidden; background: linear-gradient(160deg, #D9E8E3, #B9D3CB); box-shadow: 0 18px 28px -16px rgba(26, 36, 32, .55), 0 0 0 1px rgba(26, 36, 32, .06) }
@@ -39,8 +39,8 @@
 .bdd-fmt span { display: flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--gd); background: var(--gs) }
 
 /* Мобайн */
-.bdd-main { padding-top: 14px; min-width: 0 }
-.bdd-h { font-size: clamp(32px, 3vw, 44px); line-height: 1.1; margin: 8px 0 8px !important; color: var(--ink) }
+.bdd-main { padding-top: 0; min-width: 0 }
+.bdd-h { font-size: clamp(32px, 3vw, 44px); line-height: 1.1; margin: -6px 0 8px !important; color: var(--ink) }
 .bdd-a { font-size: 16px; color: var(--mut) }
 .bdd-a a { color: var(--g); font-weight: 600 }
 .bdd-a a:hover { text-decoration: underline }
@@ -58,7 +58,7 @@
 .bdd-tags a:hover { background: var(--gs); color: var(--gd) }
 
 /* Корти харид */
-.bdd-buy { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 9px; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -36px rgba(26, 36, 32, .45) }
+.bdd-buy { position: relative; display: flex; flex-direction: column; gap: 9px; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 30px 60px -36px rgba(26, 36, 32, .45) }
 .bdd-price { display: flex; align-items: baseline; gap: 6px }
 .bdd-price b { font: 600 38px/1 var(--serif) }
 .bdd-price span { font-size: 15px; color: var(--mut); font-weight: 600 }

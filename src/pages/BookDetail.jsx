@@ -952,7 +952,6 @@ const BookDetail = () => {
           </div>
 
           <div className="bdd-main">
-            {cats.length > 0 && <span className="bdd-eyebrow">{cats.join(' · ')}</span>}
             <h1 className={`bdd-h ${String(book.title || '').length > 34 ? 'long' : ''}`}>{book.title}</h1>
             <p className="bdd-a">
               {book.author ? <Link to={`/books?author=${encodeURIComponent(book.author)}`}>{book.author}</Link> : 'Муаллиф номаълум'}
