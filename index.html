@@ -25,8 +25,6 @@
       .boot-name{margin-top:18px;font-size:22px;font-weight:700;letter-spacing:.02em;color:#2f5f55}
       .boot-bar{position:relative;width:140px;height:4px;margin-top:22px;border-radius:4px;background:rgba(72,135,122,.18);overflow:hidden}
       .boot-bar span{position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:4px;background:#48877A;animation:bootSlide 1.2s ease-in-out infinite}
-      .boot-retry{margin:0;max-height:0;overflow:hidden;font-size:14px;color:#5b6b66;opacity:0;visibility:hidden;animation:bootShow .4s 12s forwards}
-      .boot-retry button{display:block;margin:12px auto 0;padding:11px 22px;border:0;border-radius:999px;background:#48877A;color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
       .boot-seo{max-width:520px;margin-top:8px;font-size:13px;line-height:1.5;color:#8a9692}
       .boot-seo h1{margin:0 0 6px;font-size:15px;font-weight:600;color:#6b7a75}
       .boot-seo p{margin:4px 0}
@@ -34,7 +32,6 @@
       .boot-seo img{display:none}
       @keyframes bootPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
       @keyframes bootSlide{0%{left:-40%}100%{left:100%}}
-      @keyframes bootShow{to{opacity:1;visibility:visible;max-height:160px;margin-top:26px}}
       @media (prefers-reduced-motion:reduce){.boot-mark,.boot-bar span{animation:none}.boot-bar span{left:30%}}
     </style>
   </head>
@@ -43,8 +40,6 @@
       <div class="boot-mark"><img src="/icons/icon-192.png" alt="" width="88" height="88" /></div>
       <div class="boot-name">Хирад</div>
       <div class="boot-bar" aria-label="Бор шуда истодааст"><span></span></div>
-      <p class="boot-retry">Сайт дер бор мешавад. Интернетро санҷед.<button type="button" onclick="location.reload()">Аз нав бор кардан</button></p>
-      <noscript><p style="margin-top:22px;font-size:14px;color:#5b6b66">Барои кор кардани сайт JavaScript-ро дар браузер фаъол кунед.</p></noscript>
       </div><!--seo-->
     </div></div>
     <script type="module" src="/src/main.jsx"></script>
