@@ -153,7 +153,10 @@ const BookRead = () => {
       const best: any = newestProgress(local && { ...local, bookId: id }, cloud)
       if (best === cloud && cloud) rememberLocally(cloud)
       restoredRef.current = id
-      const page = Number(best?.page) || 0
+      let page = Number(best?.page) || 0
+      // Агар дар барнома бо хонандаи EPUB хонда шуда бошад, шумораи саҳифаҳо дигар аст — аз рӯи фоиз
+      const total = Number(best?.total) || 0
+      if (total > 0 && total !== numPages) page = Math.max(1, Math.round((page / total) * numPages))
       if (page > 1) setCurrentPage(Math.min(page, allowedPages, numPages))
     }
     restore()
